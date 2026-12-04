@@ -20,89 +20,44 @@ const ProductCard = ({ product, onViewDetail, onInvest }: ProductCardProps) => {
   const isKontrak = product.category === "vip" || (product.vip_level ?? 0) > 0;
 
   return (
-    <article className="rounded-2xl bg-white border border-blue-100 shadow-[0_4px_18px_-12px_rgba(30,64,175,0.35)] overflow-hidden">
-      {/* Top: image + name */}
-      <div className="flex gap-3 p-3">
-        <button
-          onClick={() => onViewDetail(product)}
-          className="relative w-24 h-24 shrink-0 rounded-xl overflow-hidden bg-blue-50 ring-1 ring-blue-100"
-        >
-          <img src={product.image} alt={product.name} className="w-full h-full object-cover" />
-          {hasPromoPrice && (
-            <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded-md bg-destructive text-white text-[8px] font-bold">
-              PROMO
-            </span>
-          )}
-        </button>
-
-        <div className="flex-1 min-w-0">
-          <div className="flex items-start justify-between gap-2">
-            <h3 className="text-[13px] font-heading font-bold text-foreground leading-tight line-clamp-2">
-              {product.name}
-            </h3>
-            <span className={`shrink-0 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[9px] font-bold ${
-              isKontrak ? "bg-primary text-primary-foreground" : "bg-blue-50 text-primary border border-blue-100"
-            }`}>
-              {isKontrak ? <Lock className="w-2.5 h-2.5" /> : <Zap className="w-2.5 h-2.5" />}
-              {isKontrak ? "Kontrak" : "Harian"}
-            </span>
-          </div>
-
-          {/* 2x2 stats grid */}
-          <div className="mt-2 grid grid-cols-2 gap-1.5">
-            <div className="rounded-lg bg-blue-50/70 px-2 py-1.5">
-              <div className="flex items-center gap-1 text-primary">
-                <Percent className="w-2.5 h-2.5" />
-                <span className="text-[9px] font-semibold">Rendimen</span>
-              </div>
-              <p className="text-[11px] font-bold text-foreground mt-0.5">{dailyPct}%</p>
-            </div>
-            <div className="rounded-lg bg-sky-50/70 px-2 py-1.5">
-              <div className="flex items-center gap-1 text-sky-700">
-                <Zap className="w-2.5 h-2.5" />
-                <span className="text-[9px] font-semibold">Harian</span>
-              </div>
-              <p className="text-[11px] font-bold text-foreground mt-0.5 break-all">{formatCurrency(daily)}</p>
-            </div>
-            <div className="rounded-lg bg-blue-50/70 px-2 py-1.5">
-              <div className="flex items-center gap-1 text-primary">
-                <Calendar className="w-2.5 h-2.5" />
-                <span className="text-[9px] font-semibold">Periode</span>
-              </div>
-              <p className="text-[11px] font-bold text-foreground mt-0.5">{validity} Hari</p>
-            </div>
-            <div className="rounded-lg bg-sky-50/70 px-2 py-1.5">
-              <div className="flex items-center gap-1 text-sky-700">
-                <Users2 className="w-2.5 h-2.5" />
-                <span className="text-[9px] font-semibold">Stok</span>
-              </div>
-              <p className="text-[11px] font-bold text-foreground mt-0.5">
-                {(product as any).stock == null ? "Tidak terbatas" : `${(product as any).stock} unit`}
-              </p>
+    <article className="relative rounded-3xl bg-card shadow-card overflow-hidden">
+      <img src={product.image} alt="" aria-hidden className="absolute right-0 top-0 h-full w-[45%] object-cover opacity-90 [mask-image:linear-gradient(to_left,black_40%,transparent)]" />
+      <div className="relative p-3.5">
+        <div className="flex items-center gap-3">
+          <button onClick={() => onViewDetail(product)} className="w-12 h-12 rounded-2xl overflow-hidden bg-secondary shrink-0">
+            <img src={product.image} alt={product.name} className="w-full h-full object-cover" />
+          </button>
+          <div className="min-w-0">
+            <h3 className="font-heading text-[16px] text-foreground leading-tight truncate max-w-[55vw]">{product.name}</h3>
+            <div className="flex gap-1 mt-1">
+              <span className="px-2 py-0.5 rounded-md bg-secondary text-primary text-[9px] flex items-center gap-0.5">
+                {isKontrak ? <Lock className="w-2.5 h-2.5" /> : <Zap className="w-2.5 h-2.5" />}{isKontrak ? `VIP ${product.vip_level ?? 1}` : "Harian"}
+              </span>
+              <span className="px-2 py-0.5 rounded-md bg-muted text-muted-foreground text-[9px]">{dailyPct}%/hari</span>
+              {hasPromoPrice && <span className="px-2 py-0.5 rounded-md bg-destructive text-destructive-foreground text-[9px]">PROMO</span>}
             </div>
           </div>
         </div>
-      </div>
 
-      {/* Bottom: price + CTA */}
-      <div className="px-3 pb-3">
-        <div className="rounded-xl bg-gradient-to-r from-blue-50 to-sky-50 border border-blue-100 p-2 flex items-center gap-2">
-          <div className="flex-1 min-w-0 pl-1">
-            <p className="text-[9px] font-semibold text-muted-foreground uppercase tracking-wider">Investasi</p>
-            <div className="flex items-baseline gap-1.5">
-              {hasPromoPrice && (
-                <span className="text-[10px] text-muted-foreground line-through">{formatCurrency(product.price)}</span>
-              )}
-              <span className="text-[14px] font-heading font-bold text-primary break-all">
-                {formatCurrency(price)}
-              </span>
-            </div>
+        <div className="mt-3 pt-3 border-t border-border grid grid-cols-[1fr_auto] gap-3 max-w-[70%]">
+          <div className="min-w-0">
+            <p className="text-[9px] uppercase tracking-wider text-muted-foreground">Investasi</p>
+            {hasPromoPrice && <p className="text-[10px] text-muted-foreground line-through">{formatCurrency(product.price)}</p>}
+            <p className="font-heading text-[18px] text-primary break-all leading-tight">{formatCurrency(price)}</p>
           </div>
-          <Button
-            onClick={() => onInvest(product)}
-            className="h-9 px-3.5 rounded-xl bg-gradient-to-br from-[#2563eb] to-[#1e40af] text-white hover:opacity-95 text-[11px] font-bold shrink-0 shadow-md shadow-blue-500/30"
-          >
-            <ShoppingCart className="w-3.5 h-3.5" /> Beli sekarang
+          <div className="border-l border-border pl-3">
+            <p className="text-[9px] uppercase tracking-wider text-muted-foreground">Durasi</p>
+            <p className="font-heading text-[15px] text-foreground leading-tight">{validity} hari</p>
+          </div>
+        </div>
+        <p className="mt-1.5 text-[10px] text-muted-foreground max-w-[70%]">
+          {formatCurrency(daily)}/hari · Stok {(product as any).stock == null ? "tak terbatas" : `${(product as any).stock} unit`}
+        </p>
+
+        <div className="mt-3 grid grid-cols-[1fr_auto] gap-2">
+          <button onClick={() => onViewDetail(product)} className="h-9 rounded-xl bg-secondary/90 backdrop-blur text-primary text-[12px] font-heading">Lihat detail →</button>
+          <Button onClick={() => onInvest(product)} className="h-9 px-4 rounded-xl text-[12px] font-heading">
+            <ShoppingCart className="w-3.5 h-3.5" /> Beli
           </Button>
         </div>
       </div>

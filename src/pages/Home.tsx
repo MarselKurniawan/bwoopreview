@@ -131,166 +131,99 @@ const Home = () => {
   const productList = products.filter(p => p.is_active).slice(0, 8);
 
   const quickActions = [
+    { icon: CalendarCheck, label: "Check-in Harian", action: () => setCheckinOpen(true) },
+    { icon: RotateCw, label: "Roda Hadiah", action: () => setSpinOpen(true) },
+    { icon: Ticket, label: "Kode Voucher", action: () => setCouponOpen(true) },
+    { icon: Share2, label: "Undang Teman", action: () => navigate("/team") },
+    { icon: Wallet, label: "Deposit", action: () => setRechargeOpen(true) },
+    { icon: ArrowUpFromLine, label: "Tarik Dana", action: () => setWithdrawOpen(true) },
     { icon: Download, label: "Unduh App", action: () => {
       window.location.href = `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/product-images/app/Tera.apk`;
       toast({ title: "Mengunduh aplikasi...", description: "File Tera.apk sedang diunduh" });
     } },
-    { icon: WhatsAppIcon, label: "WhatsApp", action: () => window.open("https://wa.me/6281234567890", "_blank") },
-    { icon: Share2, label: "Undang", action: () => navigate("/team") },
-    { icon: BookOpen, label: "Tutorial", action: () => navigate("/profile?action=company") },
+    { icon: WhatsAppIcon, label: "Layanan", action: () => window.open("https://wa.me/6281234567890", "_blank") },
+    { icon: BookOpen, label: "Tentang Kami", action: () => navigate("/profile?action=company") },
   ];
+  const numTint = ["text-success bg-success-light", "text-primary bg-secondary", "text-destructive bg-destructive/10"];
 
   return (
-    <div className="pb-8">
-      {/* PROMO BANNER — invita 2 style */}
-      <div className="px-4 pt-4">
-        <button
-          onClick={() => navigate("/team")}
-          className="relative w-full overflow-hidden rounded-2xl p-3.5 flex items-center gap-3 text-left bg-gradient-to-r from-[#dbeafe] via-[#e0e7ff] to-[#cffafe] border border-blue-200/60 shadow-sm hover:shadow-md transition-shadow"
-        >
-          <div className="flex-1 min-w-0">
-            <p className="text-[13px] font-heading font-bold text-primary leading-tight">
-              Undang teman dan hasilkan lebih banyak uang
-            </p>
-            <p className="text-[11px] text-primary/80 mt-0.5 font-semibold">Bonus setiap teman aktif berinvestasi</p>
-          </div>
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#2563eb] to-[#1e40af] flex items-center justify-center shrink-0 shadow-lg shadow-blue-500/30">
-            <Gift className="w-7 h-7 text-white" strokeWidth={2} />
-          </div>
-        </button>
-      </div>
-
-      {/* QUICK ACTIONS 4-icons */}
-      <div className="px-4 mt-4">
-        <div className="grid grid-cols-4 gap-2">
-          {quickActions.map((a) => (
-            <button
-              key={a.label}
-              onClick={a.action}
-              className="flex flex-col items-center gap-1.5 py-2.5 rounded-2xl bg-white border border-blue-100 hover:border-primary/40 hover:-translate-y-0.5 transition-all"
-            >
-              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-50 to-sky-50 border border-blue-100 flex items-center justify-center text-primary">
-                <a.icon className="w-4 h-4" />
-              </div>
-              <span className="text-[10px] font-semibold text-foreground">{a.label}</span>
-            </button>
-          ))}
+    <div className="pb-8 px-3">
+      {/* BALANCE HERO */}
+      <section className="mt-4 rounded-3xl bg-hero p-5 text-primary-foreground shadow-elegant relative overflow-hidden">
+        <div className="absolute -right-10 -top-16 w-48 h-48 rounded-full bg-primary-foreground/10" />
+        <div className="absolute right-6 bottom-4 w-20 h-20 rounded-full bg-primary-foreground/5" />
+        <div className="relative flex items-start justify-between gap-2">
+          <p className="text-[12px] opacity-80">Saldo aktif</p>
+          <span className="px-3 py-1 rounded-full bg-primary-foreground/15 text-[10px] font-heading">VIP {profile?.vip_level ?? 0}</span>
         </div>
-      </div>
-
-      {/* THREE INFO CARDS */}
-      <div className="px-4 mt-4 grid grid-cols-3 gap-2">
-        <div className="rounded-2xl bg-white border border-blue-100 p-2.5 shadow-sm">
-          <div className="w-7 h-7 rounded-lg bg-blue-50 text-primary flex items-center justify-center mb-1.5">
-            <CalendarCheck className="w-3.5 h-3.5" />
-          </div>
-          <p className="text-[11px] font-heading font-bold text-foreground leading-tight">Check-in Harian</p>
-          <p className="text-[9px] text-muted-foreground leading-snug mt-0.5">Hadiah setiap hari</p>
-          <button
-            onClick={() => setCheckinOpen(true)}
-            className="mt-1.5 w-full h-6 rounded-full bg-gradient-to-r from-[#2563eb] to-[#1e40af] text-white text-[10px] font-bold"
-          >
-            Check-in
+        <p className="relative font-heading text-[30px] leading-tight mt-1 break-all">{formatCurrency(balance)}</p>
+        <div className="relative flex gap-2 mt-4">
+          <button onClick={() => setRechargeOpen(true)} className="h-11 px-5 rounded-2xl bg-card text-primary font-heading text-[13px] flex items-center gap-1.5">
+            <TrendingUp className="w-4 h-4" /> Isi saldo
+          </button>
+          <button onClick={() => setWithdrawOpen(true)} className="h-11 px-5 rounded-2xl bg-primary-foreground/15 font-heading text-[13px] flex items-center gap-1.5">
+            <Zap className="w-4 h-4" /> Tarik
           </button>
         </div>
+      </section>
 
-        <div className="rounded-lg bg-card border border-border p-2.5">
-          <div className="w-7 h-7 rounded-lg bg-accent text-primary flex items-center justify-center mb-1.5">
-            <RotateCw className="w-3.5 h-3.5" />
-          </div>
-          <p className="text-[11px] font-heading font-bold text-foreground leading-tight">Roda Keberuntungan</p>
-          <p className="text-[9px] text-muted-foreground leading-snug mt-0.5">Hadiah undangan</p>
-          <Button
-            onClick={() => setSpinOpen(true)}
-            className="mt-1.5 w-full h-6 text-[10px] font-bold"
-          >
-            Putar
-          </Button>
+      {/* INVITE BANNER */}
+      <button onClick={() => navigate("/team")} className="mt-3 w-full rounded-3xl bg-foreground text-background p-4 flex items-center gap-3 text-left relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-r from-transparent to-primary/40" />
+        <Gift className="relative w-10 h-10 text-primary-glow shrink-0" />
+        <div className="relative flex-1 min-w-0">
+          <p className="font-heading text-[14px]">Undang teman, raih bonus</p>
+          <p className="text-[11px] opacity-70">Bonus setiap teman aktif berinvestasi</p>
         </div>
-
-        <div className="rounded-2xl bg-white border border-blue-100 p-2.5 shadow-sm">
-          <div className="w-7 h-7 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center mb-1.5">
-            <Ticket className="w-3.5 h-3.5" />
-          </div>
-          <p className="text-[11px] font-heading font-bold text-foreground leading-tight">Redeem Code</p>
-          <p className="text-[9px] text-muted-foreground leading-snug mt-0.5">Klaim bonus kode</p>
-          <button
-            onClick={() => setCouponOpen(true)}
-            className="mt-1.5 w-full h-6 rounded-full bg-gradient-to-r from-sky-500 to-blue-600 text-white text-[10px] font-bold"
-          >
-            Klaim
-          </button>
-        </div>
-      </div>
-
-      {/* WALLET STRIP */}
-      <div className="px-4 mt-4">
-        <div className="rounded-2xl bg-gradient-to-r from-[#1d4ed8] to-[#2563eb] p-3.5 text-white shadow-md shadow-blue-500/30 relative overflow-hidden">
-          <div className="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-white/10" />
-          <div className="absolute right-8 bottom-2">
-            <Wallet className="w-10 h-10 text-white/10" strokeWidth={1} />
-          </div>
-          <div className="relative flex items-center justify-between gap-3">
-            <div className="min-w-0">
-              <p className="text-[10px] text-white/70">Saldo Anda</p>
-              <p className="text-[18px] font-heading font-bold break-all leading-tight">{formatCurrency(balance)}</p>
-            </div>
-            <div className="flex gap-1.5 shrink-0">
-              <button onClick={() => setRechargeOpen(true)} className="h-8 px-3 rounded-full bg-white text-primary text-[11px] font-bold flex items-center gap-1">
-                <TrendingUp className="w-3 h-3" /> Deposit
-              </button>
-              <button onClick={() => setWithdrawOpen(true)} className="h-8 px-3 rounded-full bg-white/20 border border-white/40 text-[11px] font-bold">
-                Tarik
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
+        <ChevronRight className="relative w-5 h-5" />
+      </button>
 
       {/* CLAIM BANNER */}
       {claimableInvestments.length > 0 && (
-        <div className="px-4 mt-3">
-          <button
-            onClick={handleOpenClaimDialog}
-            className="w-full rounded-2xl bg-gradient-to-r from-blue-50 to-sky-50 border border-blue-200 p-3 flex items-center gap-3 text-left hover:shadow-md transition"
-          >
-            <div className="w-10 h-10 rounded-full bg-blue-500 text-white flex items-center justify-center shrink-0">
-              <Coins className="w-5 h-5" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-[12px] font-bold text-blue-900">Klaim Pendapatan Hari Ini</p>
-              <p className="text-[10px] text-blue-700">{claimableInvestments.length} produk siap diklaim</p>
-            </div>
-            <p className="text-[13px] font-heading font-bold text-blue-700 break-all">+{formatCurrency(totalClaimable)}</p>
-          </button>
-        </div>
+        <button onClick={handleOpenClaimDialog} className="mt-3 w-full glass p-3 flex items-center gap-3 text-left">
+          <div className="w-10 h-10 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center shrink-0"><Coins className="w-5 h-5" /></div>
+          <div className="flex-1 min-w-0">
+            <p className="font-heading text-[13px] text-foreground">Klaim pendapatan hari ini</p>
+            <p className="text-[10px] text-muted-foreground">{claimableInvestments.length} produk siap diklaim</p>
+          </div>
+          <p className="font-heading text-[13px] text-primary break-all">+{formatCurrency(totalClaimable)}</p>
+        </button>
       )}
 
-      {/* PRODUCT LIST */}
-      <div className="px-4 mt-5">
-        <div className="flex items-center justify-between mb-2.5">
-          <div className="flex items-center gap-1.5">
-            <div className="w-1 h-4 rounded-full bg-primary" />
-            <h2 className="text-[14px] font-heading font-bold text-foreground">Daftar Produk</h2>
-          </div>
-          <Link to="/product" className="text-[11px] font-semibold text-primary flex items-center gap-0.5">
-            Semua <ChevronRight className="w-3 h-3" />
-          </Link>
-        </div>
-
-        {productList.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-blue-200 p-6 text-center bg-white">
-            <ShoppingBag className="w-8 h-8 text-primary/50 mx-auto mb-2" />
-            <p className="text-[12px] font-semibold text-foreground">Belum ada produk</p>
-          </div>
-        ) : (
-          <div className="space-y-2.5">
-            {productList.map((p) => (
-              <ProductCard key={p.id} product={p} onViewDetail={handleViewDetail} onInvest={handleInvest} />
-            ))}
-          </div>
-        )}
+      {/* QUICK ACCESS */}
+      <div className="mt-5 flex items-center gap-2 mb-2.5">
+        <h2 className="font-heading text-[16px] text-foreground">Akses cepat</h2>
+        <span className="h-[3px] w-10 rounded-full bg-primary" />
       </div>
+      <div className="grid grid-cols-3 gap-2">
+        {quickActions.map((a, i) => (
+          <button key={a.label} onClick={a.action} className="relative rounded-2xl bg-card shadow-card px-2 pt-4 pb-3 flex flex-col items-center gap-1.5 hover:-translate-y-0.5 transition-transform">
+            <span className={`absolute top-2 left-2 text-[9px] font-heading px-1.5 py-0.5 rounded-md ${numTint[i % 3]}`}>{String(i + 1).padStart(2, "0")}</span>
+            <div className="w-10 h-10 rounded-full bg-secondary text-primary flex items-center justify-center"><a.icon className="w-4 h-4" /></div>
+            <span className="text-[11px] text-foreground text-center leading-tight">{a.label}</span>
+          </button>
+        ))}
+      </div>
+
+      {/* CATALOG */}
+      <div className="mt-6 flex items-center justify-between mb-2.5">
+        <h2 className="font-heading text-[16px] text-foreground">Katalog</h2>
+        <Link to="/product" className="px-3 py-1.5 rounded-xl bg-secondary text-[11px] font-heading text-primary flex items-center gap-0.5">
+          Semua <ChevronRight className="w-3 h-3" />
+        </Link>
+      </div>
+      {productList.length === 0 ? (
+        <div className="glass p-6 text-center">
+          <ShoppingBag className="w-8 h-8 text-primary/50 mx-auto mb-2" />
+          <p className="text-[12px] text-foreground">Belum ada produk</p>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {productList.map((p) => (
+            <ProductCard key={p.id} product={p} onViewDetail={handleViewDetail} onInvest={handleInvest} />
+          ))}
+        </div>
+      )}
 
       {/* Dialogs */}
       <RechargeDialog open={rechargeOpen} onOpenChange={setRechargeOpen} onSuccess={loadData} />
