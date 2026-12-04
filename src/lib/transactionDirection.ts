@@ -1,0 +1,2 @@
+const credits = new Set(['recharge', 'deposit', 'income', 'commission', 'rabat', 'checkin', 'spin', 'spin_reward', 'coupon', 'referral', 'admin_credit']);
+export const isCreditTransaction = (type: string) => credits.has(type);

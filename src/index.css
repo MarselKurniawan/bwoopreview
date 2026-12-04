@@ -1,0 +1,180 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Editorial SaaS — off-white + deep ink blue, sharp square, generous whitespace */
+
+@layer base {
+  :root {
+    --background: 140 30% 98%;      /* off-white with green tint */
+    --foreground: 155 55% 12%;      /* deep forest */
+
+    --card: 0 0% 100%;
+    --card-foreground: 155 55% 12%;
+
+    --primary: 152 65% 22%;         /* dark TerraCycle green */
+    --primary-foreground: 0 0% 100%;
+    --primary-glow: 145 60% 42%;    /* fresh light green */
+
+    --secondary: 140 30% 95%;
+    --secondary-foreground: 155 55% 12%;
+
+    --muted: 140 25% 94%;
+    --muted-foreground: 155 15% 38%;
+
+    --accent: 140 40% 90%;
+    --accent-foreground: 155 55% 12%;
+
+    --success: 145 65% 32%;
+    --success-foreground: 0 0% 100%;
+    --success-light: 140 45% 94%;
+
+    --vip-gold: 152 65% 22%;
+    --vip-gold-glow: 145 60% 42%;
+
+    --destructive: 0 72% 48%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 145 25% 86%;
+    --input: 145 25% 86%;
+    --ring: 152 65% 22%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 155 55% 12%;
+
+    /* Flat, no gradients */
+    --gradient-primary: hsl(var(--primary));
+    --gradient-gold: hsl(var(--primary));
+    --gradient-success: hsl(var(--primary));
+    --gradient-accent: hsl(var(--primary));
+    --gradient-background: hsl(var(--background));
+    --gradient-card: hsl(var(--card));
+    --gradient-hero: hsl(var(--primary));
+
+    --shadow-elegant: 0 1px 0 hsl(var(--border));
+    --shadow-card: 0 1px 0 hsl(var(--border));
+    --shadow-glow: none;
+    --shadow-gold-glow: none;
+    --shadow-success-glow: none;
+    --shadow-accent-glow: none;
+
+    --radius: 0px;
+  }
+
+  .dark {
+    --background: 140 30% 98%;
+    --foreground: 155 55% 12%;
+    --card: 0 0% 100%;
+    --card-foreground: 155 55% 12%;
+    --primary: 152 65% 22%;
+    --primary-foreground: 0 0% 100%;
+    --primary-glow: 145 60% 42%;
+    --secondary: 140 30% 95%;
+    --secondary-foreground: 155 55% 12%;
+    --muted: 140 25% 94%;
+    --muted-foreground: 155 15% 38%;
+    --accent: 140 40% 90%;
+    --accent-foreground: 155 55% 12%;
+    --success: 145 65% 32%;
+    --success-foreground: 0 0% 100%;
+    --success-light: 140 45% 94%;
+    --vip-gold: 152 65% 22%;
+    --vip-gold-glow: 145 60% 42%;
+    --destructive: 0 72% 48%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 145 25% 86%;
+    --input: 145 25% 86%;
+    --ring: 152 65% 22%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 155 55% 12%;
+  }
+}
+
+@layer base {
+  * { @apply border-border; }
+  html { font-feature-settings: "ss01", "cv11"; }
+  body {
+    @apply bg-background text-foreground font-body text-[13px];
+    font-feature-settings: "rlig" 1, "calt" 1;
+    min-height: 100vh;
+    letter-spacing: -0.005em;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-heading;
+    letter-spacing: -0.02em;
+    font-weight: 600;
+  }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: hsl(var(--border)); }
+::-webkit-scrollbar-thumb:hover { background: hsl(var(--primary) / 0.5); }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+
+/* Kept minimal animations */
+@keyframes confetti-fall { 0% { transform: translateY(-100%) rotate(0deg); opacity: 1;} 100% { transform: translateY(400%) rotate(720deg); opacity: 0;} }
+@keyframes float-up { 0% { transform: translateY(0) scale(1); opacity: 1;} 100% { transform: translateY(-50px) scale(1.5); opacity: 0;} }
+.animate-confetti { animation: confetti-fall 2s ease-out forwards; }
+.animate-float-up { animation: float-up 1s ease-out forwards; }
+
+/* Modal-card utility — thin border, sharp, no shadow */
+.modal-card {
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.glass { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); }
+
+.bg-hero { background: hsl(var(--primary)); }
+.bg-robot-radial { background: hsl(var(--background)); }
+
+.profile-stable, .profile-stable * {
+  backdrop-filter: none !important;
+  filter: none !important;
+  text-shadow: none !important;
+}
+
+/* Editorial grid pattern for headers */
+.pattern-grid {
+  background-image:
+    linear-gradient(hsl(var(--border)) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(var(--border)) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-position: -1px -1px;
+}
+
+/* Floating input with bottom-border only */
+.field-floating {
+  position: relative;
+}
+.field-floating input,
+.field-floating textarea {
+  border: 0 !important;
+  border-bottom: 1px solid hsl(var(--border)) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+.field-floating input:focus,
+.field-floating textarea:focus {
+  border-bottom-color: hsl(var(--primary)) !important;
+  box-shadow: 0 1px 0 hsl(var(--primary)) !important;
+  outline: none !important;
+}
+
+/* Lucky wheel: reward colors are selected in admin settings. */
+:root { --wheel-rim: 42 86% 54%; --wheel-label: 0 0% 100%; --wheel-label-outline: 155 55% 12%; }
+.lucky-wheel-stage { position: relative; width: min(100%, 320px); aspect-ratio: 1; margin: 8px auto 0; }
+.lucky-wheel { width: 100%; height: 100%; border: 8px solid hsl(var(--wheel-rim)); border-radius: 50%; transition: transform 4.2s cubic-bezier(.12,.75,.12,1); }
+.lucky-wheel-sector { stroke: hsl(var(--wheel-rim)); stroke-width: 2; }
+.lucky-wheel-label { fill: hsl(var(--wheel-label)); stroke: hsl(var(--wheel-label-outline)); stroke-width: 3px; paint-order: stroke; font-size: 13px; font-weight: 700; letter-spacing: 0; }
+.lucky-wheel-hub { fill: hsl(var(--card)); stroke: hsl(var(--wheel-rim)); stroke-width: 5; }
+.lucky-wheel-center { position: absolute; width: 24px; height: 24px; left: 50%; top: 50%; transform: translate(-50%, -50%); color: hsl(var(--primary)); }
+.lucky-wheel-pointer { position: absolute; z-index: 1; left: 50%; top: -8px; transform: translateX(-50%); width: 0; height: 0; border-left: 13px solid transparent; border-right: 13px solid transparent; border-top: 28px solid hsl(var(--foreground)); }
+@media (prefers-reduced-motion: reduce) { .lucky-wheel { transition: none; } }
