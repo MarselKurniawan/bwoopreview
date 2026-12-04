@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { useCoupon, formatCurrency } from "@/lib/database";
-import { Ticket, Gift, X, Sparkles } from "lucide-react";
+import { Ticket, Gift, X, Sparkles } from "@/lib/icons";
 
 interface CouponDialogProps {
   open: boolean;

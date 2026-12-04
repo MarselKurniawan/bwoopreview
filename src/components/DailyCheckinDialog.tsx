@@ -5,7 +5,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { formatCurrency } from "@/lib/database";
-import { CalendarCheck, Coins, Lock, Check, Flame, Zap } from "lucide-react";
+import { CalendarCheck, Coins, Lock, Check, Flame, Zap } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
 interface CheckinRecord {

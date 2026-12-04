@@ -1,5 +1,5 @@
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { Recycle, Eye, Rocket, Mail, Phone, MapPin, Leaf, Globe2, Factory, TrendingUp } from "lucide-react";
+import { Recycle, Eye, Rocket, Mail, Phone, MapPin, Leaf, Globe2, Factory, TrendingUp } from "@/lib/icons";
 import brandLogo from "@/assets/logo.png";
 import hqPhoto from "@/assets/terracycle-hq.jpeg";
 

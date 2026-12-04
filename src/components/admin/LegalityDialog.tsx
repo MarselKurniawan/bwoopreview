@@ -8,7 +8,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { userFriendlyError } from "@/lib/utils";
-import { Shield, Plus, Trash2, Upload, Image as ImageIcon } from "lucide-react";
+import { Shield, Plus, Trash2, Upload, Image as ImageIcon } from "@/lib/icons";
 
 interface Doc {
   id?: string;

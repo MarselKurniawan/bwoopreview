@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { Home, Store, LayoutGrid, UserCircle, Wallet, ArrowUpRight, ArrowDownRight, Gift, Landmark, BarChart3, Settings, Headphones, Share2, Building2, History, Bot } from "lucide-react";
+import { Home, Store, LayoutGrid, UserCircle, Wallet, ArrowUpRight, ArrowDownRight, Gift, Landmark, BarChart3, Settings, Headphones, Share2, Building2, History, Bot } from "@/lib/icons";
 import { useAuth } from "@/hooks/useAuth";
 import RabatInfoDialog from "@/components/RabatInfoDialog";
 

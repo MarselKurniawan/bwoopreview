@@ -7,7 +7,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { createTransaction, updateProfile, getBankAccounts, formatCurrency, BankAccount } from "@/lib/database";
 import { supabase } from "@/integrations/supabase/client";
 import { cn, userFriendlyError } from "@/lib/utils";
-import { ArrowUpFromLine, Wallet, Landmark, Check, Clock, AlertCircle } from "lucide-react";
+import { ArrowUpFromLine, Wallet, Landmark, Check, Clock, AlertCircle } from "@/lib/icons";
 
 interface WithdrawDialogProps {
   open: boolean;

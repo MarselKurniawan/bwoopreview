@@ -5,7 +5,7 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { userFriendlyError } from "@/lib/utils";
-import { Phone, Lock, Loader2, ArrowLeft, CheckCircle, Shield } from "lucide-react";
+import { Phone, Lock, Loader2, ArrowLeft, CheckCircle, Shield } from "@/lib/icons";
 
 type Step = "phone" | "captcha" | "newPassword" | "success";
 

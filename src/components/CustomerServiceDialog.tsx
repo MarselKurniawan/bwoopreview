@@ -1,5 +1,5 @@
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { Headphones, Users, ExternalLink, ShieldAlert, X } from "lucide-react";
+import { Headphones, Users, ExternalLink, ShieldAlert, X } from "@/lib/icons";
 
 const WA_GROUP = "https://chat.whatsapp.com/DxqwQlqnkDY3P4npOcq8tg?s=cl&p=a&ilr=0";
 

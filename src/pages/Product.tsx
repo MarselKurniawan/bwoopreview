@@ -1,7 +1,7 @@
 import LiveClock from "@/components/LiveClock";
 import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
-import { Lock, SlidersHorizontal, Check, Zap, ArrowDownWideNarrow, ArrowUpWideNarrow, PackageOpen } from "lucide-react";
+import { Lock, SlidersHorizontal, Check, Zap, ArrowDownWideNarrow, ArrowUpWideNarrow, PackageOpen } from "@/lib/icons";
 import {
   DropdownMenu,
   DropdownMenuContent,

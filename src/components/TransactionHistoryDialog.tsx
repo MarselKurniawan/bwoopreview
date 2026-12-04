@@ -13,7 +13,7 @@ import {
   Loader2,
   ReceiptText,
   X,
-} from "lucide-react";
+} from "@/lib/icons";
 import { useAuth } from "@/hooks/useAuth";
 import { getTransactions, formatCurrency, Transaction } from "@/lib/database";
 import { isCreditTransaction } from '@/lib/transactionDirection';

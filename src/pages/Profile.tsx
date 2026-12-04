@@ -9,7 +9,7 @@ import {
   ClipboardList, Receipt, Medal, ShieldCheck, Users, ArrowDownToLine, ArrowUpFromLine,
   Lock, Landmark, Headphones, Share2,
   FileText, TrendingUp, Wallet, Settings, Building2, Gem,
-} from "lucide-react";
+} from "@/lib/icons";
 
 import ProfileDialog from "@/components/ProfileDialog";
 import CouponDialog from "@/components/CouponDialog";

@@ -7,7 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { Upload, Trash2, Loader2, Megaphone, Save, Bold, Italic, Underline, List, ListOrdered } from "lucide-react";
+import { Upload, Trash2, Loader2, Megaphone, Save, Bold, Italic, Underline, List, ListOrdered } from "@/lib/icons";
 
 interface Props {
   open: boolean;

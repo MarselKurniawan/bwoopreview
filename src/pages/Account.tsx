@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo, useCallback } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "@/lib/icons";
 import {
   TrendingUp,
   ArrowUpRight,
@@ -17,7 +17,7 @@ import {
   Gem,
   Lock,
   Clock,
-} from "lucide-react";
+} from "@/lib/icons";
 import { useAuth } from "@/hooks/useAuth";
 import { userFriendlyError } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";

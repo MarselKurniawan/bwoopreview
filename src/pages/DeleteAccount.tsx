@@ -1,5 +1,5 @@
 import LegalLayout from "@/components/LegalLayout";
-import { ShieldAlert, Trash2, Mail, MessageSquareWarning } from "lucide-react";
+import { ShieldAlert, Trash2, Mail, MessageSquareWarning } from "@/lib/icons";
 
 const DeleteAccount = () => {
   return (

@@ -61,7 +61,7 @@ import {
     ChevronLeft,
     ChevronRight,
     RefreshCw,
-  } from "lucide-react";
+  } from "@/lib/icons";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import BackupDialog from "@/components/BackupDialog";

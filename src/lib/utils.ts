@@ -54,17 +54,32 @@ export function userFriendlyError(
   }
 
   // Supabase auth / RLS errors
+  if (lower.includes("belum terdaftar")) return { title: "Nomor Belum Terdaftar", description: raw };
+  if (lower.includes("password salah")) return { title: "Password Salah", description: raw };
+  if (lower.includes("belum aktif") || lower.includes("data login")) return { title: "Akun Belum Aktif", description: raw };
+  if (lower.includes("diverifikasi")) return { title: "Akun Belum Diverifikasi", description: raw };
+  if (lower.includes("diblokir")) return { title: "Akun Diblokir", description: raw };
+  if (lower.includes("wajib diisi")) return { title: "Data Belum Lengkap", description: raw };
   if (lower.includes("invalid login credentials")) {
-    return { title: "Login Gagal", description: "Nomor WhatsApp atau password salah." };
+    return { title: "Password Salah", description: "Email atau password yang kamu masukkan salah." };
   }
+  if (lower.includes("email not confirmed")) return { title: "Akun Belum Diverifikasi", description: "Silakan verifikasi email kamu dulu." };
+  if (lower.includes("rate limit") || lower.includes("too many")) return { title: "Terlalu Banyak Percobaan", description: "Tunggu beberapa menit lalu coba lagi." };
+  if (lower.includes("weak") || lower.includes("at least")) return { title: "Password Terlalu Lemah", description: "Password minimal 6 karakter." };
+  if (lower.includes("duplicate key") && lower.includes("phone")) return { title: "Nomor Sudah Dipakai", description: "Nomor WhatsApp ini sudah terdaftar. Silakan login." };
   if (lower.includes("already registered")) {
-    return { title: "Registrasi Gagal", description: "Nomor sudah terdaftar. Silakan login." };
+    return { title: "Nomor Sudah Terdaftar", description: "Nomor ini sudah punya akun. Silakan login." };
   }
   if (lower.includes("row-level security") || lower.includes("new row violates") || lower.includes("permission denied")) {
     return { title: "Akses Ditolak", description: "Anda tidak memiliki izin untuk melakukan ini." };
   }
   if (lower.includes("password")) {
     return { title: "Password Tidak Valid", description: "Password minimal 6 digit angka. Periksa kembali password Anda." };
+  }
+
+  // Pesan server yang sudah berbahasa jelas: tampilkan apa adanya
+  if (raw.length < 140 && !/[{}<>_]|error|exception|null|undefined/i.test(raw)) {
+    return { title: `${context} Gagal`, description: raw };
   }
 
   // Default: jangan tampilkan raw teknis yang panjang/kode

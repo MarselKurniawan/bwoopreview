@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { ShieldCheck, FileText, X } from "lucide-react";
+import { ShieldCheck, FileText, X } from "@/lib/icons";
 import { supabase } from "@/integrations/supabase/client";
 
 interface LegalityDoc {

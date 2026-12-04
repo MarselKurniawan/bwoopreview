@@ -2,7 +2,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { Share2, Copy, Send } from "lucide-react";
+import { Share2, Copy, Send } from "@/lib/icons";
 import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 
 interface ReferralDialogProps {

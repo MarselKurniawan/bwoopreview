@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Users, TrendingUp, Calendar, Percent } from "lucide-react";
+import { ArrowLeft, Users, TrendingUp, Calendar, Percent } from "@/lib/icons";
 import { useAuth } from "@/hooks/useAuth";
 import { getTransactions, formatCurrency, Transaction } from "@/lib/database";
 

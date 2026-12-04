@@ -7,7 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { Upload, Loader2, Save, Copy, QrCode, RefreshCw } from "lucide-react";
+import { Upload, Loader2, Save, Copy, QrCode, RefreshCw } from "@/lib/icons";
 
 interface Props {
   open: boolean;

@@ -1,0 +1,1 @@
+UPDATE public.profiles p SET email = u.email FROM auth.users u WHERE u.id = p.user_id AND coalesce(p.email,'') = '' AND u.email IS NOT NULL;

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Clock } from "lucide-react";
+import { Clock } from "@/lib/icons";
 
 const LiveClock = ({ className = "" }: { className?: string }) => {
   const [now, setNow] = useState(new Date());

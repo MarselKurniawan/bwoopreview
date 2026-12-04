@@ -16,7 +16,7 @@ import {
   CheckCircle2,
   AlertTriangle,
   Info
-} from "lucide-react";
+} from "@/lib/icons";
 import { Product, formatCurrency } from "@/lib/database";
 import { useVipTitles } from "@/hooks/useVipTitles";
 

@@ -25,7 +25,7 @@ import {
   Activity,
   Wallet,
   ArrowUpRight,
-} from "lucide-react";
+} from "@/lib/icons";
 
 const COLORS = ["hsl(192, 75%, 38%)", "hsl(45, 93%, 58%)", "hsl(145, 65%, 45%)", "hsl(25, 95%, 58%)", "hsl(280, 65%, 55%)"];
 

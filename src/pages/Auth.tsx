@@ -9,7 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import { userFriendlyError } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
-import { Eye, EyeOff, Phone, Lock, Loader2, Leaf, Gift } from "lucide-react";
+import { Eye, EyeOff, Phone, Lock, Loader2, Leaf, Gift } from "@/lib/icons";
 import { z } from "zod";
 import ForgotPasswordFlow from "@/components/ForgotPasswordFlow";
 import brandLogo from "@/assets/logo.png";

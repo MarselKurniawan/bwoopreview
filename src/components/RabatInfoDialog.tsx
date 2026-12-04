@@ -1,5 +1,5 @@
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { TrendingUp, ShoppingCart, Calendar, Percent, Users } from "lucide-react";
+import { TrendingUp, ShoppingCart, Calendar, Percent, Users } from "@/lib/icons";
 import { Badge } from "@/components/ui/badge";
 
 interface RabatInfoDialogProps {

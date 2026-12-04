@@ -29,7 +29,7 @@ import {
   Users, ArrowUpRight, ArrowDownRight, Search, Eye, Edit, Plus, Minus,
   Trash2, UserCog, TrendingUp, Wallet, Crown, Share2, ChevronLeft, Package,
   ShieldCheck, ShieldOff, KeyRound,
-} from "lucide-react";
+} from "@/lib/icons";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Link } from "react-router-dom";

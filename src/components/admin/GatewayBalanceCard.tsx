@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Landmark, Wallet, Hourglass, Clock, Receipt, ArrowDownRight } from "lucide-react";
+import { Landmark, Wallet, Hourglass, Clock, Receipt, ArrowDownRight } from "@/lib/icons";
 import { formatCurrency, Transaction } from "@/lib/database";
 
 const SETTLE_MS = 24 * 60 * 60 * 1000; // T+1: dana masuk dianggap cair setelah 24 jam

@@ -5,7 +5,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { formatCurrency } from '@/lib/database';
-import { RotateCw, Ticket, Loader2 } from 'lucide-react';
+import { RotateCw, Ticket, Loader2 } from "@/lib/icons";
 
 interface Props { open: boolean; onOpenChange: (open: boolean) => void; onSuccess: () => void; }
 interface Reward { id: string; label: string; amount: number; fill: string; }

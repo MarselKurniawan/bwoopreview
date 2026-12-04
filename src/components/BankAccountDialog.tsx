@@ -7,7 +7,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { getBankAccounts, createBankAccount, deleteBankAccount, BankAccount } from "@/lib/database";
-import { Landmark, Wallet, Plus, Trash2, Check, ChevronsUpDown } from "lucide-react";
+import { Landmark, Wallet, Plus, Trash2, Check, ChevronsUpDown } from "@/lib/icons";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { cn } from "@/lib/utils";

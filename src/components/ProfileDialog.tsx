@@ -9,7 +9,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { updateProfile } from "@/lib/database";
 import { supabase } from "@/integrations/supabase/client";
 import { userFriendlyError } from "@/lib/utils";
-import { User, Phone, Save, Eye, EyeOff, Lock, ShieldCheck, Loader2, X, KeyRound } from "lucide-react";
+import { User, Phone, Save, Eye, EyeOff, Lock, ShieldCheck, Loader2, X, KeyRound } from "@/lib/icons";
 
 interface ProfileDialogProps {
   open: boolean;

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { Clock } from "lucide-react";
+import { Clock } from "@/lib/icons";
 import { Button } from "@/components/ui/button";
-import { Lock, Zap, Percent, Calendar, Users2, ShoppingCart } from "lucide-react";
+import { Lock, Zap, Percent, Calendar, Users2, ShoppingCart } from "@/lib/icons";
 import { formatCurrency, Product } from "@/lib/database";
 
 interface ProductCardProps {

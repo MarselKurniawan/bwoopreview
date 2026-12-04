@@ -28,7 +28,7 @@ import {
   Loader2,
   CheckCircle,
   Database,
-} from "lucide-react";
+} from "@/lib/icons";
 
 interface BackupDialogProps {
   open: boolean;

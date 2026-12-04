@@ -1,5 +1,5 @@
 import LegalLayout from "@/components/LegalLayout";
-import { Mail, MapPin, Clock } from "lucide-react";
+import { Mail, MapPin, Clock } from "@/lib/icons";
 import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 
 const Contact = () => (

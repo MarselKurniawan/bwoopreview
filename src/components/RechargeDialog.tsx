@@ -7,7 +7,7 @@ import { formatCurrency } from "@/lib/database";
 import { supabase } from "@/integrations/supabase/client";
 import { cn, userFriendlyError } from "@/lib/utils";
 import QRCode from "qrcode";
-import { Wallet, ShieldCheck, Copy, RefreshCw, ArrowLeft, Loader2, Wrench, QrCode, ExternalLink } from "lucide-react";
+import { Wallet, ShieldCheck, Copy, RefreshCw, ArrowLeft, Loader2, Wrench, QrCode, ExternalLink } from "@/lib/icons";
 
 interface RechargeDialogProps {
   open: boolean;

@@ -5,7 +5,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Product, formatCurrency, createInvestment, createTransaction, updateProfile, processReferralCommission, getUserProductInvestmentCount } from "@/lib/database";
 import { useAuth } from "@/hooks/useAuth";
 import { userFriendlyError } from "@/lib/utils";
-import { TrendingUp, CheckCircle2, Minus, Plus, Lock, X, Wallet, Sparkles } from "lucide-react";
+import { TrendingUp, CheckCircle2, Minus, Plus, Lock, X, Wallet, Sparkles } from "@/lib/icons";
 import { Input } from "@/components/ui/input";
 import { useVipTitles } from "@/hooks/useVipTitles";
 

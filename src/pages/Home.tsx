@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import {
   Gift, PartyPopper, Coins, CalendarCheck, Ticket, Download, Share2, BookOpen,
   ChevronRight, TrendingUp, ShoppingBag, Wallet, ArrowUpFromLine, Zap, RotateCw,
-} from "lucide-react";
+} from "@/lib/icons";
 import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";

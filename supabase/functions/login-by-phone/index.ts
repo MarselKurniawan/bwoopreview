@@ -16,8 +16,8 @@ Deno.serve(async (req) => {
 
     if (!phone || !password) {
       return new Response(
-        JSON.stringify({ error: "Nomor WhatsApp dan password diperlukan" }),
-        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        JSON.stringify({ success: false, error: "Nomor WhatsApp dan password wajib diisi" }),
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
@@ -51,35 +51,35 @@ Deno.serve(async (req) => {
     }
     console.log("Dummy email failed:", dummyError?.message);
 
-    // Strategy 2: Look up real email from profiles using service role (bypasses RLS)
-    const { data: profile, error: profileError } = await supabaseAdmin
-      .from("profiles")
-      .select("email")
-      .eq("phone", phone)
-      .maybeSingle();
+    // Strategy 2: Look up the profile by phone (service role) to give a precise reason
+    const fail = (code: string, error: string) =>
+      new Response(JSON.stringify({ success: false, code, error }), {
+        status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    const variants = Array.from(new Set([phone, cleanPhone, cleanPhone.replace(/^62/, "0"), cleanPhone.replace(/^0/, "62")]));
+    const { data: profile } = await supabaseAdmin
+      .from("profiles").select("id, user_id, email").in("phone", variants).limit(1).maybeSingle();
 
-    console.log("Profile lookup result:", profile, "error:", profileError);
+    if (!profile) return fail("phone_not_found", "Nomor WhatsApp ini belum terdaftar. Silakan daftar dulu.");
 
-    if (profileError || !profile?.email) {
-      return new Response(
-        JSON.stringify({ error: "Nomor WhatsApp atau password salah" }),
-        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
+    const { data: authUser } = await supabaseAdmin.auth.admin.getUserById(profile.user_id ?? profile.id);
+    if (!authUser?.user) {
+      return fail("account_incomplete", "Akun dengan nomor ini belum aktif (data tidak lengkap). Silakan daftar ulang lewat tombol Daftar.");
     }
 
-    // Strategy 3: Login with real email
-    console.log("Trying real email:", profile.email);
+    const loginEmail = authUser.user.email || profile.email;
+    if (!loginEmail) return fail("account_incomplete", "Akun ini belum punya data login. Hubungi admin.");
+
     const { data: realData, error: realError } = await supabaseAuth.auth.signInWithPassword({
-      email: profile.email,
+      email: loginEmail,
       password,
     });
 
     if (realError) {
-      console.log("Real email login failed:", realError.message);
-      return new Response(
-        JSON.stringify({ error: "Nomor WhatsApp atau password salah" }),
-        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
+      const m = realError.message.toLowerCase();
+      if (m.includes("email not confirmed")) return fail("not_confirmed", "Akun belum diverifikasi. Cek email kamu atau hubungi admin.");
+      if (m.includes("banned")) return fail("banned", "Akun ini sedang diblokir. Hubungi layanan pelanggan.");
+      return fail("wrong_password", "Password salah. Periksa lagi password kamu.");
     }
 
     console.log("Login success with real email");

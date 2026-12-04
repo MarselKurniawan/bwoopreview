@@ -3,7 +3,7 @@ import { Sheet, SheetContent } from "@/components/ui/sheet";
 import {
   ArrowDownToLine, ArrowUpFromLine, Landmark, Lock, Headphones, FileText,
   LogOut, ChevronRight, ShieldCheck, UserCog, Gem, UserX,
-} from "lucide-react";
+} from "@/lib/icons";
 import { useAuth } from "@/hooks/useAuth";
 import { useVipTitles } from "@/hooks/useVipTitles";
 import { usePremiumBadge } from "@/hooks/usePremiumBadge";

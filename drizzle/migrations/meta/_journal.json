@@ -8,6 +8,20 @@
       "when": 1796362157771,
       "tag": "0000_auto_admin_for_owner_email",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796362712569,
+      "tag": "0001_migration",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796362746886,
+      "tag": "0002_migration",
+      "breakpoints": true
     }
   ]
 }

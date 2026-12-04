@@ -2,7 +2,7 @@ import { Link, useNavigate } from "react-router-dom";
 import {
   User, Menu, Bot, Ticket, Users, UserPlus, CreditCard, ClipboardList,
   ClipboardCheck, ShieldCheck, Building2, Headphones, Settings, Home, Newspaper,
-} from "lucide-react";
+} from "@/lib/icons";
 
 const tiles = [
   { icon: Bot, label: "Alat Saya", to: "/auth" },

@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import {
   ArrowLeft, Bell, CheckCheck, Trash2, Package, Coins,
   ArrowDownToLine, ArrowUpFromLine, Users, CheckCircle2, XCircle,
-} from "lucide-react";
+} from "@/lib/icons";
 
 interface Notification {
   id: string;

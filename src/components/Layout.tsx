@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Home, Bot, Gem, Users, UserRound, Menu, MessageSquare } from "lucide-react";
+import { Home, Bot, Gem, Users, UserRound, Menu, MessageSquare } from "@/lib/icons";
 import { useAuth } from "@/hooks/useAuth";
 import brandLogo from "@/assets/logo.png";
 import { cn } from "@/lib/utils";
