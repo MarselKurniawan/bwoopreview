@@ -8,9 +8,9 @@ export default {
     container: { center: true, padding: "2rem", screens: { "2xl": "1400px" } },
     extend: {
       fontFamily: {
-        heading: ['"Manrope Variable"', 'Manrope', 'ui-sans-serif', 'system-ui'],
-        body: ['"Inter Variable"', 'Inter', 'ui-sans-serif', 'system-ui'],
-        sans: ['"Inter Variable"', 'Inter', 'ui-sans-serif', 'system-ui'],
+        heading: ['"Fixo Arabic"', '"Manrope Variable"', 'Manrope', 'ui-sans-serif', 'system-ui'],
+        body: ['"Fixo Arabic"', '"Manrope Variable"', 'ui-sans-serif', 'system-ui'],
+        sans: ['"Fixo Arabic"', '"Manrope Variable"', 'ui-sans-serif', 'system-ui'],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -37,7 +37,7 @@ export default {
         "gradient-success": "var(--gradient-success)", "gradient-accent": "var(--gradient-accent)",
         "gradient-background": "var(--gradient-background)", "gradient-card": "var(--gradient-card)",
       },
-      borderRadius: { lg: "0px", md: "0px", sm: "0px" },
+      borderRadius: { lg: "var(--radius)", md: "calc(var(--radius) - 4px)", sm: "calc(var(--radius) - 8px)" },
       keyframes: {
         "accordion-down": { from: { height: "0" }, to: { height: "var(--radix-accordion-content-height)" } },
         "accordion-up": { from: { height: "var(--radix-accordion-content-height)" }, to: { height: "0" } },

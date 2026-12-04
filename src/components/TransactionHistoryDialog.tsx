@@ -52,7 +52,7 @@ const iconOf = (type: string) => {
 const statusChip = (status: string) => {
   const s = status?.toLowerCase();
   if (["approved","completed","success"].includes(s))
-    return <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">SUKSES</span>;
+    return <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-700">SUKSES</span>;
   if (["pending","processing"].includes(s))
     return <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700">DIPROSES</span>;
   if (["rejected","failed","refunded"].includes(s))
@@ -99,16 +99,16 @@ const descOf = (tx: Transaction) => {
 const TxRow = ({ tx }: { tx: Transaction }) => {
   const isPos = isCreditTransaction(tx.type);
   return (
-    <div className="flex items-start gap-3 px-4 py-3 border-b border-emerald-50 last:border-0">
+    <div className="flex items-start gap-3 px-4 py-3 border-b border-blue-50 last:border-0">
       <div className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${
-        isPos ? "bg-emerald-50 text-emerald-600" : "bg-rose-50 text-rose-500"
+        isPos ? "bg-blue-50 text-blue-600" : "bg-rose-50 text-rose-500"
       }`}>
         {iconOf(tx.type)}
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-start justify-between gap-2">
           <p className="text-[12px] font-heading font-bold text-foreground min-w-0 break-words">{labelOf(tx.type)}</p>
-          <p className={`text-[12px] font-bold break-all text-right shrink-0 ${isPos ? "text-emerald-600" : "text-foreground"}`}>
+          <p className={`text-[12px] font-bold break-all text-right shrink-0 ${isPos ? "text-blue-600" : "text-foreground"}`}>
             {isPos ? "+" : "−"}{formatCurrency(tx.amount)}
           </p>
         </div>
@@ -146,7 +146,7 @@ const TransactionHistoryDialog = ({ open, onOpenChange, defaultTab = "all", titl
     if (loading) return <div className="flex items-center justify-center py-12"><Loader2 className="w-4 h-4 animate-spin text-primary" /></div>;
     if (items.length === 0) return (
       <div className="text-center py-16 px-6">
-        <div className="w-14 h-14 mx-auto rounded-full bg-emerald-50 flex items-center justify-center mb-3">
+        <div className="w-14 h-14 mx-auto rounded-full bg-blue-50 flex items-center justify-center mb-3">
           <ReceiptText className="w-6 h-6 text-primary/70" />
         </div>
         <p className="text-[12px] font-semibold text-foreground">Belum ada riwayat</p>
@@ -160,9 +160,9 @@ const TransactionHistoryDialog = ({ open, onOpenChange, defaultTab = "all", titl
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md p-0 gap-0 max-h-[86vh] flex flex-col overflow-hidden rounded-3xl border-0 shadow-2xl">
         {/* Editorial green header */}
-        <div className="relative bg-gradient-to-br from-[#065f46] via-[#047857] to-[#10b981] text-white px-5 pt-5 pb-6">
+        <div className="relative bg-gradient-to-br from-[#1e40af] via-[#1d4ed8] to-[#2563eb] text-white px-5 pt-5 pb-6">
           <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-white/10" />
-          <div className="absolute -right-4 top-8 w-24 h-24 rounded-full bg-lime-300/15" />
+          <div className="absolute -right-4 top-8 w-24 h-24 rounded-full bg-sky-300/15" />
           <div className="relative flex items-start justify-between">
             <div>
               <p className="text-[9px] uppercase tracking-[0.32em] text-white/70 font-semibold">Aktivitas</p>
@@ -177,9 +177,9 @@ const TransactionHistoryDialog = ({ open, onOpenChange, defaultTab = "all", titl
 
         <Tabs defaultValue={defaultTab} className="flex-1 flex flex-col min-h-0 bg-white">
           <div className="px-4 -mt-3 relative z-10">
-            <TabsList className="grid grid-cols-4 h-9 rounded-full bg-white border border-emerald-100 shadow-sm p-1">
+            <TabsList className="grid grid-cols-4 h-9 rounded-full bg-white border border-blue-100 shadow-sm p-1">
               {(["all","deposit","withdraw","earning"] as const).map(k => (
-                <TabsTrigger key={k} value={k} className="text-[10px] rounded-full data-[state=active]:bg-gradient-to-br data-[state=active]:from-[#10b981] data-[state=active]:to-[#065f46] data-[state=active]:text-white">
+                <TabsTrigger key={k} value={k} className="text-[10px] rounded-full data-[state=active]:bg-gradient-to-br data-[state=active]:from-[#2563eb] data-[state=active]:to-[#1e40af] data-[state=active]:text-white">
                   {k==="all"?"Semua":k==="deposit"?"Deposit":k==="withdraw"?"Tarik":"Bonus"}
                 </TabsTrigger>
               ))}

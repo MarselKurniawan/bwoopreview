@@ -131,18 +131,18 @@ const Auth = () => {
   if (loading) {
     return (
       <div className="min-h-screen bg-white flex items-center justify-center">
-        <div className="animate-pulse text-emerald-600 text-sm">Memuat...</div>
+        <div className="animate-pulse text-blue-600 text-sm">Memuat...</div>
       </div>
     );
   }
 
   return (
-      <div className="min-h-screen w-full flex items-center justify-center px-4 py-10 bg-gradient-to-b from-emerald-50 via-emerald-50 to-green-100">
+      <div className="min-h-screen w-full flex items-center justify-center px-4 py-10 bg-gradient-to-b from-blue-50 via-blue-50 to-blue-100">
 
       <div className="w-full max-w-[400px]">
-        <div className="bg-white shadow-xl shadow-emerald-900/10 rounded-3xl overflow-hidden">
+        <div className="bg-white shadow-xl shadow-blue-900/10 rounded-3xl overflow-hidden">
           {/* Gradient header */}
-          <div className="relative bg-gradient-to-br from-emerald-500 via-emerald-600 to-green-700 px-6 pt-7 pb-12 text-white overflow-hidden">
+          <div className="relative bg-gradient-to-br from-blue-500 via-blue-600 to-blue-700 px-6 pt-7 pb-12 text-white overflow-hidden">
             <div className="pointer-events-none absolute -top-10 -right-10 w-40 h-40 rounded-full bg-white/10" />
             <div className="pointer-events-none absolute top-10 right-14 w-16 h-16 rounded-full bg-white/10" />
 
@@ -158,7 +158,7 @@ const Auth = () => {
           {/* Floating logo badge straddling header/body */}
           <div className="relative">
             <div className="absolute -top-8 left-1/2 -translate-x-1/2 w-16 h-16 rounded-2xl bg-white shadow-lg flex items-center justify-center ring-1 ring-black/5">
-              <div className="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center overflow-hidden p-1.5">
+              <div className="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center overflow-hidden p-1.5">
                 <img src={brandLogo} alt="Terracycle" className="w-full h-full object-contain" />
               </div>
             </div>
@@ -170,17 +170,17 @@ const Auth = () => {
               <ForgotPasswordFlow onBack={() => setShowForgotPassword(false)} />
             ) : (
               <Tabs defaultValue="login" className="w-full">
-                <TabsList className="grid w-full grid-cols-2 mb-5 bg-emerald-50 h-11 rounded-full p-1">
+                <TabsList className="grid w-full grid-cols-2 mb-5 bg-blue-50 h-11 rounded-full p-1">
                   <TabsTrigger
                     value="login"
-                    className="text-xs h-9 rounded-full data-[state=active]:bg-gradient-to-r data-[state=active]:from-emerald-600 data-[state=active]:to-green-700 data-[state=active]:text-white data-[state=active]:shadow-md font-semibold"
+                    className="text-xs h-9 rounded-full data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-blue-700 data-[state=active]:text-white data-[state=active]:shadow-md font-semibold"
                   >
                     Masuk
                   </TabsTrigger>
                   <TabsTrigger
                     id="tab-register-trigger"
                     value="register"
-                    className="text-xs h-9 rounded-full data-[state=active]:bg-gradient-to-r data-[state=active]:from-emerald-600 data-[state=active]:to-green-700 data-[state=active]:text-white data-[state=active]:shadow-md font-semibold"
+                    className="text-xs h-9 rounded-full data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-blue-700 data-[state=active]:text-white data-[state=active]:shadow-md font-semibold"
                   >
                     Daftar
                   </TabsTrigger>
@@ -190,7 +190,7 @@ const Auth = () => {
                 <TabsContent value="login">
                   <form onSubmit={handleLogin} className="space-y-3.5">
                     <div className="space-y-1.5">
-                      <Label htmlFor="login-phone" className="flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
+                      <Label htmlFor="login-phone" className="flex items-center gap-1.5 text-xs font-semibold text-blue-700">
                         <Phone className="w-3.5 h-3.5" /> Nomor WhatsApp
                       </Label>
                       <Input
@@ -200,12 +200,12 @@ const Auth = () => {
                         value={loginPhone}
                         onChange={(e) => setLoginPhone(e.target.value)}
                         required
-                        className="bg-emerald-50/40 border-emerald-100 h-11 text-sm rounded-full px-4 focus-visible:ring-emerald-500"
+                        className="bg-blue-50/40 border-blue-100 h-11 text-sm rounded-full px-4 focus-visible:ring-blue-500"
                       />
                     </div>
 
                     <div className="space-y-1.5">
-                      <Label htmlFor="login-password" className="flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
+                      <Label htmlFor="login-password" className="flex items-center gap-1.5 text-xs font-semibold text-blue-700">
                         <Lock className="w-3.5 h-3.5" /> Password
                       </Label>
                       <div className="relative">
@@ -216,28 +216,28 @@ const Auth = () => {
                           value={loginPassword}
                           onChange={(e) => setLoginPassword(e.target.value)}
                           required
-                          className="bg-emerald-50/40 border-emerald-100 h-11 text-sm rounded-full px-4 pr-11 focus-visible:ring-emerald-500"
+                          className="bg-blue-50/40 border-blue-100 h-11 text-sm rounded-full px-4 pr-11 focus-visible:ring-blue-500"
                         />
                         <button
                           type="button"
                           onClick={() => setShowPassword(!showPassword)}
-                          className="absolute right-4 top-1/2 -translate-y-1/2 text-emerald-400 hover:text-emerald-700"
+                          className="absolute right-4 top-1/2 -translate-y-1/2 text-blue-400 hover:text-blue-700"
                         >
                           {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                         </button>
                       </div>
                     </div>
 
-                    <div className="rounded-2xl bg-emerald-50 border border-emerald-100 p-3 flex items-center gap-2.5">
-                      <Leaf className="w-4 h-4 text-emerald-600 shrink-0" />
-                      <p className="text-[11px] text-emerald-700 leading-relaxed">
+                    <div className="rounded-2xl bg-blue-50 border border-blue-100 p-3 flex items-center gap-2.5">
+                      <Leaf className="w-4 h-4 text-blue-600 shrink-0" />
+                      <p className="text-[11px] text-blue-700 leading-relaxed">
                         Masuk untuk melanjutkan aktivitas daur ulang Anda.
                       </p>
                     </div>
 
                     <Button
                       type="submit"
-                      className="w-full h-12 text-sm rounded-full bg-gradient-to-r from-emerald-600 to-green-700 hover:from-emerald-700 hover:to-green-800 font-semibold shadow-md shadow-emerald-900/10"
+                      className="w-full h-12 text-sm rounded-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 font-semibold shadow-md shadow-blue-900/10"
                       disabled={isLoading}
                     >
                       {isLoading ? "Memproses..." : "Masuk"}
@@ -247,7 +247,7 @@ const Auth = () => {
                       <button
                         type="button"
                         onClick={() => setShowForgotPassword(true)}
-                        className="text-xs text-emerald-600 hover:underline font-medium"
+                        className="text-xs text-blue-600 hover:underline font-medium"
                       >
                         Lupa Password?
                       </button>
@@ -259,7 +259,7 @@ const Auth = () => {
                 <TabsContent value="register">
                   <form onSubmit={handleRegister} className="space-y-3.5">
                     <div className="space-y-1.5">
-                      <Label htmlFor="register-phone" className="flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
+                      <Label htmlFor="register-phone" className="flex items-center gap-1.5 text-xs font-semibold text-blue-700">
                         <Phone className="w-3.5 h-3.5" />
                         Nomor WhatsApp
                       </Label>
@@ -270,11 +270,11 @@ const Auth = () => {
                         value={registerPhone}
                         onChange={(e) => setRegisterPhone(e.target.value)}
                         required
-                        className="bg-emerald-50/40 border-emerald-100 h-11 text-sm rounded-full px-4 focus-visible:ring-emerald-500"
+                        className="bg-blue-50/40 border-blue-100 h-11 text-sm rounded-full px-4 focus-visible:ring-blue-500"
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <Label htmlFor="register-password" className="flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
+                      <Label htmlFor="register-password" className="flex items-center gap-1.5 text-xs font-semibold text-blue-700">
                         <Lock className="w-3.5 h-3.5" />
                         Kata Sandi (angka saja)
                       </Label>
@@ -288,22 +288,22 @@ const Auth = () => {
                           value={registerPassword}
                           onChange={(e) => setRegisterPassword(e.target.value.replace(/\D/g, "").slice(0, 20))}
                           required
-                          className="bg-emerald-50/40 border-emerald-100 h-11 text-sm rounded-full px-4 pr-11 focus-visible:ring-emerald-500"
+                          className="bg-blue-50/40 border-blue-100 h-11 text-sm rounded-full px-4 pr-11 focus-visible:ring-blue-500"
                         />
 
                         <button
                           type="button"
                           onClick={() => setShowPassword(!showPassword)}
-                          className="absolute right-4 top-1/2 -translate-y-1/2 text-emerald-400 hover:text-emerald-700"
+                          className="absolute right-4 top-1/2 -translate-y-1/2 text-blue-400 hover:text-blue-700"
                         >
                           {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                         </button>
                       </div>
                     </div>
                     <div className="space-y-1.5">
-                      <Label htmlFor="referral-code" className="flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
+                      <Label htmlFor="referral-code" className="flex items-center gap-1.5 text-xs font-semibold text-blue-700">
                         <Gift className="w-3.5 h-3.5" />
-                        Kode Undangan <span className="font-normal text-emerald-500">(wajib)</span>
+                        Kode Undangan <span className="font-normal text-blue-500">(wajib)</span>
                       </Label>
                       <Input
                         id="referral-code"
@@ -313,17 +313,17 @@ const Auth = () => {
                         placeholder="Masukkan kode undangan"
                         value={referralCode}
                         onChange={(e) => setReferralCode(e.target.value.toUpperCase())}
-                        className={`bg-emerald-50/40 border-emerald-100 h-11 text-sm rounded-full px-4 focus-visible:ring-emerald-500 ${lockedReferral ? "opacity-80 cursor-not-allowed" : ""}`}
+                        className={`bg-blue-50/40 border-blue-100 h-11 text-sm rounded-full px-4 focus-visible:ring-blue-500 ${lockedReferral ? "opacity-80 cursor-not-allowed" : ""}`}
                       />
                       {lockedReferral && (
-                        <p className="text-[11px] text-emerald-600">Kode undangan terkunci dari tautan undangan dan tidak dapat diubah.</p>
+                        <p className="text-[11px] text-blue-600">Kode undangan terkunci dari tautan undangan dan tidak dapat diubah.</p>
                       )}
                     </div>
 
 
-                    <div className="rounded-2xl bg-emerald-50 border border-emerald-100 p-3 flex items-center gap-2.5">
-                      <Leaf className="w-4 h-4 text-emerald-600 shrink-0" />
-                      <p className="text-[11px] text-emerald-700 leading-relaxed">
+                    <div className="rounded-2xl bg-blue-50 border border-blue-100 p-3 flex items-center gap-2.5">
+                      <Leaf className="w-4 h-4 text-blue-600 shrink-0" />
+                      <p className="text-[11px] text-blue-700 leading-relaxed">
                         Kata sandi wajib angka saja, minimal 6 angka (contoh: 123456).
                       </p>
 
@@ -331,7 +331,7 @@ const Auth = () => {
 
                     <Button
                       type="submit"
-                      className="w-full h-12 text-sm rounded-full bg-gradient-to-r from-emerald-600 to-green-700 hover:from-emerald-700 hover:to-green-800 font-semibold shadow-md shadow-emerald-900/10"
+                      className="w-full h-12 text-sm rounded-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 font-semibold shadow-md shadow-blue-900/10"
                       disabled={isLoading}
                     >
                       {isLoading ? (
@@ -350,7 +350,7 @@ const Auth = () => {
           </div>
         </div>
 
-        <div className="mt-5 text-center text-[11px] text-emerald-800/70 space-x-3">
+        <div className="mt-5 text-center text-[11px] text-blue-800/70 space-x-3">
           <a href="/about" className="hover:underline">
             Tentang
           </a>

@@ -260,10 +260,10 @@ const AdminProducts = () => {
                          {product.category === 'promo' ? '🔥 Promo' : '👑 VIP'}
                        </Badge>
                      )}
-                    <Badge className={`text-[10px] ml-1 ${(product as any).profit_mode === 'locked' ? 'bg-primary/15 text-primary border border-primary/40' : 'bg-emerald-500/20 text-emerald-600 border border-emerald-500/40'}`}>
+                    <Badge className={`text-[10px] ml-1 ${(product as any).profit_mode === 'locked' ? 'bg-primary/15 text-primary border border-primary/40' : 'bg-blue-500/20 text-blue-600 border border-blue-500/40'}`}>
                       {(product as any).profit_mode === 'locked' ? '🔒 Terkunci' : '💰 Harian'}
                      </Badge>
-                     <Badge className={`text-[10px] ml-1 ${product.is_active ? 'bg-emerald-500/15 text-emerald-600 border border-emerald-500/40' : 'bg-destructive/15 text-destructive border border-destructive/40'}`}>
+                     <Badge className={`text-[10px] ml-1 ${product.is_active ? 'bg-blue-500/15 text-blue-600 border border-blue-500/40' : 'bg-destructive/15 text-destructive border border-destructive/40'}`}>
                        {product.is_active ? '🟢 Dibuka' : '🔴 Tertutup'}
                      </Badge>
                   </div>

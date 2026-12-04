@@ -86,7 +86,7 @@ const ProductPage = () => {
     <div className="pb-8">
       {/* HERO strip */}
       <div className="px-4 pt-4">
-        <div className="rounded-2xl bg-gradient-to-r from-[#047857] to-[#10b981] p-3.5 text-white relative overflow-hidden">
+        <div className="rounded-2xl bg-gradient-to-r from-[#1d4ed8] to-[#2563eb] p-3.5 text-white relative overflow-hidden">
           <div className="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-white/10" />
           <p className="text-[10px] uppercase tracking-[0.2em] text-white/70 font-semibold">Katalog</p>
           <h1 className="text-lg font-heading font-bold mt-0.5">Pilih Produk Investasi</h1>
@@ -95,9 +95,9 @@ const ProductPage = () => {
       </div>
 
       {/* Sticky tabs + filter */}
-      <div className="sticky top-12 z-20 bg-[#f0fbf4]/95 backdrop-blur px-4 pt-3 pb-2">
+      <div className="sticky top-12 z-20 bg-transparent/95 backdrop-blur px-4 pt-3 pb-2">
         <div className="flex items-center gap-2">
-          <div className="flex-1 grid grid-cols-2 rounded-full bg-white border border-emerald-100 p-1">
+          <div className="flex-1 grid grid-cols-2 rounded-full bg-white border border-blue-100 p-1">
             {tabs.map(t => {
               const active = activeCategory === t.id;
               return (
@@ -107,7 +107,7 @@ const ProductPage = () => {
                   className={cn(
                     "flex items-center justify-center gap-1 h-8 rounded-full text-[11px] font-semibold transition-all",
                     active
-                      ? "bg-gradient-to-br from-[#10b981] to-[#065f46] text-white shadow-md shadow-emerald-500/30"
+                      ? "bg-gradient-to-br from-[#2563eb] to-[#1e40af] text-white shadow-md shadow-blue-500/30"
                       : "text-foreground/70 hover:text-foreground"
                   )}
                 >
@@ -118,7 +118,7 @@ const ProductPage = () => {
           </div>
 
           <DropdownMenu>
-            <DropdownMenuTrigger className="relative w-10 h-10 rounded-full bg-white border border-emerald-100 flex items-center justify-center text-foreground hover:border-primary/40 outline-none">
+            <DropdownMenuTrigger className="relative w-10 h-10 rounded-full bg-white border border-blue-100 flex items-center justify-center text-foreground hover:border-primary/40 outline-none">
               <SlidersHorizontal className="w-4 h-4" />
               {activeFiltersCount > 0 && (
                 <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-primary text-primary-foreground text-[9px] font-bold flex items-center justify-center">
@@ -170,7 +170,7 @@ const ProductPage = () => {
           {lockedProducts.map((product) => {
             const displayPrice = product.promo_price ?? product.price;
             return (
-              <Card key={product.id} className="opacity-70 relative overflow-hidden border-emerald-100">
+              <Card key={product.id} className="opacity-70 relative overflow-hidden border-blue-100">
                 <div className="absolute inset-0 bg-white/60 backdrop-blur-sm z-10 flex items-center justify-center">
                   <div className="text-center">
                     <Lock className="w-5 h-5 text-primary mx-auto mb-1" />
@@ -197,18 +197,18 @@ const ProductPage = () => {
       {comingSoonProducts.length > 0 && (
         <div className="px-4 mt-4">
           <div className="flex items-center gap-2 mb-2">
-            <div className="h-px flex-1 bg-emerald-200/60" />
+            <div className="h-px flex-1 bg-blue-200/60" />
             <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-primary/70">Segera Dibuka</p>
-            <div className="h-px flex-1 bg-emerald-200/60" />
+            <div className="h-px flex-1 bg-blue-200/60" />
           </div>
           <div className="space-y-2.5">
             {comingSoonProducts.map((product) => {
               const displayPrice = product.promo_price ?? product.price;
               return (
-                <Card key={product.id} className="relative overflow-hidden border-emerald-100 rounded-2xl">
-                  <div className="absolute inset-0 bg-gradient-to-br from-white/85 via-white/75 to-emerald-50/70 z-10 flex items-center justify-center">
+                <Card key={product.id} className="relative overflow-hidden border-blue-100 rounded-2xl">
+                  <div className="absolute inset-0 bg-gradient-to-br from-white/85 via-white/75 to-blue-50/70 z-10 flex items-center justify-center">
                     <div className="text-center px-3">
-                      <div className="w-10 h-10 mx-auto rounded-full bg-gradient-to-br from-[#10b981] to-[#065f46] flex items-center justify-center shadow-md shadow-emerald-500/30 mb-1.5">
+                      <div className="w-10 h-10 mx-auto rounded-full bg-gradient-to-br from-[#2563eb] to-[#1e40af] flex items-center justify-center shadow-md shadow-blue-500/30 mb-1.5">
                         <PackageOpen className="w-5 h-5 text-white" />
                       </div>
                       <p className="text-[11px] text-primary font-bold">Produk masih terkunci</p>

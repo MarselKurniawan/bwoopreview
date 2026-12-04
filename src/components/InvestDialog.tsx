@@ -189,8 +189,8 @@ const InvestDialog = ({ open, onOpenChange, product, balance, onSuccess }: Inves
       <DialogContent className="w-[95vw] sm:max-w-md mx-auto max-h-[90dvh] overflow-y-auto overscroll-contain p-0 gap-0 border-0 rounded-3xl">
         {success ? (
           <div className="py-14 px-6 text-center space-y-4 bg-white">
-            <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto">
-              <CheckCircle2 className="w-8 h-8 text-emerald-600" />
+            <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto">
+              <CheckCircle2 className="w-8 h-8 text-blue-600" />
             </div>
             <div>
               <h3 className="text-xl font-bold text-neutral-900">Investasi Berhasil!</h3>
@@ -202,7 +202,7 @@ const InvestDialog = ({ open, onOpenChange, product, balance, onSuccess }: Inves
         ) : (
           <>
             {/* Gradient header */}
-            <div className="relative bg-gradient-to-br from-emerald-500 via-emerald-600 to-green-700 px-6 pt-6 pb-12 rounded-b-[2rem] text-white overflow-hidden">
+            <div className="relative bg-gradient-to-br from-blue-500 via-blue-600 to-blue-700 px-6 pt-6 pb-12 rounded-b-[2rem] text-white overflow-hidden">
               {/* soft decorative circles */}
               <div className="pointer-events-none absolute -top-10 -right-10 w-40 h-40 rounded-full bg-white/10" />
               <div className="pointer-events-none absolute top-8 right-16 w-16 h-16 rounded-full bg-white/10" />
@@ -229,8 +229,8 @@ const InvestDialog = ({ open, onOpenChange, product, balance, onSuccess }: Inves
             {/* Floating icon badge straddling header/body */}
             <div className="relative">
               <div className="absolute -top-8 left-1/2 -translate-x-1/2 w-16 h-16 rounded-2xl bg-white shadow-lg flex items-center justify-center ring-1 ring-black/5">
-                <div className="w-11 h-11 rounded-xl bg-emerald-50 flex items-center justify-center">
-                  <TrendingUp className="w-5 h-5 text-emerald-600" />
+                <div className="w-11 h-11 rounded-xl bg-blue-50 flex items-center justify-center">
+                  <TrendingUp className="w-5 h-5 text-blue-600" />
                 </div>
               </div>
             </div>
@@ -240,14 +240,14 @@ const InvestDialog = ({ open, onOpenChange, product, balance, onSuccess }: Inves
               {/* Product name + vip badge */}
               <div className="text-center space-y-1">
                 <h3 className="font-semibold text-neutral-900">{product.name}</h3>
-                <span className="inline-block text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
+                <span className="inline-block text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700">
                   {titleFor(product.vip_level)}
                 </span>
               </div>
 
               {/* Quantity selector */}
               <div>
-                <label className="text-xs font-semibold uppercase tracking-wide text-emerald-700">
+                <label className="text-xs font-semibold uppercase tracking-wide text-blue-700">
                   Jumlah
                 </label>
                 {limit != null && (
@@ -260,7 +260,7 @@ const InvestDialog = ({ open, onOpenChange, product, balance, onSuccess }: Inves
                     type="button"
                     onClick={() => setQuantity(Math.max(1, quantity - 1))}
                     disabled={quantity <= 1}
-                    className="h-11 w-11 shrink-0 rounded-full border border-emerald-200 text-emerald-700 flex items-center justify-center disabled:opacity-40 hover:bg-emerald-50 transition-colors"
+                    className="h-11 w-11 shrink-0 rounded-full border border-blue-200 text-blue-700 flex items-center justify-center disabled:opacity-40 hover:bg-blue-50 transition-colors"
                   >
                     <Minus className="h-4 w-4" />
                   </button>
@@ -275,14 +275,14 @@ const InvestDialog = ({ open, onOpenChange, product, balance, onSuccess }: Inves
                         setQuantity(Math.max(1, Math.min(maxBuyable || 1, val)));
                       }}
                       disabled={limitReached}
-                      className="h-11 text-center rounded-full border-emerald-100 bg-emerald-50/40 focus-visible:ring-emerald-500 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                      className="h-11 text-center rounded-full border-blue-100 bg-blue-50/40 focus-visible:ring-blue-500 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                     />
                   </div>
                   <button
                     type="button"
                     onClick={() => setQuantity(Math.min(maxBuyable, quantity + 1))}
                     disabled={quantity >= maxBuyable || limitReached}
-                    className="h-11 w-11 shrink-0 rounded-full border border-emerald-200 text-emerald-700 flex items-center justify-center disabled:opacity-40 hover:bg-emerald-50 transition-colors"
+                    className="h-11 w-11 shrink-0 rounded-full border border-blue-200 text-blue-700 flex items-center justify-center disabled:opacity-40 hover:bg-blue-50 transition-colors"
                   >
                     <Plus className="h-4 w-4" />
                   </button>
@@ -290,14 +290,14 @@ const InvestDialog = ({ open, onOpenChange, product, balance, onSuccess }: Inves
               </div>
 
               {/* Stats card */}
-              <div className="rounded-2xl border border-emerald-100 bg-emerald-50/40 p-4 space-y-2.5">
+              <div className="rounded-2xl border border-blue-100 bg-blue-50/40 p-4 space-y-2.5">
                 <div className="flex justify-between text-sm">
                   <span className="text-neutral-500">Harga per unit</span>
                   <span className="font-semibold text-neutral-800">{formatCurrency(product.price)}</span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-neutral-500">Penghasilan Harian</span>
-                  <span className="font-semibold text-emerald-600">
+                  <span className="font-semibold text-blue-600">
                     {formatCurrency(totalDailyIncome)}
                     {quantity > 1 && <span className="text-xs text-neutral-400 ml-1">({quantity}x)</span>}
                   </span>
@@ -308,30 +308,30 @@ const InvestDialog = ({ open, onOpenChange, product, balance, onSuccess }: Inves
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-neutral-500">Total Penghasilan</span>
-                  <span className="font-bold text-emerald-700">
+                  <span className="font-bold text-blue-700">
                     {formatCurrency(totalIncome)}
                     {quantity > 1 && <span className="text-xs text-neutral-400 ml-1">({quantity}x)</span>}
                   </span>
                 </div>
-                <div className="flex justify-between text-sm pt-1 border-t border-emerald-100">
+                <div className="flex justify-between text-sm pt-1 border-t border-blue-100">
                   <span className="text-neutral-500">ROI</span>
-                  <span className="font-bold text-emerald-600">
+                  <span className="font-bold text-blue-600">
                     +{((product.total_income / product.price - 1) * 100).toFixed(0)}%
                   </span>
                 </div>
               </div>
 
               {/* Total price */}
-              <div className="rounded-2xl bg-gradient-to-r from-emerald-600 to-green-700 p-4 text-white flex items-center justify-between">
+              <div className="rounded-2xl bg-gradient-to-r from-blue-600 to-blue-700 p-4 text-white flex items-center justify-between">
                 <span className="text-sm font-medium text-white/85">Total Investasi</span>
                 <span className="text-2xl font-bold">{formatCurrency(totalPrice)}</span>
               </div>
 
               {/* Balance check */}
-              <div className={`rounded-2xl p-4 flex items-center justify-between ${canInvest ? 'bg-emerald-50 border border-emerald-100' : 'bg-red-50 border border-red-100'}`}>
+              <div className={`rounded-2xl p-4 flex items-center justify-between ${canInvest ? 'bg-blue-50 border border-blue-100' : 'bg-red-50 border border-red-100'}`}>
                 <div className="flex items-center gap-3">
-                  <div className={`w-9 h-9 rounded-full flex items-center justify-center ${canInvest ? 'bg-emerald-100' : 'bg-red-100'}`}>
-                    <Wallet className={`w-4 h-4 ${canInvest ? 'text-emerald-600' : 'text-red-500'}`} />
+                  <div className={`w-9 h-9 rounded-full flex items-center justify-center ${canInvest ? 'bg-blue-100' : 'bg-red-100'}`}>
+                    <Wallet className={`w-4 h-4 ${canInvest ? 'text-blue-600' : 'text-red-500'}`} />
                   </div>
                   <div>
                     <p className="text-xs text-neutral-500">Saldo Anda</p>
@@ -366,9 +366,9 @@ const InvestDialog = ({ open, onOpenChange, product, balance, onSuccess }: Inves
               )}
 
               {!limitReached && canInvest && (
-                <div className="rounded-2xl p-3.5 bg-emerald-50 border border-emerald-100 flex items-center gap-2.5">
-                  <Sparkles className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <p className="text-xs text-emerald-700 leading-relaxed">
+                <div className="rounded-2xl p-3.5 bg-blue-50 border border-blue-100 flex items-center gap-2.5">
+                  <Sparkles className="w-4 h-4 text-blue-600 shrink-0" />
+                  <p className="text-xs text-blue-700 leading-relaxed">
                     Income harian mulai dihitung segera setelah pembelian dikonfirmasi.
                   </p>
                 </div>
@@ -381,7 +381,7 @@ const InvestDialog = ({ open, onOpenChange, product, balance, onSuccess }: Inves
                   variant="outline"
                   onClick={close}
                   disabled={isLoading}
-                  className="flex-1 h-12 rounded-full border-emerald-200 text-emerald-700 hover:bg-emerald-50 font-semibold"
+                  className="flex-1 h-12 rounded-full border-blue-200 text-blue-700 hover:bg-blue-50 font-semibold"
                 >
                   Batal
                 </Button>
@@ -389,7 +389,7 @@ const InvestDialog = ({ open, onOpenChange, product, balance, onSuccess }: Inves
                   type="button"
                   onClick={handleInvest}
                   disabled={isLoading || !canInvest}
-                  className="flex-[2] h-12 rounded-full bg-gradient-to-r from-emerald-600 to-green-700 hover:from-emerald-700 hover:to-green-800 font-semibold shadow-md shadow-emerald-900/10"
+                  className="flex-[2] h-12 rounded-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 font-semibold shadow-md shadow-blue-900/10"
                 >
                   {isLoading
                     ? "Memproses..."

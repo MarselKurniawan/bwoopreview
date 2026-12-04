@@ -8,7 +8,7 @@ interface Props { open: boolean; onOpenChange: (o: boolean) => void; }
 const CustomerServiceDialog = ({ open, onOpenChange }: Props) => (
   <Dialog open={open} onOpenChange={onOpenChange}>
     <DialogContent className="max-w-sm p-0 gap-0 overflow-hidden rounded-3xl border-0 shadow-2xl">
-      <div className="bg-gradient-to-br from-[#065f46] via-[#047857] to-[#10b981] text-white px-5 pt-5 pb-6 relative">
+      <div className="bg-gradient-to-br from-[#1e40af] via-[#1d4ed8] to-[#2563eb] text-white px-5 pt-5 pb-6 relative">
         <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-white/10" />
         <button onClick={() => onOpenChange(false)} className="absolute right-4 top-4 w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center">
           <X className="w-3.5 h-3.5" />
@@ -28,9 +28,9 @@ const CustomerServiceDialog = ({ open, onOpenChange }: Props) => (
           href={WA_GROUP}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center gap-3 rounded-2xl border border-emerald-100 bg-emerald-50/60 px-3.5 py-3 hover:bg-emerald-50 transition-colors"
+          className="flex items-center gap-3 rounded-2xl border border-blue-100 bg-blue-50/60 px-3.5 py-3 hover:bg-blue-50 transition-colors"
         >
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#10b981] to-[#065f46] text-white flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#2563eb] to-[#1e40af] text-white flex items-center justify-center shrink-0">
             <Users className="w-4 h-4" />
           </div>
           <div className="flex-1 min-w-0">
@@ -41,7 +41,7 @@ const CustomerServiceDialog = ({ open, onOpenChange }: Props) => (
         </a>
 
 
-        <div className="flex gap-2 rounded-2xl bg-emerald-50/50 border border-emerald-100 px-3.5 py-2.5">
+        <div className="flex gap-2 rounded-2xl bg-blue-50/50 border border-blue-100 px-3.5 py-2.5">
           <ShieldAlert className="w-3.5 h-3.5 text-primary mt-0.5 shrink-0" />
           <p className="text-[10px] text-muted-foreground leading-relaxed">
             Staf kami <span className="font-semibold text-foreground">tidak pernah</span> meminta password, OTP, atau PIN.
