@@ -1,3 +1,4 @@
+import LiveClock from "@/components/LiveClock";
 import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Lock, SlidersHorizontal, Check, Zap, ArrowDownWideNarrow, ArrowUpWideNarrow, PackageOpen } from "lucide-react";
@@ -91,6 +92,7 @@ const ProductPage = () => {
           <p className="text-[10px] uppercase tracking-[0.2em] text-white/70 font-semibold">Katalog</p>
           <h1 className="text-lg font-heading font-bold mt-0.5">Pilih Produk Investasi</h1>
           <p className="text-[11px] text-white/80 mt-0.5">Harian untuk profit rutin, Kontrak untuk payout lebih besar</p>
+          <LiveClock className="mt-2" />
         </div>
       </div>
 

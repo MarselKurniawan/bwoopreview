@@ -1,9 +1,5 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ArrowLeft, Users, TrendingUp, Calendar, Percent } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { getTransactions, formatCurrency, Transaction } from "@/lib/database";
@@ -46,148 +42,91 @@ const CommissionHistory = () => {
   };
 
   const TransactionItem = ({ tx }: { tx: Transaction }) => (
-    <div className="flex items-center justify-between p-4 bg-muted/50 rounded-lg">
-      <div className="flex items-center gap-3">
-        <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
-          tx.type === 'commission' ? 'bg-success/20' : 'bg-accent/20'
-        }`}>
-          {tx.type === 'commission' ? (
-            <Users className="w-5 h-5 text-success" />
-          ) : (
-            <TrendingUp className="w-5 h-5 text-accent" />
-          )}
-        </div>
-        <div>
-          <p className="font-medium text-sm text-foreground">{tx.description}</p>
-          <div className="flex items-center gap-2 mt-1">
-            <Calendar className="w-3 h-3 text-muted-foreground" />
-            <span className="text-xs text-muted-foreground">{formatDate(tx.created_at)}</span>
-          </div>
-        </div>
+    <div className="flex items-center gap-3 rounded-xl bg-card p-3 shadow-card">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-secondary text-primary">
+        {tx.type === 'commission' ? <Users className="h-4 w-4" /> : <Percent className="h-4 w-4" />}
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-[12px] text-foreground">{tx.description}</p>
+        <p className="mt-0.5 flex items-center gap-1 text-[10px] text-muted-foreground"><Calendar className="h-3 w-3" />{formatDate(tx.created_at)}</p>
       </div>
       <div className="text-right">
-        <p className={`font-bold ${tx.type === 'commission' ? 'text-success' : 'text-accent'}`}>
-          +{formatCurrency(tx.amount)}
-        </p>
-        <Badge variant={tx.type === 'commission' ? 'success' : 'outline'} className="text-xs">
+        <p className="font-heading text-[13px] text-primary">+{formatCurrency(tx.amount)}</p>
+        <span className={`rounded-md px-1.5 py-0.5 text-[9px] ${tx.type === 'commission' ? 'bg-success/10 text-success' : 'bg-secondary text-primary'}`}>
           {tx.type === 'commission' ? 'Komisi' : 'Rabat'}
-        </Badge>
+        </span>
       </div>
     </div>
   );
 
+  const [tab, setTab] = useState<'all' | 'commission' | 'rabat'>('all');
+  const list = tab === 'all' ? transactions : tab === 'commission' ? commissionTransactions : rabatTransactions;
+  const tabs = [
+    { key: 'all' as const, label: 'Semua', n: transactions.length },
+    { key: 'commission' as const, label: 'Komisi', n: commissionTransactions.length },
+    { key: 'rabat' as const, label: 'Rabat', n: rabatTransactions.length },
+  ];
+
   return (
-    <div className="space-y-6 p-4 pt-6">
-      {/* Header */}
-      <div className="flex items-center gap-3">
-        <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
-          <ArrowLeft className="w-5 h-5" />
-        </Button>
-        <div>
-          <h1 className="text-base font-heading font-bold text-foreground">Riwayat Komisi & Rabat</h1>
-          <p className="text-[11px] text-muted-foreground">Detail penghasilan dari tim Anda</p>
+    <div className="min-h-screen space-y-4 px-3 pb-10 pt-4">
+      <div className="flex items-center gap-3 rounded-2xl border border-card/70 bg-card/40 p-3 shadow-card backdrop-blur-md">
+        <button onClick={() => navigate(-1)} aria-label="Kembali"
+          className="flex h-11 w-11 items-center justify-center rounded-xl bg-card text-primary shadow-sm">
+          <ArrowLeft className="h-5 w-5" />
+        </button>
+        <div className="min-w-0 flex-1">
+          <h1 className="font-heading text-[17px] text-foreground">Komisi & Rabat</h1>
+          <p className="text-[11px] text-muted-foreground">Penghasilan dari tim Anda</p>
+        </div>
+        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-card text-primary shadow-sm"><TrendingUp className="h-5 w-5" /></span>
+      </div>
+
+      <div className="grid grid-cols-2 gap-2">
+        {[
+          { n: '01', label: 'Total Komisi', v: profile?.team_income || totalCommission, c: commissionTransactions.length, icon: Users, tint: 'text-success bg-success/10' },
+          { n: '02', label: 'Total Rabat', v: profile?.rabat_income || totalRabat, c: rabatTransactions.length, icon: Percent, tint: 'text-primary bg-secondary' },
+        ].map((k) => (
+          <div key={k.n} className="relative rounded-xl bg-card p-3 pt-8 shadow-card">
+            <span className={`absolute left-2 top-2 rounded-md px-1.5 py-0.5 text-[9px] ${k.tint}`}>{k.n}</span>
+            <k.icon className="absolute right-3 top-3 h-4 w-4 text-primary" />
+            <p className="text-[11px] text-muted-foreground">{k.label}</p>
+            <p className="break-all font-heading text-[16px] text-primary">{formatCurrency(k.v)}</p>
+            <p className="text-[10px] text-muted-foreground">{k.c} transaksi</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="rounded-xl bg-card p-3 text-[11px] leading-relaxed text-muted-foreground shadow-card">
+        <p className="mb-1 flex items-center gap-2 font-heading text-[13px] text-foreground">Cara mendapatkan <span className="h-[3px] w-8 rounded-full bg-primary" /></p>
+        <p><span className="text-foreground">Komisi:</span> saat bawahan membeli produk (2–10% dari harga).</p>
+        <p><span className="text-foreground">Rabat:</span> setiap hari dari profit bawahan (2–5% dari profit harian).</p>
+      </div>
+
+      <div>
+        <div className="mb-2.5 flex items-center gap-2">
+          <h2 className="font-heading text-[16px] text-foreground">Riwayat</h2>
+          <span className="h-[3px] w-10 rounded-full bg-primary" />
+        </div>
+        <div className="mb-3 grid grid-cols-3 gap-1 rounded-xl bg-card p-1 shadow-card">
+          {tabs.map((t) => (
+            <button key={t.key} onClick={() => setTab(t.key)}
+              className={`rounded-lg py-2 text-[12px] ${tab === t.key ? 'bg-primary text-primary-foreground' : 'text-muted-foreground'}`}>
+              {t.label} ({t.n})
+            </button>
+          ))}
+        </div>
+        <div className="space-y-2">
+          {isLoading ? (
+            <div className="py-8 text-center"><div className="mx-auto mb-3 h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" /><p className="text-sm text-muted-foreground">Memuat data...</p></div>
+          ) : list.length === 0 ? (
+            <div className="rounded-xl bg-card py-8 text-center shadow-card">
+              <Users className="mx-auto mb-2 h-10 w-10 text-primary/30" />
+              <p className="text-[13px] text-foreground">Belum ada penghasilan</p>
+              <p className="mt-1 text-[11px] text-muted-foreground">Undang teman untuk mulai mendapatkan komisi & rabat</p>
+            </div>
+          ) : list.map((tx) => <TransactionItem key={tx.id} tx={tx} />)}
         </div>
       </div>
-
-      {/* Summary Cards */}
-      <div className="grid grid-cols-2 gap-3">
-        <Card className="bg-gradient-to-br from-success/20 to-success/5 border-success/20">
-          <CardContent className="p-4">
-            <div className="flex items-center gap-2 mb-2">
-              <Users className="w-4 h-4 text-success" />
-              <p className="text-xs font-medium text-muted-foreground">Total Komisi</p>
-            </div>
-            <p className="text-sm font-bold text-success">{formatCurrency(profile?.team_income || totalCommission)}</p>
-            <p className="text-xs text-muted-foreground mt-1">{commissionTransactions.length} transaksi</p>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-gradient-to-br from-accent/20 to-accent/5 border-accent/20">
-          <CardContent className="p-4">
-            <div className="flex items-center gap-2 mb-2">
-              <Percent className="w-4 h-4 text-accent" />
-              <p className="text-xs font-medium text-muted-foreground">Total Rabat</p>
-            </div>
-            <p className="text-sm font-bold text-accent">{formatCurrency(profile?.rabat_income || totalRabat)}</p>
-            <p className="text-xs text-muted-foreground mt-1">{rabatTransactions.length} transaksi</p>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Info Card */}
-      <Card className="border-primary/20 bg-primary/5">
-        <CardContent className="p-4">
-          <div className="flex gap-3">
-            <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center shrink-0">
-              <Percent className="w-5 h-5 text-primary" />
-            </div>
-            <div className="text-sm">
-              <p className="font-medium text-foreground mb-1">Cara Mendapatkan Penghasilan</p>
-              <p className="text-muted-foreground text-xs leading-relaxed">
-                <strong>Komisi:</strong> Didapat saat bawahan membeli produk (2-10% dari harga).<br/>
-                <strong>Rabat:</strong> Didapat setiap hari dari profit bawahan (2-5% dari profit harian).
-              </p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Transaction History */}
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-base">Riwayat Transaksi</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Tabs defaultValue="all" className="w-full">
-            <TabsList className="w-full grid grid-cols-3 mb-4">
-              <TabsTrigger value="all" className="text-xs">Semua ({transactions.length})</TabsTrigger>
-              <TabsTrigger value="commission" className="text-xs">Komisi ({commissionTransactions.length})</TabsTrigger>
-              <TabsTrigger value="rabat" className="text-xs">Rabat ({rabatTransactions.length})</TabsTrigger>
-            </TabsList>
-
-            <TabsContent value="all" className="space-y-3">
-              {isLoading ? (
-                <div className="text-center py-8">
-                  <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-                  <p className="text-muted-foreground text-sm">Memuat data...</p>
-                </div>
-              ) : transactions.length === 0 ? (
-                <div className="text-center py-8">
-                  <Users className="w-12 h-12 text-muted-foreground/30 mx-auto mb-3" />
-                  <p className="text-muted-foreground">Belum ada penghasilan dari tim</p>
-                  <p className="text-xs text-muted-foreground mt-1">Undang teman untuk mulai mendapatkan komisi & rabat</p>
-                </div>
-              ) : (
-                transactions.map((tx) => <TransactionItem key={tx.id} tx={tx} />)
-              )}
-            </TabsContent>
-
-            <TabsContent value="commission" className="space-y-3">
-              {commissionTransactions.length === 0 ? (
-                <div className="text-center py-8">
-                  <Users className="w-12 h-12 text-muted-foreground/30 mx-auto mb-3" />
-                  <p className="text-muted-foreground">Belum ada komisi</p>
-                  <p className="text-xs text-muted-foreground mt-1">Komisi didapat saat bawahan membeli produk</p>
-                </div>
-              ) : (
-                commissionTransactions.map((tx) => <TransactionItem key={tx.id} tx={tx} />)
-              )}
-            </TabsContent>
-
-            <TabsContent value="rabat" className="space-y-3">
-              {rabatTransactions.length === 0 ? (
-                <div className="text-center py-8">
-                  <Percent className="w-12 h-12 text-muted-foreground/30 mx-auto mb-3" />
-                  <p className="text-muted-foreground">Belum ada rabat</p>
-                  <p className="text-xs text-muted-foreground mt-1">Rabat didapat dari profit harian bawahan</p>
-                </div>
-              ) : (
-                rabatTransactions.map((tx) => <TransactionItem key={tx.id} tx={tx} />)
-              )}
-            </TabsContent>
-          </Tabs>
-        </CardContent>
-      </Card>
     </div>
   );
 };

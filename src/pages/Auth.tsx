@@ -1,3 +1,4 @@
+import LiveClock from "@/components/LiveClock";
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -153,6 +154,7 @@ const Auth = () => {
             <p className="text-sm text-white/80 mt-1 relative z-10">
               Masuk atau daftar untuk mulai daur ulang
             </p>
+            <LiveClock className="mt-3 relative z-10" />
           </div>
 
           {/* Floating logo badge straddling header/body */}
