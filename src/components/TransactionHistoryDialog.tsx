@@ -158,7 +158,7 @@ const TransactionHistoryDialog = ({ open, onOpenChange, defaultTab = "all", titl
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md p-0 gap-0 max-h-[86vh] flex flex-col overflow-hidden rounded-3xl border-0 shadow-2xl">
+      <DialogContent className="max-w-md p-0 gap-0 max-h-[86vh] flex flex-col overflow-hidden shadow-2xl">
         {/* Editorial green header */}
         <div className="relative bg-gradient-to-br from-[#1e40af] via-[#1d4ed8] to-[#2563eb] text-white px-5 pt-5 pb-6">
           <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-white/10" />
@@ -175,9 +175,9 @@ const TransactionHistoryDialog = ({ open, onOpenChange, defaultTab = "all", titl
           </div>
         </div>
 
-        <Tabs defaultValue={defaultTab} className="flex-1 flex flex-col min-h-0 bg-white">
+        <Tabs defaultValue={defaultTab} className="flex-1 flex flex-col min-h-0 bg-card">
           <div className="px-4 -mt-3 relative z-10">
-            <TabsList className="grid grid-cols-4 h-9 rounded-full bg-white border border-blue-100 shadow-sm p-1">
+            <TabsList className="grid grid-cols-4 h-9 rounded-full bg-card border border-blue-100 shadow-sm p-1">
               {(["all","deposit","withdraw","earning"] as const).map(k => (
                 <TabsTrigger key={k} value={k} className="text-[10px] rounded-full data-[state=active]:bg-gradient-to-br data-[state=active]:from-[#2563eb] data-[state=active]:to-[#1e40af] data-[state=active]:text-white">
                   {k==="all"?"Semua":k==="deposit"?"Deposit":k==="withdraw"?"Tarik":"Bonus"}

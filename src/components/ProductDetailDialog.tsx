@@ -40,7 +40,7 @@ const ProductDetailDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[95vw] max-w-md mx-auto max-h-[90dvh] p-0 overflow-hidden bg-card border-primary/20">
+      <DialogContent className="w-[95vw] max-w-md max-h-[90dvh] p-0 overflow-hidden border-primary/20">
         <ScrollArea className="max-h-[88dvh] overscroll-contain">
           {/* Header Image */}
           <div className="relative h-48 overflow-hidden">

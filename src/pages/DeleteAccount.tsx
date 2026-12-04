@@ -45,7 +45,7 @@ const DeleteAccount = () => {
           href="https://chat.whatsapp.com/K3I3oJC5P3QCucbdSXYfwq"
           target="_blank"
           rel="noreferrer"
-          className="rounded-xl border border-blue-100 bg-white p-4 flex items-start gap-3 hover:bg-blue-50/60 transition-colors"
+          className="rounded-xl border border-blue-100 bg-card p-4 flex items-start gap-3 hover:bg-blue-50/60 transition-colors"
         >
           <MessageSquareWarning className="w-5 h-5 text-primary shrink-0 mt-0.5" />
           <span>
@@ -55,7 +55,7 @@ const DeleteAccount = () => {
         </a>
         <a
           href="mailto:support@terracycle.id?subject=Permintaan%20Penghapusan%20Akun"
-          className="rounded-xl border border-blue-100 bg-white p-4 flex items-start gap-3 hover:bg-blue-50/60 transition-colors"
+          className="rounded-xl border border-blue-100 bg-card p-4 flex items-start gap-3 hover:bg-blue-50/60 transition-colors"
         >
           <Mail className="w-5 h-5 text-primary shrink-0 mt-0.5" />
           <span>

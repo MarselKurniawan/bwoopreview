@@ -20,6 +20,14 @@ import ProductCard from "@/components/ProductCard";
 import ProductDetailDialog from "@/components/ProductDetailDialog";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
+const NightCountdown = () => {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
+  const end = new Date(now); end.setHours(20, 0, 0, 0); if (end.getTime() <= now) end.setDate(end.getDate() + 1);
+  const l = Math.floor((end.getTime() - now) / 1000); const f = (n: number) => String(n).padStart(2, "0");
+  return <>{f(Math.floor(l / 3600))}:{f(Math.floor(l % 3600 / 60))}:{f(l % 60)}</>;
+};
+
 const Home = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -148,8 +156,31 @@ const Home = () => {
 
   return (
     <div className="pb-8 px-3">
+      {/* BONUS NIGHT CARD */}
+      <section className="mt-4 rounded-3xl bg-[image:var(--gradient-night)] p-5 text-primary-foreground shadow-elegant relative overflow-hidden">
+        <Gift className="absolute right-4 top-4 w-16 h-16 text-primary-glow" />
+        <p className="font-heading text-[12px] text-[hsl(var(--highlight))]">Bonus Malam · putaran harian</p>
+        <p className="font-heading text-[22px] leading-tight mt-1">Bonus spin tiap malam</p>
+        <p className="text-[12px] opacity-80 mt-1">Undian pukul 20:00 WIB · dalam <span className="font-heading text-[hsl(var(--highlight))] tabular-nums"><NightCountdown /></span></p>
+        <p className="font-heading text-[12px] mt-2 pr-16">Check-in tiap hari · putar roda hadiah · kumpulkan bonus</p>
+      </section>
+
+      {/* ACTIVATE CARD */}
+      <section className="mt-3 rounded-3xl bg-[image:var(--gradient-ink)] p-5 text-primary-foreground relative overflow-hidden">
+        <div className="flex gap-3">
+          <Gift className="w-10 h-10 text-destructive shrink-0" />
+          <div>
+            <p className="font-heading text-[16px]">Undang teman, raih bonus</p>
+            <p className="text-[12px] opacity-75">Dapatkan komisi setiap teman yang kamu undang aktif berinvestasi.</p>
+          </div>
+        </div>
+        <button onClick={() => navigate("/team")} className="mt-4 h-11 px-5 rounded-2xl bg-primary-glow text-foreground font-heading text-[13px] inline-flex items-center gap-2">
+          <Share2 className="w-4 h-4" /> Undang sekarang
+        </button>
+      </section>
+
       {/* BALANCE HERO */}
-      <section className="mt-4 rounded-3xl bg-hero p-5 text-primary-foreground shadow-elegant relative overflow-hidden">
+      <section className="mt-3 rounded-3xl bg-hero p-5 text-primary-foreground shadow-elegant relative overflow-hidden">
         <div className="absolute -right-10 -top-16 w-48 h-48 rounded-full bg-primary-foreground/10" />
         <div className="absolute right-6 bottom-4 w-20 h-20 rounded-full bg-primary-foreground/5" />
         <div className="relative flex items-start justify-between gap-2">
@@ -158,7 +189,7 @@ const Home = () => {
         </div>
         <p className="relative font-heading text-[30px] leading-tight mt-1 break-all">{formatCurrency(balance)}</p>
         <div className="relative flex gap-2 mt-4">
-          <button onClick={() => setRechargeOpen(true)} className="h-11 px-5 rounded-2xl bg-card text-primary font-heading text-[13px] flex items-center gap-1.5">
+          <button onClick={() => setRechargeOpen(true)} className="h-11 px-5 rounded-2xl bg-primary-foreground text-primary font-heading text-[13px] flex items-center gap-1.5">
             <TrendingUp className="w-4 h-4" /> Isi saldo
           </button>
           <button onClick={() => setWithdrawOpen(true)} className="h-11 px-5 rounded-2xl bg-primary-foreground/15 font-heading text-[13px] flex items-center gap-1.5">
@@ -166,17 +197,6 @@ const Home = () => {
           </button>
         </div>
       </section>
-
-      {/* INVITE BANNER */}
-      <button onClick={() => navigate("/team")} className="mt-3 w-full rounded-3xl bg-foreground text-background p-4 flex items-center gap-3 text-left relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-r from-transparent to-primary/40" />
-        <Gift className="relative w-10 h-10 text-primary-glow shrink-0" />
-        <div className="relative flex-1 min-w-0">
-          <p className="font-heading text-[14px]">Undang teman, raih bonus</p>
-          <p className="text-[11px] opacity-70">Bonus setiap teman aktif berinvestasi</p>
-        </div>
-        <ChevronRight className="relative w-5 h-5" />
-      </button>
 
       {/* CLAIM BANNER */}
       {claimableInvestments.length > 0 && (
@@ -235,7 +255,7 @@ const Home = () => {
       <ProductDetailDialog open={detailOpen} onOpenChange={setDetailOpen} product={selectedProduct} userName={profile?.name} onInvest={handleInvestFromDetail} />
 
       <Dialog open={claimDialogOpen} onOpenChange={setClaimDialogOpen}>
-        <DialogContent className="max-w-md p-0 gap-0 overflow-hidden rounded-3xl border-0 shadow-2xl">
+        <DialogContent className="max-w-md p-0 gap-0 overflow-hidden shadow-2xl">
           <div className="relative bg-gradient-to-br from-[#1e40af] via-[#1d4ed8] to-[#2563eb] text-white px-5 pt-5 pb-8">
             <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-white/10" />
             <div className="absolute -left-6 -bottom-6 w-32 h-32 rounded-full bg-sky-300/15" />
@@ -250,7 +270,7 @@ const Home = () => {
             </div>
           </div>
 
-          <div className="bg-white px-5 pt-6 pb-6 -mt-3 rounded-t-3xl relative">
+          <div className="bg-card px-5 pt-6 pb-6 -mt-3 rounded-t-3xl relative">
             <div className="text-center space-y-3">
               <div className="w-20 h-20 mx-auto rounded-full bg-gradient-to-br from-[#2563eb] to-[#1e40af] flex items-center justify-center shadow-lg shadow-blue-500/30">
                 {claimed ? <PartyPopper className="w-10 h-10 text-white" /> : <Gift className="w-10 h-10 text-white" />}

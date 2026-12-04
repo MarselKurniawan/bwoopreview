@@ -53,7 +53,7 @@ const CouponDialog = ({ open, onOpenChange, onSuccess, prefillCode }: CouponDial
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && handleClose()}>
-      <DialogContent className="max-w-md p-0 gap-0 overflow-hidden rounded-3xl border-0 shadow-2xl">
+      <DialogContent className="max-w-md p-0 gap-0 overflow-hidden shadow-2xl">
         <div className="relative bg-gradient-to-br from-[#1e40af] via-[#1d4ed8] to-[#2563eb] text-white px-5 pt-5 pb-8">
           <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-white/10" />
           <div className="absolute -left-6 -bottom-6 w-32 h-32 rounded-full bg-sky-300/15" />
@@ -69,7 +69,7 @@ const CouponDialog = ({ open, onOpenChange, onSuccess, prefillCode }: CouponDial
           </div>
         </div>
 
-        <div className="bg-white px-5 pt-6 pb-6 -mt-3 rounded-t-3xl relative">
+        <div className="bg-card px-5 pt-6 pb-6 -mt-3 rounded-t-3xl relative">
           {showReward && reward ? (
             <div className="text-center py-4 space-y-3">
               <div className="w-20 h-20 mx-auto bg-gradient-to-br from-[#2563eb] to-[#1e40af] rounded-full flex items-center justify-center animate-bounce shadow-lg shadow-blue-500/40">

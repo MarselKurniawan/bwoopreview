@@ -168,23 +168,15 @@ const Account = () => {
 
   return (
     <div className="space-y-3.5 p-4 pt-4">
-      {/* Header banner — matches home wallet aesthetic */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#1d4ed8] to-[#2563eb] p-3.5 text-white shadow-md shadow-blue-500/30">
-        <div className="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-white/10" />
-        <div className="absolute right-4 bottom-1">
-          <Package className="w-12 h-12 text-white/10" strokeWidth={1} />
-        </div>
-        <div className="relative">
-          <p className="text-[9px] uppercase tracking-[0.28em] text-white/60 font-semibold">Dashboard</p>
-          <h1 className="text-white text-[15px] font-heading font-bold leading-tight mt-0.5">Produk Saya</h1>
-          <p className="text-[10px] text-white/75 mt-0.5">Monitor aktivitas dan pendapatan Anda</p>
-        </div>
+      <div>
+        <h1 className="font-heading text-[28px] leading-tight text-foreground">Aset Saya</h1>
+        <p className="text-[13px] text-muted-foreground">Pantau produk aktif dan pendapatan kamu.</p>
       </div>
 
       {/* Claimable Notification Banner */}
       {claimableInvestments.length > 0 && (
-        <div className="rounded-2xl bg-gradient-to-r from-blue-50 to-sky-50 border border-blue-200 p-3 flex items-center gap-3">
-          <div className="w-9 h-9 rounded-full bg-blue-500 text-white flex items-center justify-center shrink-0">
+        <div className="rounded-3xl bg-gradient-to-r from-blue-50 to-sky-50 border border-blue-200 p-3 flex items-center gap-3">
+          <div className="w-9 h-9 rounded-full bg-blue-500 text-primary-foreground flex items-center justify-center shrink-0">
             <Bell className="w-4 h-4" />
           </div>
           <div className="flex-1 min-w-0">
@@ -197,23 +189,23 @@ const Account = () => {
       )}
 
       {/* Statistik — Blue tone redesign */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#1e40af] via-[#1d4ed8] to-[#2563eb] p-4 shadow-lg shadow-blue-500/30">
-        <div className="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-sky-300/20 blur-2xl" />
-        <div className="absolute -bottom-8 -left-8 w-32 h-32 rounded-full bg-white/10 blur-2xl" />
+      <div className="relative overflow-hidden rounded-3xl bg-hero p-4 shadow-lg shadow-blue-500/30">
+        <div className="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-primary-glow/20 blur-2xl" />
+        <div className="absolute -bottom-8 -left-8 w-32 h-32 rounded-full bg-primary-foreground/ blur-2xl" />
 
         <div className="relative flex items-center justify-between mb-3">
           <div>
-            <p className="text-[9px] uppercase tracking-[0.3em] text-white/60 font-semibold">Ringkasan</p>
-            <h2 className="text-white font-heading text-sm font-bold">Statistik Akun</h2>
+            <p className="text-[9px] uppercase tracking-[0.3em] text-primary-foreground/60 font-semibold">Ringkasan</p>
+            <h2 className="text-primary-foreground font-heading text-sm font-bold">Statistik Akun</h2>
           </div>
-          <div className="w-9 h-9 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center backdrop-blur">
-            <TrendingUp className="w-4 h-4 text-white" />
+          <div className="w-9 h-9 rounded-3xl bg-primary-foreground/ border border-white/20 flex items-center justify-center backdrop-blur">
+            <TrendingUp className="w-4 h-4 text-primary-foreground" />
           </div>
         </div>
 
-        <div className="relative rounded-2xl bg-white/10 border border-white/20 backdrop-blur p-3 mb-2.5">
-          <p className="text-[10px] text-white/70">Total Pendapatan</p>
-          <p className="text-white text-xl font-heading font-bold break-all leading-tight mt-0.5">
+        <div className="relative rounded-3xl bg-primary-foreground/ border border-white/20 backdrop-blur p-3 mb-2.5">
+          <p className="text-[10px] text-primary-foreground/70">Total Pendapatan</p>
+          <p className="text-primary-foreground text-xl font-heading font-bold break-all leading-tight mt-0.5">
             {formatCurrency(monitoringData.totalIncome)}
           </p>
           <div className="mt-1 inline-flex items-center gap-1 text-[9px] font-semibold text-blue-300">
@@ -227,12 +219,12 @@ const Account = () => {
             { icon: ArrowDownRight, label: "Tarik", value: monitoringData.totalWithdraw },
             { icon: Users, label: "Komisi", value: monitoringData.teamIncome },
           ].map((s) => (
-            <div key={s.label} className="rounded-xl bg-white/10 border border-white/15 backdrop-blur p-2">
-              <div className="flex items-center gap-1 text-white/70 mb-1">
+            <div key={s.label} className="rounded-xl bg-primary-foreground/ border border-white/15 backdrop-blur p-2">
+              <div className="flex items-center gap-1 text-primary-foreground/70 mb-1">
                 <s.icon className="w-3 h-3" />
                 <p className="text-[9px] font-semibold uppercase tracking-wider">{s.label}</p>
               </div>
-              <p className="text-white text-[11px] font-heading font-bold break-all leading-tight">
+              <p className="text-primary-foreground text-[11px] font-heading font-bold break-all leading-tight">
                 {formatCurrency(s.value)}
               </p>
             </div>
@@ -257,24 +249,24 @@ const Account = () => {
             return (
               <div
                 key={inv.id}
-                className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#1d4ed8] to-[#2563eb] p-3.5 text-white shadow-md shadow-blue-500/30"
+                className="relative overflow-hidden rounded-3xl bg-hero p-3.5 text-primary-foreground shadow-elegant"
               >
-                <div className="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-white/10" />
+                <div className="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-primary-foreground/" />
                 <div className="absolute right-6 bottom-2">
-                  <Recycle className="w-10 h-10 text-white/10" strokeWidth={1} />
+                  <Recycle className="w-10 h-10 text-primary-foreground/10" strokeWidth={1} />
                 </div>
 
                 <div className="relative flex items-start justify-between gap-2 mb-2.5">
                   <div className="min-w-0">
                     <p className="text-[13px] font-heading font-bold leading-tight truncate">{inv.product_name}</p>
-                    <p className="text-[10px] text-white/70 mt-0.5">Melayani {inv.days_remaining} hari lagi</p>
+                    <p className="text-[10px] text-primary-foreground/70 mt-0.5">Melayani {inv.days_remaining} hari lagi</p>
                   </div>
                   <div className="flex flex-col items-end gap-1 shrink-0">
                     <span className="text-[9px] font-bold px-1.5 h-4 flex items-center rounded-full bg-blue-400/90 text-blue-950">
                       Aktif
                     </span>
                     {isLocked && (
-                      <span className="text-[9px] font-bold px-1.5 h-4 flex items-center rounded-full bg-white/20 border border-white/30 text-white">
+                      <span className="text-[9px] font-bold px-1.5 h-4 flex items-center rounded-full bg-primary-foreground/ border border-white/30 text-primary-foreground">
                         🔒 Locked
                       </span>
                     )}
@@ -282,20 +274,20 @@ const Account = () => {
                 </div>
 
                 <div className="relative grid grid-cols-3 gap-1.5 mb-2.5">
-                  <div className="rounded-xl bg-white/10 border border-white/15 backdrop-blur p-2">
-                    <p className="text-[9px] text-white/70">Sewa</p>
+                  <div className="rounded-xl bg-primary-foreground/ border border-white/15 backdrop-blur p-2">
+                    <p className="text-[9px] text-primary-foreground/70">Sewa</p>
                     <p className="text-[11px] font-heading font-bold break-all leading-tight">
                       {formatCurrency(inv.amount)}
                     </p>
                   </div>
-                  <div className="rounded-xl bg-white/10 border border-white/15 backdrop-blur p-2">
-                    <p className="text-[9px] text-white/70">{isLocked ? "Akrual" : "Harian"}</p>
+                  <div className="rounded-xl bg-primary-foreground/ border border-white/15 backdrop-blur p-2">
+                    <p className="text-[9px] text-primary-foreground/70">{isLocked ? "Akrual" : "Harian"}</p>
                     <p className="text-[11px] font-heading font-bold break-all leading-tight">
                       {formatCurrency(isLocked ? accruedTotal : inv.daily_income)}
                     </p>
                   </div>
-                  <div className="rounded-xl bg-white/10 border border-white/15 backdrop-blur p-2">
-                    <p className="text-[9px] text-white/70">{isLocked ? "Payout" : "Diperoleh"}</p>
+                  <div className="rounded-xl bg-primary-foreground/ border border-white/15 backdrop-blur p-2">
+                    <p className="text-[9px] text-primary-foreground/70">{isLocked ? "Payout" : "Diperoleh"}</p>
                     <p className="text-[11px] font-heading font-bold break-all leading-tight">
                       {formatCurrency(isLocked ? finalPayout : inv.total_earned)}
                     </p>
@@ -321,7 +313,7 @@ const Account = () => {
                   ) : canClaim ? (
                     <button
                       onClick={() => handleOpenClaimDialog(inv)}
-                      className="h-8 px-3.5 rounded-xl bg-gradient-to-br from-[#2563eb] to-[#1e40af] text-white hover:opacity-95 text-[11px] font-bold shrink-0 shadow-md shadow-blue-500/30 flex items-center gap-1.5 transition"
+                      className="h-8 px-3.5 rounded-xl bg-hero text-primary-foreground hover:opacity-95 text-[11px] font-bold shrink-0 shadow-elegant flex items-center gap-1.5 transition"
                     >
                       <Gift className="w-3.5 h-3.5" />
                       Klaim
@@ -329,7 +321,7 @@ const Account = () => {
                   ) : (
                     <button
                       disabled
-                      className="h-8 px-3 rounded-xl bg-white border border-blue-100 text-[10px] font-semibold text-foreground flex items-center gap-1.5 shrink-0"
+                      className="h-8 px-3 rounded-xl bg-card border border-blue-100 text-[10px] font-semibold text-foreground flex items-center gap-1.5 shrink-0"
                     >
                       <Clock className="w-3.5 h-3.5 text-primary" />
                       <ProfitCountdown lastClaimedAt={inv.last_claimed_at} createdAt={inv.created_at} />
@@ -346,7 +338,7 @@ const Account = () => {
       {activeInvestments.length === 0 && (
         <Card className="bg-card/80 border-border/60">
           <CardContent className="p-8 text-center">
-            <div className="w-16 h-16 rounded-2xl bg-muted/40 flex items-center justify-center mx-auto mb-3">
+            <div className="w-16 h-16 rounded-3xl bg-muted/40 flex items-center justify-center mx-auto mb-3">
               <Package className="w-8 h-8 text-muted-foreground/40" />
             </div>
             <p className="text-xs font-semibold text-foreground">Alat milik saya (0/0)</p>
@@ -451,7 +443,7 @@ const TransactionLog = ({
   ];
 
   return (
-    <div className="rounded-2xl bg-white border border-blue-100 shadow-sm overflow-hidden">
+    <div className="rounded-3xl bg-card border border-blue-100 shadow-card overflow-hidden">
       <div className="flex items-center justify-between p-3.5 border-b border-blue-50">
         <div className="flex items-center gap-1.5">
           <div className="w-1 h-4 rounded-full bg-primary" />
@@ -467,7 +459,7 @@ const TransactionLog = ({
               }}
               className={`px-2.5 h-6 text-[10px] font-bold rounded-full transition ${
                 filter === f.key
-                  ? "bg-gradient-to-r from-[#1d4ed8] to-[#2563eb] text-white shadow-sm"
+                  ? "bg-hero text-primary-foreground shadow-card"
                   : "text-primary/70 hover:text-primary"
               }`}
             >
@@ -480,7 +472,7 @@ const TransactionLog = ({
       <div className="p-2">
         {filtered.length === 0 ? (
           <div className="text-center py-10">
-            <div className="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center mx-auto mb-2">
+            <div className="w-12 h-12 rounded-3xl bg-blue-50 flex items-center justify-center mx-auto mb-2">
               <Wallet className="w-5 h-5 text-primary/50" />
             </div>
             <p className="text-[11px] font-semibold text-foreground">Belum ada transaksi</p>

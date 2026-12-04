@@ -39,10 +39,10 @@ const SideMenu = ({ open, onOpenChange }: Props) => {
           {/* Header identity */}
           <button
             onClick={() => go("/profile")}
-            className="relative flex items-center gap-3 p-4 pt-6 text-left bg-white border-b border-blue-100"
+            className="relative flex items-center gap-3 p-4 pt-6 text-left bg-card border-b border-blue-100"
           >
             <div className="w-11 h-11 rounded-full bg-gradient-to-br from-[#2563eb] to-[#1e40af] p-[2px]">
-              <div className="w-full h-full rounded-full bg-white flex items-center justify-center text-primary text-sm font-bold">
+              <div className="w-full h-full rounded-full bg-card flex items-center justify-center text-primary text-sm font-bold">
                 {(profile?.name?.[0] || "U").toUpperCase()}
               </div>
             </div>
@@ -82,7 +82,7 @@ const SideMenu = ({ open, onOpenChange }: Props) => {
           </div>
 
           {/* Menu list */}
-          <div className="mt-4 mx-4 rounded-2xl bg-white border border-blue-100 divide-y divide-blue-50 overflow-hidden flex-1 overflow-y-auto">
+          <div className="mt-4 mx-4 rounded-2xl bg-card border border-blue-100 divide-y divide-blue-50 overflow-hidden flex-1 overflow-y-auto">
             {items.map((it) => (
               <button
                 key={it.label}

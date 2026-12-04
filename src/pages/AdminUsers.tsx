@@ -474,7 +474,7 @@ const AdminUsers = () => {
 
       {/* Edit User Dialog */}
       <Dialog open={editUserOpen} onOpenChange={setEditUserOpen}>
-        <DialogContent className="w-[95vw] max-w-md mx-auto">
+        <DialogContent className="w-[95vw] max-w-md">
           <DialogHeader>
             <DialogTitle>Edit User</DialogTitle>
             <DialogDescription>Ubah informasi user</DialogDescription>
@@ -498,7 +498,7 @@ const AdminUsers = () => {
 
       {/* Balance Dialog */}
       <Dialog open={balanceDialogOpen} onOpenChange={setBalanceDialogOpen}>
-        <DialogContent className="w-[95vw] max-w-md mx-auto">
+        <DialogContent className="w-[95vw] max-w-md">
           <DialogHeader>
             <DialogTitle>{balanceAction === "add" ? "Tambah" : "Kurangi"} Saldo</DialogTitle>
             <DialogDescription>Untuk: {selectedUser?.name}</DialogDescription>
@@ -550,7 +550,7 @@ const AdminUsers = () => {
 
       {/* Password Reset Dialog */}
       <Dialog open={pwDialogOpen} onOpenChange={setPwDialogOpen}>
-        <DialogContent className="w-[95vw] max-w-md mx-auto">
+        <DialogContent className="w-[95vw] max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2"><KeyRound className="w-4 h-4 text-primary" /> Reset Password</DialogTitle>
             <DialogDescription>User: {selectedUser?.name} ({selectedUser?.phone})</DialogDescription>
@@ -569,7 +569,7 @@ const AdminUsers = () => {
 
       {/* User Detail Dialog */}
       <Dialog open={detailDialogOpen} onOpenChange={setDetailDialogOpen}>
-        <DialogContent className="w-[95vw] max-w-2xl mx-auto p-0 overflow-hidden flex flex-col max-h-[90vh]">
+        <DialogContent className="w-[95vw] max-w-2xl p-0 overflow-hidden flex flex-col max-h-[90vh]">
           <DialogHeader className="p-4 border-b">
             <DialogTitle className="flex items-center gap-2 text-sm">
               <Eye className="w-4 h-4 text-primary" /> {selectedUser?.name}

@@ -42,9 +42,9 @@ const LegalityDialog = ({ open, onOpenChange }: Props) => {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[380px] p-0 overflow-hidden rounded-[24px] border-slate-200 bg-white max-h-[90vh] overflow-y-auto">
+      <DialogContent className="sm:max-w-[380px] p-0 overflow-hidden ] border-slate-200 max-h-[90vh] overflow-y-auto">
         {/* Clean Badge Header */}
-        <div className="p-5 border-b border-slate-100 flex items-center justify-between bg-white sticky top-0 z-10">
+        <div className="p-5 border-b border-slate-100 flex items-center justify-between bg-card sticky top-0 z-10">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-blue-50 rounded-full flex items-center justify-center text-blue-600">
               <ShieldCheck className="w-5 h-5" strokeWidth={2} />
@@ -69,7 +69,7 @@ const LegalityDialog = ({ open, onOpenChange }: Props) => {
                 <button
                   key={doc.id}
                   onClick={() => doc.image_url && setPreview(doc.image_url)}
-                  className="bg-white p-3 rounded-2xl border border-slate-200 flex flex-col gap-3 text-left hover:border-blue-300 transition-colors"
+                  className="bg-card p-3 rounded-2xl border border-slate-200 flex flex-col gap-3 text-left hover:border-blue-300 transition-colors"
                 >
                   <div className="flex justify-between items-start">
                     <div className="p-2 bg-blue-50 rounded-lg text-blue-600">

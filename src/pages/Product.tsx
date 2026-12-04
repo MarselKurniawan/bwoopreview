@@ -1,7 +1,7 @@
 import LiveClock from "@/components/LiveClock";
 import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
-import { Lock, SlidersHorizontal, Check, Zap, ArrowDownWideNarrow, ArrowUpWideNarrow, PackageOpen } from "@/lib/icons";
+import { Search, ChevronRight, Lock, SlidersHorizontal, Check, Zap, ArrowDownWideNarrow, ArrowUpWideNarrow, PackageOpen } from "@/lib/icons";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,6 +17,7 @@ import ProductDetailDialog from "@/components/ProductDetailDialog";
 import ProductCard from "@/components/ProductCard";
 import { useVipTitles } from "@/hooks/useVipTitles";
 import { cn } from "@/lib/utils";
+import RechargeDialog from "@/components/RechargeDialog";
 
 const ProductPage = () => {
   const { profile, refreshProfile } = useAuth();
@@ -29,6 +30,8 @@ const ProductPage = () => {
   const [priceSort, setPriceSort] = useState<"none" | "asc" | "desc">("none");
   const [validitySort, setValiditySort] = useState<"none" | "asc" | "desc">("none");
   const [vipFilter, setVipFilter] = useState<"all" | "available" | "locked">("all");
+  const [query, setQuery] = useState("");
+  const [rechargeOpen, setRechargeOpen] = useState(false);
   const [vipLevelFilter, setVipLevelFilter] = useState<number | "all">("all");
 
   const loadData = async () => {
@@ -48,6 +51,7 @@ const ProductPage = () => {
     ? products.filter(isKontrak)
     : products.filter((p) => !isKontrak(p));
 
+  if (query.trim()) { const q = query.trim().toLowerCase(); filteredProducts = filteredProducts.filter(p => p.name.toLowerCase().includes(q) || String(getPrice(p)).includes(q)); }
   if (vipLevelFilter !== "all") filteredProducts = filteredProducts.filter(p => p.vip_level === vipLevelFilter);
 
   if (priceSort !== "none") {
@@ -92,31 +96,36 @@ const ProductPage = () => {
         <LiveClock className="mt-2 !bg-card text-primary shadow-card" />
       </div>
 
-      {/* Sticky tabs + filter */}
-      <div className="sticky top-12 z-20 bg-transparent/95 backdrop-blur px-4 pt-3 pb-2">
+      {/* Search */}
+      <div className="px-4 mt-3">
+        <label className="flex h-12 items-center gap-2 rounded-2xl bg-card px-4 shadow-card">
+          <Search className="h-5 w-5 text-primary" />
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari nama atau harga produk" className="flex-1 bg-transparent text-[13px] text-foreground outline-none placeholder:text-muted-foreground" />
+        </label>
+      </div>
+
+      {/* Catalog header + chips */}
+      <div className="px-4 mt-4 flex items-center justify-between">
+        <h2 className="font-heading text-[18px] text-foreground">Katalog</h2>
+        <button onClick={() => setRechargeOpen(true)} className="h-9 px-3 rounded-xl bg-secondary text-primary text-[12px] font-heading flex items-center gap-1">Tambah saldo <ChevronRight className="h-3.5 w-3.5" /></button>
+      </div>
+      <div className="px-4 pt-2 pb-1">
         <div className="flex items-center gap-2">
-          <div className="flex-1 grid grid-cols-2 rounded-full bg-white border border-blue-100 p-1">
+          <div className="flex-1 flex gap-2 overflow-x-auto no-scrollbar">
             {tabs.map(t => {
               const active = activeCategory === t.id;
               return (
-                <button
-                  key={t.id}
-                  onClick={() => setActiveCategory(t.id)}
-                  className={cn(
-                    "flex items-center justify-center gap-1 h-8 rounded-full text-[11px] font-semibold transition-all",
-                    active
-                      ? "bg-gradient-to-br from-[#2563eb] to-[#1e40af] text-white shadow-md shadow-blue-500/30"
-                      : "text-foreground/70 hover:text-foreground"
-                  )}
-                >
-                  <t.icon className="w-3 h-3" /> {t.label}
+                <button key={t.id} onClick={() => setActiveCategory(t.id)}
+                  className={cn("shrink-0 flex items-center gap-1 h-9 px-4 rounded-xl text-[12px] font-heading transition-colors",
+                    active ? "bg-secondary text-primary" : "bg-card text-foreground/80 shadow-card")}>
+                  <t.icon className="w-3.5 h-3.5" /> Produk {t.label}
                 </button>
               );
             })}
           </div>
 
           <DropdownMenu>
-            <DropdownMenuTrigger className="relative w-10 h-10 rounded-full bg-white border border-blue-100 flex items-center justify-center text-foreground hover:border-primary/40 outline-none">
+            <DropdownMenuTrigger className="relative w-9 h-9 rounded-xl bg-card shadow-card flex items-center justify-center text-foreground hover:border-primary/40 outline-none">
               <SlidersHorizontal className="w-4 h-4" />
               {activeFiltersCount > 0 && (
                 <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-primary text-primary-foreground text-[9px] font-bold flex items-center justify-center">
@@ -168,8 +177,8 @@ const ProductPage = () => {
           {lockedProducts.map((product) => {
             const displayPrice = product.promo_price ?? product.price;
             return (
-              <Card key={product.id} className="opacity-70 relative overflow-hidden border-blue-100">
-                <div className="absolute inset-0 bg-white/60 backdrop-blur-sm z-10 flex items-center justify-center">
+              <Card key={product.id} className="opacity-70 relative overflow-hidden border-border">
+                <div className="absolute inset-0 bg-card/60 backdrop-blur-sm z-10 flex items-center justify-center">
                   <div className="text-center">
                     <Lock className="w-5 h-5 text-primary mx-auto mb-1" />
                     <p className="text-[10px] text-primary font-semibold">Buka kunci {titleFor(product.vip_level)}</p>
@@ -195,19 +204,19 @@ const ProductPage = () => {
       {comingSoonProducts.length > 0 && (
         <div className="px-4 mt-4">
           <div className="flex items-center gap-2 mb-2">
-            <div className="h-px flex-1 bg-blue-200/60" />
+            <div className="h-px flex-1 bg-border" />
             <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-primary/70">Segera Dibuka</p>
-            <div className="h-px flex-1 bg-blue-200/60" />
+            <div className="h-px flex-1 bg-border" />
           </div>
           <div className="space-y-2.5">
             {comingSoonProducts.map((product) => {
               const displayPrice = product.promo_price ?? product.price;
               return (
-                <Card key={product.id} className="relative overflow-hidden border-blue-100 rounded-2xl">
-                  <div className="absolute inset-0 bg-gradient-to-br from-white/85 via-white/75 to-blue-50/70 z-10 flex items-center justify-center">
+                <Card key={product.id} className="relative overflow-hidden border-border rounded-2xl">
+                  <div className="absolute inset-0 bg-gradient-to-br from-card/90 via-card/80 to-secondary/70 z-10 flex items-center justify-center">
                     <div className="text-center px-3">
-                      <div className="w-10 h-10 mx-auto rounded-full bg-gradient-to-br from-[#2563eb] to-[#1e40af] flex items-center justify-center shadow-md shadow-blue-500/30 mb-1.5">
-                        <PackageOpen className="w-5 h-5 text-white" />
+                      <div className="w-10 h-10 mx-auto rounded-full bg-gradient-to-br from-primary to-primary-glow flex items-center justify-center shadow-md shadow-primary/30 mb-1.5">
+                        <PackageOpen className="w-5 h-5 text-primary-foreground" />
                       </div>
                       <p className="text-[11px] text-primary font-bold">Produk masih terkunci</p>
                       <p className="text-[9px] text-muted-foreground mt-0.5">Akan dibuka secara bertahap</p>
@@ -232,6 +241,7 @@ const ProductPage = () => {
       )}
 
       <ProductDetailDialog open={detailOpen} onOpenChange={setDetailOpen} product={selectedProduct} userName={profile?.name} onInvest={handleInvestFromDetail} />
+      <RechargeDialog open={rechargeOpen} onOpenChange={setRechargeOpen} onSuccess={loadData} />
       <InvestDialog open={investOpen} onOpenChange={setInvestOpen} product={selectedProduct} balance={profile?.balance || 0} onSuccess={loadData} />
     </div>
   );

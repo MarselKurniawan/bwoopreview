@@ -186,9 +186,9 @@ const InvestDialog = ({ open, onOpenChange, product, balance, onSuccess }: Inves
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!isLoading) { setSuccess(false); setQuantity(1); onOpenChange(o); } }}>
-      <DialogContent className="w-[95vw] sm:max-w-md mx-auto max-h-[90dvh] overflow-y-auto overscroll-contain p-0 gap-0 border-0 rounded-3xl">
+      <DialogContent className="w-[95vw] sm:max-w-md max-h-[90dvh] overflow-y-auto overscroll-contain p-0 gap-0">
         {success ? (
-          <div className="py-14 px-6 text-center space-y-4 bg-white">
+          <div className="py-14 px-6 text-center space-y-4 bg-card">
             <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto">
               <CheckCircle2 className="w-8 h-8 text-blue-600" />
             </div>
@@ -228,7 +228,7 @@ const InvestDialog = ({ open, onOpenChange, product, balance, onSuccess }: Inves
 
             {/* Floating icon badge straddling header/body */}
             <div className="relative">
-              <div className="absolute -top-8 left-1/2 -translate-x-1/2 w-16 h-16 rounded-2xl bg-white shadow-lg flex items-center justify-center ring-1 ring-black/5">
+              <div className="absolute -top-8 left-1/2 -translate-x-1/2 w-16 h-16 rounded-2xl bg-card shadow-lg flex items-center justify-center ring-1 ring-black/5">
                 <div className="w-11 h-11 rounded-xl bg-blue-50 flex items-center justify-center">
                   <TrendingUp className="w-5 h-5 text-blue-600" />
                 </div>
@@ -236,7 +236,7 @@ const InvestDialog = ({ open, onOpenChange, product, balance, onSuccess }: Inves
             </div>
 
             {/* Body */}
-            <div className="bg-white px-6 pt-12 pb-6 space-y-4">
+            <div className="bg-card px-6 pt-12 pb-6 space-y-4">
               {/* Product name + vip badge */}
               <div className="text-center space-y-1">
                 <h3 className="font-semibold text-neutral-900">{product.name}</h3>

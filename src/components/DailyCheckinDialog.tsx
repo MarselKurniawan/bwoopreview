@@ -120,9 +120,9 @@ const DailyCheckinDialog = ({ open, onOpenChange, onSuccess }: DailyCheckinDialo
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-sm p-0 overflow-hidden border-0 bg-transparent">
+      <DialogContent className="max-w-sm p-0 overflow-hidden bg-transparent">
         {/* Header */}
-        <div className="relative px-5 pt-5 pb-4 bg-white border-b border-blue-100">
+        <div className="relative px-5 pt-5 pb-4 bg-card border-b border-blue-100">
           <DialogHeader className="text-left space-y-0">
             <div className="flex items-center gap-2">
               <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#2563eb] to-[#1e40af] flex items-center justify-center shadow-md shadow-blue-500/30">
@@ -162,7 +162,7 @@ const DailyCheckinDialog = ({ open, onOpenChange, onSuccess }: DailyCheckinDialo
         {/* Body */}
         <div className="px-5 py-4 space-y-4">
           {/* Weekly grid */}
-          <div className="rounded-2xl bg-white border border-blue-100 p-3.5">
+          <div className="rounded-2xl bg-card border border-blue-100 p-3.5">
             <div className="flex items-center justify-between mb-2.5">
               <p className="text-[10px] font-heading font-bold uppercase tracking-wider text-foreground">
                 Minggu Ini
@@ -195,7 +195,7 @@ const DailyCheckinDialog = ({ open, onOpenChange, onSuccess }: DailyCheckinDialo
                           "bg-gradient-to-br from-[#2563eb] to-[#1e40af] text-white shadow-md shadow-blue-500/30",
                         isToday &&
                           canCheckin &&
-                          "bg-white text-primary border-2 border-primary border-dashed animate-pulse",
+                          "bg-card text-primary border-2 border-primary border-dashed animate-pulse",
                         isToday &&
                           !canCheckin &&
                           !isChecked &&
@@ -242,7 +242,7 @@ const DailyCheckinDialog = ({ open, onOpenChange, onSuccess }: DailyCheckinDialo
               </div>
             </div>
           ) : (
-            <div className="rounded-2xl bg-white border border-blue-100 px-3.5 py-3 flex items-center gap-2.5">
+            <div className="rounded-2xl bg-card border border-blue-100 px-3.5 py-3 flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center shrink-0">
                 <Zap className="w-4 h-4 text-primary" />
               </div>

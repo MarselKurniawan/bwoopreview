@@ -109,7 +109,7 @@ const BankAccountDialog = ({ open, onOpenChange, onSuccess }: BankAccountDialogP
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[95vw] max-w-md mx-auto max-h-[88vh] p-0 gap-0 overflow-hidden rounded-3xl border-0 shadow-2xl flex flex-col">
+      <DialogContent className="w-[95vw] max-w-md max-h-[88vh] p-0 gap-0 overflow-hidden shadow-2xl flex flex-col">
         {/* Editorial header */}
         <div className="relative bg-gradient-to-br from-[#1e40af] via-[#1d4ed8] to-[#2563eb] text-white px-5 pt-5 pb-6 shrink-0">
           <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-white/10" />
@@ -121,7 +121,7 @@ const BankAccountDialog = ({ open, onOpenChange, onSuccess }: BankAccountDialogP
           </div>
         </div>
 
-        <div className="flex-1 overflow-hidden flex flex-col gap-3 bg-white px-4 pt-4 pb-4 -mt-3 rounded-t-3xl relative">
+        <div className="flex-1 overflow-hidden flex flex-col gap-3 bg-card px-4 pt-4 pb-4 -mt-3 rounded-t-3xl relative">
           <ScrollArea className="flex-1 max-h-[220px]">
             <div className="space-y-2 pr-3">
               {accounts.length === 0 ? (
@@ -135,7 +135,7 @@ const BankAccountDialog = ({ open, onOpenChange, onSuccess }: BankAccountDialogP
               ) : accounts.map((account) => (
                 <div key={account.id} className="flex items-center justify-between p-3 rounded-2xl bg-gradient-to-r from-blue-50/70 to-sky-50/50 border border-blue-100">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${account.account_type === "bank" ? "bg-white text-primary border border-blue-200" : "bg-gradient-to-br from-[#2563eb] to-[#1e40af] text-white"}`}>
+                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${account.account_type === "bank" ? "bg-card text-primary border border-blue-200" : "bg-gradient-to-br from-[#2563eb] to-[#1e40af] text-white"}`}>
                       {account.account_type === "bank" ? <Landmark className="w-4 h-4" /> : <Wallet className="w-4 h-4" />}
                     </div>
                     <div className="min-w-0">
@@ -165,7 +165,7 @@ const BankAccountDialog = ({ open, onOpenChange, onSuccess }: BankAccountDialogP
                 <Label className="text-[10px] font-bold uppercase tracking-wider text-primary/70">{accountType === "bank" ? "Nama Bank" : "Nama E-Wallet"}</Label>
                 <Popover open={providerOpen} onOpenChange={setProviderOpen}>
                   <PopoverTrigger asChild>
-                    <Button variant="outline" className="w-full justify-between rounded-xl border-blue-200 bg-white h-10 text-[12px] font-normal">
+                    <Button variant="outline" className="w-full justify-between rounded-xl border-blue-200 bg-card h-10 text-[12px] font-normal">
                       {provider ? selectedProviderLabel : `Pilih ${accountType === "bank" ? "bank" : "e-wallet"}...`}
                       <ChevronsUpDown className="ml-2 h-3.5 w-3.5 opacity-50" />
                     </Button>
@@ -190,11 +190,11 @@ const BankAccountDialog = ({ open, onOpenChange, onSuccess }: BankAccountDialogP
               </div>
               <div className="space-y-1.5">
                 <Label className="text-[10px] font-bold uppercase tracking-wider text-primary/70">{accountType === "bank" ? "Nomor Rekening" : "Nomor HP/ID"}</Label>
-                <Input value={accountNumber} onChange={(e) => setAccountNumber(e.target.value)} placeholder="Masukkan nomor" className="rounded-xl border-blue-200 bg-white h-10 text-[12px]" />
+                <Input value={accountNumber} onChange={(e) => setAccountNumber(e.target.value)} placeholder="Masukkan nomor" className="rounded-xl border-blue-200 bg-card h-10 text-[12px]" />
               </div>
               <div className="space-y-1.5">
                 <Label className="text-[10px] font-bold uppercase tracking-wider text-primary/70">Nama Pemilik</Label>
-                <Input value={accountName} onChange={(e) => setAccountName(e.target.value)} placeholder="Nama sesuai rekening" className="rounded-xl border-blue-200 bg-white h-10 text-[12px]" />
+                <Input value={accountName} onChange={(e) => setAccountName(e.target.value)} placeholder="Nama sesuai rekening" className="rounded-xl border-blue-200 bg-card h-10 text-[12px]" />
               </div>
               <div className="flex gap-2 pt-1">
                 <Button className="flex-1 h-10 rounded-full bg-gradient-to-br from-[#2563eb] to-[#1e40af] text-white text-[11px] font-bold" onClick={handleAddAccount}>

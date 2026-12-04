@@ -167,7 +167,7 @@ const QrisSettingsDialog = ({ open, onOpenChange }: Props) => {
                 <img
                   src={imageUrl}
                   alt="QRIS GoPay Merchant"
-                  className="w-40 h-40 object-contain rounded-lg border bg-white p-2 mx-auto"
+                  className="w-40 h-40 object-contain rounded-lg border bg-card p-2 mx-auto"
                 />
               )}
               <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleUpload} />

@@ -115,7 +115,7 @@ const ProfileDialog = ({ open, onOpenChange, mode, onSuccess }: ProfileDialogPro
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md p-0 gap-0 overflow-hidden rounded-3xl border-0 shadow-2xl">
+      <DialogContent className="max-w-md p-0 gap-0 overflow-hidden shadow-2xl">
         <div className="relative bg-gradient-to-br from-[#1e40af] via-[#1d4ed8] to-[#2563eb] text-white px-5 pt-5 pb-7">
           <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-white/10" />
           <div className="absolute -left-6 -bottom-6 w-28 h-28 rounded-full bg-sky-300/15" />
@@ -135,7 +135,7 @@ const ProfileDialog = ({ open, onOpenChange, mode, onSuccess }: ProfileDialogPro
           </div>
         </div>
 
-        <div className="bg-white px-5 pt-6 pb-5 -mt-3 rounded-t-3xl relative space-y-4">
+        <div className="bg-card px-5 pt-6 pb-5 -mt-3 rounded-t-3xl relative space-y-4">
           <div className="mx-auto w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center -mt-9 border-4 border-white shadow-sm">
             {mode === "profile" ? <User className="w-5 h-5 text-primary" /> : <KeyRound className="w-5 h-5 text-primary" />}
           </div>

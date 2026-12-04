@@ -117,3 +117,6 @@ export const Wrench = mk(P.Wrench);
 export const X = mk(P.X);
 export const XCircle = mk(P.XCircle);
 export const Zap = mk(P.Lightning);
+export const Moon = mk(P.Moon);
+export const Sun = mk(P.Sun);
+export const Globe = mk(P.Globe);

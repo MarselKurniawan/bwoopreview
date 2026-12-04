@@ -7,7 +7,7 @@ interface Props { open: boolean; onOpenChange: (o: boolean) => void; }
 
 const CustomerServiceDialog = ({ open, onOpenChange }: Props) => (
   <Dialog open={open} onOpenChange={onOpenChange}>
-    <DialogContent className="max-w-sm p-0 gap-0 overflow-hidden rounded-3xl border-0 shadow-2xl">
+    <DialogContent className="max-w-sm p-0 gap-0 overflow-hidden shadow-2xl">
       <div className="bg-gradient-to-br from-[#1e40af] via-[#1d4ed8] to-[#2563eb] text-white px-5 pt-5 pb-6 relative">
         <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-white/10" />
         <button onClick={() => onOpenChange(false)} className="absolute right-4 top-4 w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center">
@@ -23,7 +23,7 @@ const CustomerServiceDialog = ({ open, onOpenChange }: Props) => (
         </div>
       </div>
 
-      <div className="bg-white p-4 space-y-2.5">
+      <div className="bg-card p-4 space-y-2.5">
         <a
           href={WA_GROUP}
           target="_blank"

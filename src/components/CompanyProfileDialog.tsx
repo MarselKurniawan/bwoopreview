@@ -11,11 +11,11 @@ interface CompanyProfileDialogProps {
 const CompanyProfileDialog = ({ open, onOpenChange }: CompanyProfileDialogProps) => {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[380px] p-0 overflow-hidden rounded-[24px] border-slate-200 bg-transparent max-h-[90vh] overflow-y-auto">
+      <DialogContent className="sm:max-w-[380px] p-0 overflow-hidden ] border-slate-200 bg-transparent max-h-[90vh] overflow-y-auto">
         {/* Hero Header */}
         <div className="bg-gradient-to-br from-[#1e40af] to-[#2563eb] p-6 text-white">
           <div className="flex justify-between items-start mb-4">
-            <div className="w-11 h-11 bg-white rounded-xl flex items-center justify-center p-1.5">
+            <div className="w-11 h-11 bg-card rounded-xl flex items-center justify-center p-1.5">
               <img src={brandLogo} alt="TerraCycle" className="w-full h-full object-contain" />
             </div>
             <Recycle className="w-5 h-5 text-white/60" />
@@ -58,7 +58,7 @@ const CompanyProfileDialog = ({ open, onOpenChange }: CompanyProfileDialogProps)
 
           {/* Vision / Mission */}
           <div className="grid grid-cols-2 gap-3">
-            <div className="bg-white p-3 rounded-xl border border-blue-50">
+            <div className="bg-card p-3 rounded-xl border border-blue-50">
               <div className="text-blue-600 mb-1">
                 <Eye className="w-3.5 h-3.5" strokeWidth={2.5} />
               </div>
@@ -67,7 +67,7 @@ const CompanyProfileDialog = ({ open, onOpenChange }: CompanyProfileDialogProps)
                 Menghilangkan konsep "sampah" — semua bisa didaur ulang.
               </p>
             </div>
-            <div className="bg-white p-3 rounded-xl border border-blue-50">
+            <div className="bg-card p-3 rounded-xl border border-blue-50">
               <div className="text-blue-600 mb-1">
                 <Rocket className="w-3.5 h-3.5" strokeWidth={2.5} />
               </div>
@@ -79,7 +79,7 @@ const CompanyProfileDialog = ({ open, onOpenChange }: CompanyProfileDialogProps)
           </div>
 
           {/* Stats strip */}
-          <div className="bg-white rounded-xl border border-blue-50 p-3">
+          <div className="bg-card rounded-xl border border-blue-50 p-3">
             <div className="flex items-center justify-between">
               <div className="flex-1 text-center">
                 <Globe2 className="w-3.5 h-3.5 mx-auto text-blue-600 mb-1" />

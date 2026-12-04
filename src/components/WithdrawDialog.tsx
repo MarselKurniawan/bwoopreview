@@ -127,7 +127,7 @@ const WithdrawDialog = ({ open, onOpenChange, balance, onSuccess }: WithdrawDial
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[95vw] max-w-md mx-auto max-h-[90vh] p-0 overflow-hidden flex flex-col border-0 rounded-3xl">
+      <DialogContent className="w-[95vw] max-w-md max-h-[90vh] p-0 overflow-hidden flex flex-col">
         {/* Hero */}
         <div className="relative overflow-hidden pt-5 pb-16 px-5 bg-gradient-to-br from-[#0b1e5c] via-[#1d4ed8] to-[#2563eb]">
           <div className="absolute -top-12 -right-8 w-44 h-44 rounded-full bg-sky-300/15 blur-2xl" />
@@ -149,7 +149,7 @@ const WithdrawDialog = ({ open, onOpenChange, balance, onSuccess }: WithdrawDial
             </div>
             <button
               onClick={() => setAmount(balance.toString())}
-              className="shrink-0 h-7 px-3 rounded-full bg-white text-primary text-[10px] font-bold"
+              className="shrink-0 h-7 px-3 rounded-full bg-card text-primary text-[10px] font-bold"
             >
               Tarik semua
             </button>
@@ -157,7 +157,7 @@ const WithdrawDialog = ({ open, onOpenChange, balance, onSuccess }: WithdrawDial
         </div>
 
         <ScrollArea className="flex-1 -mt-10 px-5">
-          <div className="rounded-2xl bg-white border border-blue-100 shadow-[0_10px_30px_-15px_rgba(30,64,175,0.35)] p-4 space-y-4">
+          <div className="rounded-2xl bg-card border border-blue-100 shadow-[0_10px_30px_-15px_rgba(30,64,175,0.35)] p-4 space-y-4">
             {/* Amount */}
             <div>
               <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">Jumlah Penarikan</p>
@@ -199,7 +199,7 @@ const WithdrawDialog = ({ open, onOpenChange, balance, onSuccess }: WithdrawDial
                           "w-full flex items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition",
                           active
                             ? "border-primary bg-gradient-to-r from-blue-50 to-sky-50"
-                            : "border-blue-100 bg-white hover:border-primary/40"
+                            : "border-blue-100 bg-card hover:border-primary/40"
                         )}
                       >
                         <div className={cn(

@@ -78,7 +78,7 @@ const SpinWheelDialog = ({ open, onOpenChange, onSuccess }: Props) => {
   const slice = 360 / Math.max(rewards.length, 1);
   return (
     <Dialog open={open} onOpenChange={value => { if (!busy.current) onOpenChange(value); }}>
-      <DialogContent className="w-[calc(100%-2rem)] max-w-md max-h-[90dvh] overflow-y-auto p-5 border-border bg-card">
+      <DialogContent className="w-[calc(100%-2rem)] max-w-md max-h-[90dvh] overflow-y-auto p-5 border-border">
         <DialogHeader className="text-center">
           <DialogTitle className="flex items-center justify-center gap-2 text-xl"><RotateCw className="h-5 w-5 text-primary" />Roda Keberuntungan</DialogTitle>
           <DialogDescription>1 putaran untuk setiap teman undangan yang membeli produk.</DialogDescription>

@@ -665,7 +665,7 @@ const Admin = () => {
 
       {/* Coupon Dialog */}
       <Dialog open={couponDialogOpen} onOpenChange={setCouponDialogOpen}>
-        <DialogContent className="w-[95vw] max-w-md mx-auto">
+        <DialogContent className="w-[95vw] max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2"><Ticket className="w-5 h-5 text-primary" />Kelola Redeem Code</DialogTitle>
           </DialogHeader>
@@ -762,7 +762,7 @@ const Admin = () => {
 
       {/* VIP Settings Dialog */}
       <Dialog open={vipDialogOpen} onOpenChange={setVipDialogOpen}>
-        <DialogContent className="w-[95vw] max-w-md mx-auto max-h-[85vh] flex flex-col p-0">
+        <DialogContent className="w-[95vw] max-w-md max-h-[85vh] flex flex-col p-0">
           <DialogHeader className="px-6 pt-6 pb-2">
             <DialogTitle className="flex items-center gap-2"><Crown className="w-5 h-5 text-secondary" />Setting VIP Level</DialogTitle>
           </DialogHeader>

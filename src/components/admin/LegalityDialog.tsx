@@ -94,7 +94,7 @@ const LegalityDialog = ({ open, onOpenChange }: Props) => {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[95vw] max-w-lg mx-auto p-0 overflow-hidden flex flex-col max-h-[90vh]">
+      <DialogContent className="w-[95vw] max-w-lg p-0 overflow-hidden flex flex-col max-h-[90vh]">
         <DialogHeader className="p-4 border-b">
           <DialogTitle className="flex items-center gap-2 text-sm">
             <Shield className="w-4 h-4 text-success" /> Sertifikat & Legalitas
