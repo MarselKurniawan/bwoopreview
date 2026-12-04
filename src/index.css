@@ -194,3 +194,27 @@
 .welcome-photo-shade { background: var(--welcome-photo-shade); }
 .welcome-hero { border-radius: 0; }
 .welcome-hero h1 { letter-spacing: 0; }
+
+/* Unified dialog surfaces, independent from the page layout. */
+:root { --warning: 35 90% 34%; --warning-foreground: 0 0% 100%; --modal-radius: 8px; }
+.dark { --warning: 42 92% 66%; --warning-foreground: 222 47% 7%; }
+.modal-shell { background: hsl(var(--card)); color: hsl(var(--foreground)); padding-top: 32px !important; max-height: 92dvh; }
+.modal-heading { flex-shrink: 0; position: relative; background: hsl(var(--secondary)); color: hsl(var(--foreground)); border-bottom: 1px solid hsl(var(--border)); padding: 22px 56px 22px 22px; }
+.modal-heading h1, .modal-heading h2, .modal-heading [role="heading"] { font-size: 22px; line-height: 1.3; letter-spacing: 0; }
+.modal-heading p { font-size: 12px; line-height: 1.5; }
+.modal-heading p:first-child { color: hsl(var(--primary)); }
+.modal-heading p + p { color: hsl(var(--muted-foreground)); }
+.modal-heading > button, .modal-heading > div > button { display: none; }
+.modal-shell :is(input:not([type="color"]):not([type="checkbox"]):not([type="radio"]), textarea, select) { border-radius: var(--modal-radius); background-color: hsl(var(--muted) / .6); border-color: hsl(var(--border)); color: hsl(var(--foreground)); }
+.modal-shell [data-ui-button] { border-radius: var(--modal-radius); text-transform: none; letter-spacing: 0; }
+.modal-shell [data-ui-button][data-variant="default"], .modal-shell [data-ui-button][data-variant="vip"], .modal-shell [data-ui-button][data-variant="success"] { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); border-color: hsl(var(--primary)); box-shadow: none; }
+.modal-shell [data-ui-button][data-variant="outline"] { background: hsl(var(--card)); color: hsl(var(--foreground)); border-color: hsl(var(--border)); }
+.modal-shell [data-ui-button][data-variant="outline"]:hover { background: hsl(var(--secondary)); color: hsl(var(--primary)); }
+.modal-shell .ui-tabs-list { width: 100%; height: auto; min-height: 48px; gap: 4px; padding: 0; border: 0; border-bottom: 1px solid hsl(var(--border)); border-radius: 0; background: transparent; box-shadow: none; }
+.modal-shell .ui-tabs-trigger { position: relative; min-width: 0; min-height: 48px; flex: 1; white-space: normal; border-radius: 0; padding: 10px 5px; font-size: 12px; color: hsl(var(--muted-foreground)); background: transparent; box-shadow: none; }
+.modal-shell .ui-tabs-trigger[data-state="active"] { color: hsl(var(--primary)); background: transparent; box-shadow: inset 0 -3px 0 hsl(var(--primary)); }
+.modal-shell .modal-title-group { margin-bottom: 4px; }
+.modal-section { padding: 20px 22px; }
+.modal-section > .modal-flat-panel { border: 0; border-radius: 0; padding: 0; box-shadow: none; background: transparent; }
+.modal-shell .modal-footer { flex-shrink: 0; padding: 16px 22px max(16px, env(safe-area-inset-bottom)); border-top: 1px solid hsl(var(--border)); background: hsl(var(--card)); }
+@media (prefers-reduced-motion: reduce) { .modal-shell { animation: none !important; transition: none; } }

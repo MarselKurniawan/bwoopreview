@@ -156,7 +156,7 @@ const RechargeDialog = ({ open, onOpenChange, onSuccess }: RechargeDialogProps) 
     }
   };
 
-  // Auto-verify while the QRIS is on screen so saldo masuk tanpa perlu ACC admin.
+  // Au while the QRIS is on screen so saldo masuk tanpa perlu ACC admin.
   useEffect(() => {
     if (!open || !payment) return;
     let stopped = false;
@@ -189,59 +189,58 @@ const RechargeDialog = ({ open, onOpenChange, onSuccess }: RechargeDialogProps) 
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[95vw] max-w-md h-[90dvh] max-h-[90dvh] p-0 overflow-hidden flex flex-col">
+      <DialogContent className="w-[95vw] max-w-md h-[min(86dvh,740px)] max-h-[90dvh] p-0 overflow-hidden flex flex-col">
         {/* Hero header */}
-        <div className="relative overflow-hidden pt-5 pb-14 px-5 bg-gradient-to-br from-[#0b1e5c] via-[#1d4ed8] to-[#2563eb]">
-          <div className="absolute -top-10 -right-8 w-40 h-40 rounded-full bg-sky-300/15 blur-2xl" />
-          <div className="absolute bottom-0 -left-10 w-32 h-32 rounded-full bg-white/10 blur-2xl" />
+        <div className="modal-heading">
 
           <DialogHeader className="relative text-left space-y-1">
-            <p className="text-[9px] uppercase tracking-[0.3em] text-white/70 font-semibold">Isi Saldo</p>
-            <DialogTitle className="text-white font-heading text-xl font-bold flex items-center gap-2">
+            <p className="text-[9px] uppercase tracking-normal text-foreground font-semibold">Isi Saldo</p>
+            <DialogTitle className="text-foreground font-heading text-xl font-bold flex items-center gap-2">
               <Wallet className="w-5 h-5" /> {payment ? "Scan & Bayar" : "Deposit QRIS"}
             </DialogTitle>
-            <p className="text-[11px] text-white/70">QRIS · semua e-wallet & m-banking</p>
+            <p className="text-[11px] text-foreground">QRIS · semua e-wallet & m-banking</p>
           </DialogHeader>
 
-          <div className="relative mt-3 rounded-2xl bg-white/10 border border-white/20 backdrop-blur px-3 py-2.5">
-            <p className="text-[10px] text-white/70">Jumlah Deposit</p>
+          <div className="relative mt-3 rounded-lg bg-card border border-border backdrop-blur px-3 py-2.5">
+            <p className="text-[10px] text-foreground">Jumlah Deposit</p>
             <div className="flex items-baseline gap-1">
-              <span className="text-white/80 text-sm font-semibold">Rp</span>
+              <span className="text-foreground text-sm font-semibold">Rp</span>
               {payment ? (
-                <span className="text-white text-2xl font-heading font-bold break-all">
+                <span className="text-foreground text-2xl font-heading font-bold break-all">
                   {payment.amount.toLocaleString("id-ID")}
                 </span>
               ) : (
                 <input
                   type="number"
+                  aria-label="Jumlah deposit"
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
                   placeholder="0"
-                  className="flex-1 bg-transparent border-0 outline-none text-white text-2xl font-heading font-bold placeholder:text-white/40 min-w-0"
+                  className="flex-1 bg-transparent border-0 outline-none text-foreground text-2xl font-heading font-bold placeholder:text-foreground min-w-0"
                 />
               )}
             </div>
           </div>
         </div>
 
-        <div className="flex-1 min-h-0 -mt-8 px-5 overflow-y-auto overscroll-contain">
+        <div className="modal-section flex-1 min-h-0 overflow-y-auto overscroll-contain">
           {payment ? (
-            <div className="rounded-2xl bg-card border border-blue-100 shadow-[0_10px_30px_-15px_rgba(30,64,175,0.35)] p-4 space-y-3">
+            <div className="modal-flat-panel space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">
+                  <p className="text-[10px] text-muted-foreground uppercase tracking-normal font-semibold">
                     ID Transaksi
                   </p>
                   <p className="text-[12px] font-heading font-bold text-foreground break-all">
                     {payment.transaction_id}
                   </p>
                 </div>
-                <span className="text-[9px] font-bold px-2 py-1 rounded-full bg-blue-100 text-blue-700 shrink-0">
+                <span className="text-[9px] font-bold px-2 py-1 rounded-lg bg-secondary text-primary shrink-0">
                   QRIS
                 </span>
               </div>
 
-              <div className="rounded-xl bg-blue-50 border border-blue-100 p-2.5 space-y-1">
+              <div className="rounded-lg bg-secondary border border-border p-2.5 space-y-1">
                 <div className="flex items-center justify-between text-[11px]">
                   <span className="text-muted-foreground">Bayar tepat sebesar</span>
                   <span className="font-heading font-bold text-primary break-all">
@@ -258,19 +257,19 @@ const RechargeDialog = ({ open, onOpenChange, onSuccess }: RechargeDialogProps) 
                 <Button
                   variant="outline"
                   onClick={() => copyText(String(payment.total_bayar), "Nominal")}
-                  className="h-7 rounded-full text-[10px] font-bold border-blue-200 text-primary"
+                  className="h-7 rounded-lg text-[10px] font-bold border-border text-primary"
                 >
                   <Copy className="w-3 h-3 mr-1" /> Salin nominal
                 </Button>
               </div>
 
-              <div className="rounded-2xl border border-blue-100 bg-blue-50/40 p-3 flex flex-col items-center gap-2">
+              <div className="rounded-lg border border-border bg-secondary p-3 flex flex-col items-center gap-2">
                 {qrDataUrl ? (
                   <>
-                    <button
+                    <Button variant="ghost"
                       type="button"
                       onClick={() => setZoomQris(true)}
-                      className="w-full rounded-xl bg-card p-2 transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-blue-400"
+                      className="w-full rounded-lg bg-card p-2 transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary"
                       aria-label="Perbesar kode QRIS"
                     >
                       <img
@@ -278,7 +277,7 @@ const RechargeDialog = ({ open, onOpenChange, onSuccess }: RechargeDialogProps) 
                         alt={`Kode QRIS untuk deposit ${payment.transaction_id}`}
                         className="w-full max-w-[340px] aspect-square object-contain mx-auto"
                       />
-                    </button>
+                    </Button>
                     <p className="text-[10px] text-muted-foreground text-center">
                       {payment.merchant_name || "QRIS"} · ketuk QRIS untuk memperbesar
                     </p>
@@ -314,22 +313,22 @@ const RechargeDialog = ({ open, onOpenChange, onSuccess }: RechargeDialogProps) 
                 </p>
               )}
 
-              <div className="flex items-start gap-2 rounded-xl bg-blue-50 border border-blue-100 p-2.5">
-                <ShieldCheck className="w-3.5 h-3.5 text-blue-600 mt-0.5 shrink-0" />
-                <p className="text-[10px] text-blue-700 leading-snug whitespace-pre-line">
+              <div className="flex items-start gap-2 rounded-lg bg-secondary border border-border p-2.5">
+                <ShieldCheck className="w-3.5 h-3.5 text-primary mt-0.5 shrink-0" />
+                <p className="text-[10px] text-primary leading-snug whitespace-pre-line">
                   {payment.instruction ||
                     "Scan QRIS lalu bayar dengan nominal yang tertera. Saldo masuk otomatis setelah pembayaran terverifikasi."}
                 </p>
               </div>
             </div>
           ) : loadingSettings ? (
-            <div className="rounded-2xl bg-card border border-blue-100 p-6 flex items-center justify-center gap-2 text-[11px] text-muted-foreground">
+            <div className="rounded-lg bg-card border border-border p-6 flex items-center justify-center gap-2 text-[11px] text-muted-foreground">
               <Loader2 className="w-4 h-4 animate-spin" /> Memuat metode pembayaran...
             </div>
           ) : !available ? (
-            <div className="rounded-2xl bg-card border border-amber-200 shadow-[0_10px_30px_-15px_rgba(180,83,9,0.35)] p-6 text-center space-y-3">
-              <div className="w-14 h-14 mx-auto rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center">
-                <Wrench className="w-6 h-6 text-amber-600" />
+            <div className="rounded-lg bg-card border border-border shadow-card p-6 text-center space-y-3">
+              <div className="w-14 h-14 mx-auto rounded-lg bg-warning/10 border border-border flex items-center justify-center">
+                <Wrench className="w-6 h-6 text-warning" />
               </div>
               <div className="space-y-1.5">
                 <p className="text-sm font-heading font-bold text-foreground">Pilihan pembayaran sedang maintenance</p>
@@ -339,38 +338,38 @@ const RechargeDialog = ({ open, onOpenChange, onSuccess }: RechargeDialogProps) 
               </div>
             </div>
           ) : (
-            <div className="rounded-2xl bg-card border border-blue-100 shadow-[0_10px_30px_-15px_rgba(30,64,175,0.35)] p-4 space-y-4">
+            <div className="modal-flat-panel space-y-5">
               <div>
-                <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+                <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-normal mb-2">
                   Pilih cepat
                 </p>
                 <div className="grid grid-cols-3 gap-1.5">
                   {presetAmounts.map((p) => {
                     const active = amount === p.toString();
                     return (
-                      <button
+                      <Button variant="ghost"
                         key={p}
                         onClick={() => setAmount(p.toString())}
                         className={cn(
-                          "h-9 rounded-xl text-[10px] font-bold transition border",
+                          "h-9 rounded-lg text-[10px] font-bold transition border",
                           active
-                            ? "bg-gradient-to-br from-[#2563eb] to-[#1e40af] text-white border-transparent shadow-md shadow-blue-500/30"
-                            : "bg-blue-50/50 text-primary border-blue-100 hover:border-primary/40",
+                            ? "bg-secondary   text-foreground border-transparent shadow-none shadow-card"
+                            : "bg-secondary text-primary border-border hover:border-primary/40",
                         )}
                       >
                         {formatCurrency(p)}
-                      </button>
+                      </Button>
                     );
                   })}
                 </div>
               </div>
 
               <div>
-                <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+                <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-normal mb-2">
                   Metode pembayaran
                 </p>
-                <div className="w-full flex items-center gap-3 rounded-xl border border-primary bg-gradient-to-r from-blue-50 to-sky-50 px-3 py-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-card border border-blue-100 flex items-center justify-center shrink-0">
+                <div className="w-full flex items-center gap-3 rounded-lg border border-primary bg-secondary   px-3 py-2.5">
+                  <div className="w-9 h-9 rounded-lg bg-card border border-border flex items-center justify-center shrink-0">
                     <QrCode className="w-4 h-4 text-primary" />
                   </div>
                   <div className="flex-1 min-w-0">
@@ -382,9 +381,9 @@ const RechargeDialog = ({ open, onOpenChange, onSuccess }: RechargeDialogProps) 
                 </div>
               </div>
 
-              <div className="flex items-start gap-2 rounded-xl bg-blue-50 border border-blue-100 p-2.5">
-                <ShieldCheck className="w-3.5 h-3.5 text-blue-600 mt-0.5 shrink-0" />
-                <p className="text-[10px] text-blue-700 leading-snug">
+              <div className="flex items-start gap-2 rounded-lg bg-secondary border border-border p-2.5">
+                <ShieldCheck className="w-3.5 h-3.5 text-primary mt-0.5 shrink-0" />
+                <p className="text-[10px] text-primary leading-snug">
                   QRIS dibuat khusus untuk transaksi kamu, saldo masuk otomatis setelah pembayaran terverifikasi.
                 </p>
               </div>
@@ -394,27 +393,27 @@ const RechargeDialog = ({ open, onOpenChange, onSuccess }: RechargeDialogProps) 
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-3 border-t border-blue-100 bg-white/95 backdrop-blur">
+        <div className="modal-footer">
           {payment ? (
             <div className="flex gap-2">
               <Button
                 variant="outline"
                 onClick={() => setPayment(null)}
-                className="h-11 rounded-2xl border-blue-200 text-primary text-xs font-bold px-4"
+                className="h-11 rounded-lg border-border text-primary text-xs font-bold px-4"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
               </Button>
               <Button
                 onClick={handleCheckStatus}
                 disabled={checking}
-                className="flex-1 h-11 rounded-2xl bg-gradient-to-r from-[#2563eb] to-[#1e40af] text-white text-xs font-bold shadow-md shadow-blue-500/30 hover:opacity-95"
+                className="flex-1 h-11 rounded-lg bg-secondary   text-foreground text-xs font-bold shadow-none shadow-card hover:opacity-95"
               >
                 <RefreshCw className={cn("w-3.5 h-3.5 mr-1.5", checking && "animate-spin")} />
                 {checking ? "Mengecek..." : "Saya sudah bayar · Cek status"}
               </Button>
             </div>
           ) : !available ? (
-            <Button disabled className="w-full h-11 rounded-2xl bg-muted text-muted-foreground text-xs font-bold">
+            <Button disabled className="w-full h-11 rounded-lg bg-muted text-muted-foreground text-xs font-bold">
               Sedang Maintenance
             </Button>
           ) : (
@@ -430,7 +429,7 @@ const RechargeDialog = ({ open, onOpenChange, onSuccess }: RechargeDialogProps) 
               <Button
                 onClick={handleSubmit}
                 disabled={isLoading || !amount}
-                className="w-full h-11 rounded-2xl bg-gradient-to-r from-[#2563eb] to-[#1e40af] text-white text-xs font-bold shadow-md shadow-blue-500/30 hover:opacity-95"
+                className="w-full h-11 rounded-lg bg-secondary   text-foreground text-xs font-bold shadow-none shadow-card hover:opacity-95"
               >
                 {isLoading ? "Memproses..." : "Tampilkan QRIS"}
               </Button>
@@ -449,7 +448,7 @@ const RechargeDialog = ({ open, onOpenChange, onSuccess }: RechargeDialogProps) 
               <img
                 src={qrDataUrl}
                 alt={`Kode QRIS diperbesar untuk deposit ${payment.transaction_id}`}
-                className="w-full object-contain bg-card rounded-2xl p-2"
+                className="w-full object-contain bg-card rounded-lg p-2"
               />
               <p className="text-center text-xs">
                 Bayar persis{" "}

@@ -1,9 +1,11 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import {
-  Gift, PartyPopper, Coins, ChevronRight, TrendingUp, ShoppingBag, Zap,
+  Gift, PartyPopper, Coins, CalendarCheck, Ticket, Download, Share2, BookOpen,
+  ChevronRight, TrendingUp, ShoppingBag, Wallet, ArrowUpFromLine, Zap, RotateCw,
 } from "@/lib/icons";
-import { Link, useSearchParams } from "react-router-dom";
+import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { getProducts, getInvestments, formatCurrency, canClaimToday, processReferralRabat, Product, Investment } from "@/lib/database";
@@ -15,11 +17,19 @@ import DailyCheckinDialog from "@/components/DailyCheckinDialog";
 import SpinWheelDialog from "@/components/SpinWheelDialog";
 import CouponDialog from "@/components/CouponDialog";
 import ProductCard from "@/components/ProductCard";
-import WelcomeHero from "@/components/WelcomeHero";
 import ProductDetailDialog from "@/components/ProductDetailDialog";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
+const NightCountdown = () => {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
+  const end = new Date(now); end.setHours(20, 0, 0, 0); if (end.getTime() <= now) end.setDate(end.getDate() + 1);
+  const l = Math.floor((end.getTime() - now) / 1000); const f = (n: number) => String(n).padStart(2, "0");
+  return <>{f(Math.floor(l / 3600))}:{f(Math.floor(l % 3600 / 60))}:{f(l % 60)}</>;
+};
+
 const Home = () => {
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { toast } = useToast();
   const { user, profile, refreshProfile } = useAuth();
@@ -128,15 +138,45 @@ const Home = () => {
 
   const productList = products.filter(p => p.is_active).slice(0, 8);
 
+  const quickActions = [
+    { icon: CalendarCheck, label: "Check-in Harian", action: () => setCheckinOpen(true) },
+    { icon: RotateCw, label: "Roda Hadiah", action: () => setSpinOpen(true) },
+    { icon: Ticket, label: "Kode Voucher", action: () => setCouponOpen(true) },
+    { icon: Share2, label: "Undang Teman", action: () => navigate("/team") },
+    { icon: Wallet, label: "Deposit", action: () => setRechargeOpen(true) },
+    { icon: ArrowUpFromLine, label: "Tarik Dana", action: () => setWithdrawOpen(true) },
+    { icon: Download, label: "Unduh App", action: () => {
+      window.location.href = `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/product-images/app/Tera.apk`;
+      toast({ title: "Mengunduh aplikasi...", description: "File Tera.apk sedang diunduh" });
+    } },
+    { icon: WhatsAppIcon, label: "Layanan", action: () => window.open("https://wa.me/6281234567890", "_blank") },
+    { icon: BookOpen, label: "Tentang Kami", action: () => navigate("/profile?action=company") },
+  ];
+  const numTint = ["text-success bg-success-light", "text-primary bg-secondary", "text-destructive bg-destructive/10"];
 
   return (
     <div className="pb-8 px-3">
-      <div className="mt-4"><WelcomeHero signedIn /></div>
-      <section className="py-6">
-        <p className="text-xs text-primary">BERSAMA TERRACYCLE</p>
-        <h2 className="mt-2 text-2xl leading-tight">Material bernilai kembali.<br />Komunitas tumbuh bersama.</h2>
-        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Jelajahi perangkat dan program yang tersedia, atau lihat perkembangan komunitas mitra Anda.</p>
-        <Link to="/team" className="mt-4 inline-flex items-center gap-2 text-sm text-primary">Kenali tim saya <ChevronRight className="h-4 w-4" /></Link>
+      {/* BONUS NIGHT CARD */}
+      <section className="mt-4 rounded-3xl bg-[image:var(--gradient-night)] p-5 text-primary-foreground shadow-elegant relative overflow-hidden">
+        <Gift className="absolute right-4 top-4 w-16 h-16 text-primary-glow" />
+        <p className="font-heading text-[12px] text-[hsl(var(--highlight))]">Bonus Malam · putaran harian</p>
+        <p className="font-heading text-[22px] leading-tight mt-1">Bonus spin tiap malam</p>
+        <p className="text-[12px] opacity-80 mt-1">Undian pukul 20:00 WIB · dalam <span className="font-heading text-[hsl(var(--highlight))] tabular-nums"><NightCountdown /></span></p>
+        <p className="font-heading text-[12px] mt-2 pr-16">Check-in tiap hari · putar roda hadiah · kumpulkan bonus</p>
+      </section>
+
+      {/* ACTIVATE CARD */}
+      <section className="mt-3 rounded-3xl bg-[image:var(--gradient-ink)] p-5 text-primary-foreground relative overflow-hidden">
+        <div className="flex gap-3">
+          <Gift className="w-10 h-10 text-destructive shrink-0" />
+          <div>
+            <p className="font-heading text-[16px]">Undang teman, raih bonus</p>
+            <p className="text-[12px] opacity-75">Dapatkan komisi setiap teman yang kamu undang aktif berinvestasi.</p>
+          </div>
+        </div>
+        <button onClick={() => navigate("/team")} className="mt-4 h-11 px-5 rounded-2xl bg-primary-glow text-foreground font-heading text-[13px] inline-flex items-center gap-2">
+          <Share2 className="w-4 h-4" /> Undang sekarang
+        </button>
       </section>
 
       {/* BALANCE HERO */}
@@ -170,6 +210,21 @@ const Home = () => {
         </button>
       )}
 
+      {/* QUICK ACCESS */}
+      <div className="mt-5 flex items-center gap-2 mb-2.5">
+        <h2 className="font-heading text-[16px] text-foreground">Akses cepat</h2>
+        <span className="h-[3px] w-10 rounded-full bg-primary" />
+      </div>
+      <div className="grid grid-cols-3 gap-2">
+        {quickActions.map((a, i) => (
+          <button key={a.label} onClick={a.action} className="relative rounded-2xl bg-card shadow-card px-2 pt-4 pb-3 flex flex-col items-center gap-1.5 hover:-translate-y-0.5 transition-transform">
+            <span className={`absolute top-2 left-2 text-[9px] font-heading px-1.5 py-0.5 rounded-md ${numTint[i % 3]}`}>{String(i + 1).padStart(2, "0")}</span>
+            <div className="w-10 h-10 rounded-full bg-secondary text-primary flex items-center justify-center"><a.icon className="w-4 h-4" /></div>
+            <span className="text-[11px] text-foreground text-center leading-tight">{a.label}</span>
+          </button>
+        ))}
+      </div>
+
       {/* CATALOG */}
       <div className="mt-6 flex items-center justify-between mb-2.5">
         <h2 className="font-heading text-[16px] text-foreground">Katalog</h2>
@@ -201,43 +256,41 @@ const Home = () => {
 
       <Dialog open={claimDialogOpen} onOpenChange={setClaimDialogOpen}>
         <DialogContent className="max-w-md p-0 gap-0 overflow-hidden shadow-2xl">
-          <div className="relative bg-gradient-to-br from-[#1e40af] via-[#1d4ed8] to-[#2563eb] text-white px-5 pt-5 pb-8">
-            <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-white/10" />
-            <div className="absolute -left-6 -bottom-6 w-32 h-32 rounded-full bg-sky-300/15" />
+          <div className="modal-heading">
             <div className="relative">
-              <p className="text-[9px] uppercase tracking-[0.32em] text-white/70 font-semibold">Pendapatan</p>
+              <p className="text-[9px] uppercase tracking-[0.32em] text-primary/70 font-semibold">Pendapatan</p>
               <h2 className="text-lg font-heading font-bold mt-0.5">
                 {claimed ? "Klaim Berhasil" : "Klaim Pendapatan"}
               </h2>
-              <p className="text-[10px] text-white/70 mt-0.5">
+              <p className="text-[10px] text-primary/70 mt-0.5">
                 {claimableInvestments.length} produk investasi aktif
               </p>
             </div>
           </div>
 
-          <div className="bg-card px-5 pt-6 pb-6 -mt-3 rounded-t-3xl relative">
+          <div className="bg-card px-5 pt-6 pb-6 mt-0 relative">
             <div className="text-center space-y-3">
-              <div className="w-20 h-20 mx-auto rounded-full bg-gradient-to-br from-[#2563eb] to-[#1e40af] flex items-center justify-center shadow-lg shadow-blue-500/30">
-                {claimed ? <PartyPopper className="w-10 h-10 text-white" /> : <Gift className="w-10 h-10 text-white" />}
+              <div className="w-20 h-20 mx-auto rounded-lg bg-secondary flex items-center justify-center shadow-none">
+                {claimed ? <PartyPopper className="w-10 h-10 text-primary" /> : <Gift className="w-10 h-10 text-primary" />}
               </div>
               <p className="text-[11px] text-muted-foreground">
                 {claimed ? "Dana masuk ke saldo kamu" : "Total pendapatan siap diklaim"}
               </p>
-              <p className="text-2xl font-heading font-bold text-blue-600 break-all">
+              <p className="text-2xl font-heading font-bold text-primary break-all">
                 {claimed ? "+" : ""}{formatCurrency(totalClaimable)}
               </p>
             </div>
 
             <div className="mt-5">
               {claimed ? (
-                <Button onClick={() => setClaimDialogOpen(false)} variant="outline" className="w-full h-11 rounded-full text-sm font-semibold">
+                <Button onClick={() => setClaimDialogOpen(false)} variant="outline" className="w-full h-11 rounded-lg text-sm font-semibold">
                   Tutup
                 </Button>
               ) : (
                 <Button
                   onClick={() => handleClaimAll()}
                   disabled={isClaiming}
-                  className="w-full h-11 text-sm font-semibold rounded-full bg-gradient-to-br from-[#2563eb] to-[#1e40af] text-white hover:opacity-95 shadow-md shadow-blue-500/30"
+                  className="w-full h-11 text-sm font-semibold rounded-lg bg-secondary text-primary hover:opacity-95 shadow-none"
                 >
                   <Coins className="w-4 h-4 mr-2" />
                   {isClaiming ? "Memproses..." : "Klaim Sekarang"}

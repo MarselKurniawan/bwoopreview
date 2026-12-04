@@ -8,4 +8,5 @@
 - Award referral spin tickets from successful purchase transactions with per-invitee locking; redeem them through an authenticated atomic RPC so rewards and ticket consumption cannot diverge.
 
 # Page composition
-- Share the photographic introduction between the public landing and signed-in home through WelcomeHero, while keeping account actions and private data in Home; this keeps the welcome experience consistent without exposing private data.
+- Keep the public landing independent from the signed-in Home; welcome-page changes must not replace account dashboard content.
+- Use the shared modal-shell and modal-heading styles with semantic colors for all dialogs; consistent surfaces and tab treatments must work in both themes without altering transaction logic.

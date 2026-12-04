@@ -109,33 +109,31 @@ const BankAccountDialog = ({ open, onOpenChange, onSuccess }: BankAccountDialogP
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[95vw] max-w-md max-h-[88vh] p-0 gap-0 overflow-hidden shadow-2xl flex flex-col">
+      <DialogContent className="w-[95vw] max-w-md max-h-[88vh] p-0 gap-0 overflow-hidden shadow-none flex flex-col">
         {/* Editorial header */}
-        <div className="relative bg-gradient-to-br from-[#1e40af] via-[#1d4ed8] to-[#2563eb] text-white px-5 pt-5 pb-6 shrink-0">
-          <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-white/10" />
-          <div className="absolute -left-6 -bottom-6 w-28 h-28 rounded-full bg-sky-300/15" />
+        <div className="modal-heading">
           <div className="relative">
-            <p className="text-[9px] uppercase tracking-[0.32em] text-white/70 font-semibold">Metode Penarikan</p>
-            <h2 className="text-lg font-heading font-bold mt-0.5">Akun Bank & E-Wallet</h2>
-            <p className="text-[10px] text-white/70 mt-0.5">Kelola tujuan penarikan dana kamu</p>
+            <p className="text-[9px] uppercase tracking-normal text-foreground font-semibold">Metode Penarikan</p>
+            <DialogTitle className="mt-2">Akun Bank & E-Wallet</DialogTitle>
+            <p className="text-[10px] text-foreground mt-0.5">Kelola tujuan penarikan dana kamu</p>
           </div>
         </div>
 
-        <div className="flex-1 overflow-hidden flex flex-col gap-3 bg-card px-4 pt-4 pb-4 -mt-3 rounded-t-3xl relative">
+        <div className="flex-1 overflow-hidden flex flex-col gap-3 bg-card px-4 pt-4 pb-4 mt-0 rounded-none relative">
           <ScrollArea className="flex-1 max-h-[220px]">
             <div className="space-y-2 pr-3">
               {accounts.length === 0 ? (
                 <div className="text-center py-8">
-                  <div className="w-14 h-14 mx-auto rounded-full bg-blue-50 flex items-center justify-center mb-2">
+                  <div className="w-14 h-14 mx-auto rounded-lg bg-secondary flex items-center justify-center mb-2">
                     <Wallet className="w-6 h-6 text-primary/60" />
                   </div>
                   <p className="text-[11px] font-semibold text-foreground">Belum ada rekening</p>
                   <p className="text-[10px] text-muted-foreground mt-0.5">Tambahkan minimal 1 rekening untuk menarik dana</p>
                 </div>
               ) : accounts.map((account) => (
-                <div key={account.id} className="flex items-center justify-between p-3 rounded-2xl bg-gradient-to-r from-blue-50/70 to-sky-50/50 border border-blue-100">
+                <div key={account.id} className="flex items-center justify-between p-3 rounded-lg bg-secondary   border border-border">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${account.account_type === "bank" ? "bg-card text-primary border border-blue-200" : "bg-gradient-to-br from-[#2563eb] to-[#1e40af] text-white"}`}>
+                    <div className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${account.account_type === "bank" ? "bg-card text-primary border border-border" : "bg-secondary   text-foreground"}`}>
                       {account.account_type === "bank" ? <Landmark className="w-4 h-4" /> : <Wallet className="w-4 h-4" />}
                     </div>
                     <div className="min-w-0">
@@ -152,20 +150,20 @@ const BankAccountDialog = ({ open, onOpenChange, onSuccess }: BankAccountDialogP
           </ScrollArea>
 
           {isAdding ? (
-            <div className="space-y-3 border-t border-blue-100 pt-3">
+            <div className="space-y-3 border-t border-border pt-3">
               <div className="flex gap-2">
-                <Button type="button" variant={accountType === "bank" ? "default" : "outline"} className={`flex-1 h-9 rounded-full text-[11px] ${accountType==="bank"?"bg-gradient-to-br from-[#2563eb] to-[#1e40af] text-white":"border-blue-200"}`} onClick={() => { setAccountType("bank"); setProvider(""); }}>
+                <Button type="button" variant={accountType === "bank" ? "default" : "outline"} className={`flex-1 h-9 rounded-lg text-[11px] ${accountType==="bank"?"bg-secondary   text-foreground":"border-border"}`} onClick={() => { setAccountType("bank"); setProvider(""); }}>
                   <Landmark className="w-3.5 h-3.5 mr-1" />Bank
                 </Button>
-                <Button type="button" variant={accountType === "ewallet" ? "default" : "outline"} className={`flex-1 h-9 rounded-full text-[11px] ${accountType==="ewallet"?"bg-gradient-to-br from-[#2563eb] to-[#1e40af] text-white":"border-blue-200"}`} onClick={() => { setAccountType("ewallet"); setProvider(""); }}>
+                <Button type="button" variant={accountType === "ewallet" ? "default" : "outline"} className={`flex-1 h-9 rounded-lg text-[11px] ${accountType==="ewallet"?"bg-secondary   text-foreground":"border-border"}`} onClick={() => { setAccountType("ewallet"); setProvider(""); }}>
                   <Wallet className="w-3.5 h-3.5 mr-1" />E-Wallet
                 </Button>
               </div>
               <div className="space-y-1.5">
-                <Label className="text-[10px] font-bold uppercase tracking-wider text-primary/70">{accountType === "bank" ? "Nama Bank" : "Nama E-Wallet"}</Label>
+                <Label className="text-xs font-medium text-muted-foreground">{accountType === "bank" ? "Nama Bank" : "Nama E-Wallet"}</Label>
                 <Popover open={providerOpen} onOpenChange={setProviderOpen}>
                   <PopoverTrigger asChild>
-                    <Button variant="outline" className="w-full justify-between rounded-xl border-blue-200 bg-card h-10 text-[12px] font-normal">
+                    <Button variant="outline" className="w-full justify-between rounded-lg border-border bg-card h-10 text-[12px] font-normal">
                       {provider ? selectedProviderLabel : `Pilih ${accountType === "bank" ? "bank" : "e-wallet"}...`}
                       <ChevronsUpDown className="ml-2 h-3.5 w-3.5 opacity-50" />
                     </Button>
@@ -189,22 +187,22 @@ const BankAccountDialog = ({ open, onOpenChange, onSuccess }: BankAccountDialogP
                 </Popover>
               </div>
               <div className="space-y-1.5">
-                <Label className="text-[10px] font-bold uppercase tracking-wider text-primary/70">{accountType === "bank" ? "Nomor Rekening" : "Nomor HP/ID"}</Label>
-                <Input value={accountNumber} onChange={(e) => setAccountNumber(e.target.value)} placeholder="Masukkan nomor" className="rounded-xl border-blue-200 bg-card h-10 text-[12px]" />
+                <Label className="text-xs font-medium text-muted-foreground">{accountType === "bank" ? "Nomor Rekening" : "Nomor HP/ID"}</Label>
+                <Input value={accountNumber} onChange={(e) => setAccountNumber(e.target.value)} placeholder="Masukkan nomor" className="rounded-lg border-border bg-card h-10 text-[12px]" />
               </div>
               <div className="space-y-1.5">
-                <Label className="text-[10px] font-bold uppercase tracking-wider text-primary/70">Nama Pemilik</Label>
-                <Input value={accountName} onChange={(e) => setAccountName(e.target.value)} placeholder="Nama sesuai rekening" className="rounded-xl border-blue-200 bg-card h-10 text-[12px]" />
+                <Label className="text-xs font-medium text-muted-foreground">Nama Pemilik</Label>
+                <Input value={accountName} onChange={(e) => setAccountName(e.target.value)} placeholder="Nama sesuai rekening" className="rounded-lg border-border bg-card h-10 text-[12px]" />
               </div>
               <div className="flex gap-2 pt-1">
-                <Button className="flex-1 h-10 rounded-full bg-gradient-to-br from-[#2563eb] to-[#1e40af] text-white text-[11px] font-bold" onClick={handleAddAccount}>
+                <Button className="flex-1 h-10 rounded-lg bg-secondary   text-foreground text-[11px] font-bold" onClick={handleAddAccount}>
                   <Check className="w-3.5 h-3.5 mr-1" />Simpan Rekening
                 </Button>
-                <Button variant="outline" className="h-10 rounded-full border-blue-200 text-[11px]" onClick={resetForm}>Batal</Button>
+                <Button variant="outline" className="h-10 rounded-lg border-border text-[11px]" onClick={resetForm}>Batal</Button>
               </div>
             </div>
           ) : (
-            <Button variant="outline" className="w-full h-11 rounded-2xl border-dashed border-blue-300 text-primary text-[12px] font-semibold bg-blue-50/40" onClick={() => setIsAdding(true)}>
+            <Button variant="outline" className="w-full h-11 rounded-lg border-dashed border-border text-primary text-[12px] font-semibold bg-secondary" onClick={() => setIsAdding(true)}>
               <Plus className="w-4 h-4 mr-2" />Tambah Rekening Baru
             </Button>
           )}

@@ -55,7 +55,7 @@ const ReferralDialog = ({ open, onOpenChange, referralCode }: ReferralDialogProp
               <Input
                 value={referralCode}
                 readOnly
-                className="text-center text-xl font-bold tracking-widest"
+                className="text-center text-xl font-bold tracking-normal"
               />
               <Button
                 variant="outline"
@@ -92,18 +92,18 @@ const ReferralDialog = ({ open, onOpenChange, referralCode }: ReferralDialogProp
             <div className="grid grid-cols-2 gap-3">
               <Button
                 variant="outline"
-                className="flex items-center gap-2 bg-blue-500/10 border-blue-500/30 hover:bg-blue-500/20"
+                className="flex items-center gap-2 bg-secondary border-border/30 hover:bg-secondary"
                 onClick={shareWhatsApp}
               >
-                <WhatsAppIcon size={20} className="text-blue-500" />
+                <WhatsAppIcon size={20} className="text-primary" />
                 <span>WhatsApp</span>
               </Button>
               <Button
                 variant="outline"
-                className="flex items-center gap-2 bg-blue-500/10 border-blue-500/30 hover:bg-blue-500/20"
+                className="flex items-center gap-2 bg-secondary border-border/30 hover:bg-secondary"
                 onClick={shareTelegram}
               >
-                <Send className="w-5 h-5 text-blue-500" />
+                <Send className="w-5 h-5 text-primary" />
                 <span>Telegram</span>
               </Button>
             </div>
@@ -114,15 +114,15 @@ const ReferralDialog = ({ open, onOpenChange, referralCode }: ReferralDialogProp
             <h4 className="font-semibold text-sm mb-3">Keuntungan Referral</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li className="flex items-center gap-2">
-                <div className="w-1.5 h-1.5 rounded-full bg-success" />
+                <div className="w-1.5 h-1.5 rounded-lg bg-success" />
                 Komisi 1-10% dari setiap transaksi
               </li>
               <li className="flex items-center gap-2">
-                <div className="w-1.5 h-1.5 rounded-full bg-success" />
+                <div className="w-1.5 h-1.5 rounded-lg bg-success" />
                 Naik level VIP dengan mengajak teman
               </li>
               <li className="flex items-center gap-2">
-                <div className="w-1.5 h-1.5 rounded-full bg-success" />
+                <div className="w-1.5 h-1.5 rounded-lg bg-success" />
                 Akses produk investasi eksklusif
               </li>
             </ul>

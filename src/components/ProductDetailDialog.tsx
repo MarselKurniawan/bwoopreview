@@ -49,7 +49,7 @@ const ProductDetailDialog = ({
               alt={product.name}
               className="w-full h-full object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-card via-card/50 to-transparent" />
+            <div className="absolute inset-0 bg-secondary   " />
             <Badge variant="vip" className="absolute top-4 right-4">
               {titleFor(product.vip_level)}
             </Badge>

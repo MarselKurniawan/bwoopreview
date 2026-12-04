@@ -206,7 +206,7 @@ const AnnouncementDialog = ({ open, onOpenChange }: Props) => {
           <div className="space-y-4">
             {item?.image_url ? (
               <>
-                <div className="rounded-xl overflow-hidden border border-border bg-muted/30">
+                <div className="rounded-lg overflow-hidden border border-border bg-muted/30">
                   <img src={item.image_url} alt="Poster pengumuman" className="w-full object-contain" />
                 </div>
                 <div className="flex items-center justify-between rounded-lg border border-border p-3">

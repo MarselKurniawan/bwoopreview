@@ -25,7 +25,7 @@ const RabatInfoDialog = ({ open, onOpenChange }: RabatInfoDialogProps) => {
           {/* Multi-Level Explanation */}
           <div className="bg-primary/10 rounded-lg p-4 border border-primary/20">
             <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-lg bg-primary/20 flex items-center justify-center">
                 <Users className="w-5 h-5 text-primary" />
               </div>
               <div>
@@ -35,15 +35,15 @@ const RabatInfoDialog = ({ open, onOpenChange }: RabatInfoDialogProps) => {
             </div>
             <div className="space-y-2 text-sm">
               <div className="flex items-center gap-2">
-                <Badge className="bg-vip-gold text-white">A</Badge>
+                <Badge className="bg-vip-gold text-foreground">A</Badge>
                 <span>Bawahan langsung (yang Anda ajak)</span>
               </div>
               <div className="flex items-center gap-2">
-                <Badge className="bg-gray-500 text-white">B</Badge>
+                <Badge className="bg-muted text-foreground">B</Badge>
                 <span>Bawahan Level A (yang diajak Level A)</span>
               </div>
               <div className="flex items-center gap-2">
-                <Badge className="bg-amber-700 text-white">C</Badge>
+                <Badge className="bg-warning/10 text-foreground">C</Badge>
                 <span>Bawahan Level B (yang diajak Level B)</span>
               </div>
             </div>
@@ -52,7 +52,7 @@ const RabatInfoDialog = ({ open, onOpenChange }: RabatInfoDialogProps) => {
           {/* Komisi Section */}
           <div className="bg-success/10 rounded-lg p-4 border border-success/20">
             <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 rounded-full bg-success/20 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-lg bg-success/20 flex items-center justify-center">
                 <ShoppingCart className="w-5 h-5 text-success" />
               </div>
               <div>
@@ -76,7 +76,7 @@ const RabatInfoDialog = ({ open, onOpenChange }: RabatInfoDialogProps) => {
           {/* Rabat Section */}
           <div className="bg-accent/10 rounded-lg p-4 border border-accent/20">
             <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 rounded-full bg-accent/20 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-lg bg-accent/20 flex items-center justify-center">
                 <Calendar className="w-5 h-5 text-accent" />
               </div>
               <div>
@@ -109,21 +109,21 @@ const RabatInfoDialog = ({ open, onOpenChange }: RabatInfoDialogProps) => {
               <div className="font-medium text-muted-foreground text-center">Rabat</div>
               
               <div className="flex items-center gap-1">
-                <Badge className="bg-vip-gold text-white text-[10px] px-1">A</Badge>
+                <Badge className="bg-vip-gold text-foreground text-[10px] px-1">A</Badge>
                 <span className="text-foreground">Langsung</span>
               </div>
               <div className="text-success text-center font-semibold">10%</div>
               <div className="text-accent text-center font-semibold">5%</div>
               
               <div className="flex items-center gap-1">
-                <Badge className="bg-gray-500 text-white text-[10px] px-1">B</Badge>
+                <Badge className="bg-muted text-foreground text-[10px] px-1">B</Badge>
                 <span className="text-foreground">Gen. 2</span>
               </div>
               <div className="text-success text-center font-semibold">3%</div>
               <div className="text-accent text-center font-semibold">3%</div>
               
               <div className="flex items-center gap-1">
-                <Badge className="bg-amber-700 text-white text-[10px] px-1">C</Badge>
+                <Badge className="bg-warning/10 text-foreground text-[10px] px-1">C</Badge>
                 <span className="text-foreground">Gen. 3</span>
               </div>
               <div className="text-success text-center font-semibold">2%</div>

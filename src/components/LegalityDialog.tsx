@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { ShieldCheck, FileText, X } from "@/lib/icons";
@@ -20,9 +21,9 @@ interface Props {
 const statusStyle = (status: string) => {
   const s = (status || "").toLowerCase();
   if (s.includes("aktif") || s.includes("valid") || s.includes("active") || s.includes("verified"))
-    return "bg-blue-100 text-blue-700";
-  if (s.includes("proses") || s.includes("pending")) return "bg-amber-100 text-amber-700";
-  return "bg-blue-100 text-blue-700";
+    return "bg-secondary text-primary";
+  if (s.includes("proses") || s.includes("pending")) return "bg-warning/10 text-warning";
+  return "bg-secondary text-primary";
 };
 
 const LegalityDialog = ({ open, onOpenChange }: Props) => {
@@ -42,16 +43,16 @@ const LegalityDialog = ({ open, onOpenChange }: Props) => {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[380px] p-0 overflow-hidden ] border-slate-200 max-h-[90vh] overflow-y-auto">
+      <DialogContent className="sm:max-w-[380px] p-0 overflow-hidden border-border max-h-[90vh] overflow-y-auto">
         {/* Clean Badge Header */}
-        <div className="p-5 border-b border-slate-100 flex items-center justify-between bg-card sticky top-0 z-10">
+        <div className="p-5 border-b border-border flex items-center justify-between bg-card sticky top-0 z-10">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-blue-50 rounded-full flex items-center justify-center text-blue-600">
+            <div className="w-10 h-10 bg-secondary rounded-lg flex items-center justify-center text-primary">
               <ShieldCheck className="w-5 h-5" strokeWidth={2} />
             </div>
             <div>
-              <h1 className="text-[13px] font-bold text-slate-800">Legalitas</h1>
-              <p className="text-[10px] text-slate-400">{docs.length} Dokumen Terverifikasi</p>
+              <h1 className="text-[13px] font-bold text-foreground">Legalitas</h1>
+              <p className="text-[10px] text-muted-foreground">{docs.length} Dokumen Terverifikasi</p>
             </div>
           </div>
         </div>
@@ -60,23 +61,23 @@ const LegalityDialog = ({ open, onOpenChange }: Props) => {
         <div className="p-4 bg-transparent">
           {docs.length === 0 ? (
             <div className="py-12 text-center">
-              <FileText className="w-8 h-8 mx-auto text-slate-300 mb-2" />
-              <p className="text-[11px] text-slate-400">Belum ada dokumen legalitas.</p>
+              <FileText className="w-8 h-8 mx-auto text-muted-foreground mb-2" />
+              <p className="text-[11px] text-muted-foreground">Belum ada dokumen legalitas.</p>
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-3">
               {docs.map((doc) => (
-                <button
+                <Button variant="ghost"
                   key={doc.id}
                   onClick={() => doc.image_url && setPreview(doc.image_url)}
-                  className="bg-card p-3 rounded-2xl border border-slate-200 flex flex-col gap-3 text-left hover:border-blue-300 transition-colors"
+                  className="bg-card p-3 rounded-lg border border-border flex flex-col gap-3 text-left hover:border-border transition-colors"
                 >
                   <div className="flex justify-between items-start">
-                    <div className="p-2 bg-blue-50 rounded-lg text-blue-600">
+                    <div className="p-2 bg-secondary rounded-lg text-primary">
                       <FileText className="w-4 h-4" strokeWidth={2} />
                     </div>
                     <span
-                      className={`text-[8px] px-1.5 py-0.5 rounded-full font-bold uppercase ${statusStyle(
+                      className={`text-[8px] px-1.5 py-0.5 rounded-lg font-bold uppercase ${statusStyle(
                         doc.status
                       )}`}
                     >
@@ -84,35 +85,35 @@ const LegalityDialog = ({ open, onOpenChange }: Props) => {
                     </span>
                   </div>
                   <div className="min-w-0">
-                    <p className="text-[10px] font-bold text-slate-700 leading-tight mb-0.5 break-words">
+                    <p className="text-[10px] font-bold text-foreground leading-tight mb-0.5 break-words">
                       {doc.title}
                     </p>
                     {doc.document_number && (
-                      <p className="text-[9px] text-slate-400 font-mono break-all">
+                      <p className="text-[9px] text-muted-foreground font-mono break-all">
                         {doc.document_number}
                       </p>
                     )}
                     {doc.description && (
-                      <p className="text-[9px] text-slate-500 mt-1 leading-snug break-words">
+                      <p className="text-[9px] text-muted-foreground mt-1 leading-snug break-words">
                         {doc.description}
                       </p>
                     )}
                   </div>
-                </button>
+                </Button>
               ))}
             </div>
           )}
 
           {/* Footer trust bar */}
-          <div className="mt-4 bg-[#1e40af] rounded-xl p-3 flex items-center gap-3">
-            <div className="w-8 h-8 bg-white/10 rounded-full flex items-center justify-center shrink-0">
-              <ShieldCheck className="w-4 h-4 text-white" />
+          <div className="mt-4 bg-secondary rounded-lg p-3 flex items-center gap-3">
+            <div className="w-8 h-8 bg-card rounded-lg flex items-center justify-center shrink-0">
+              <ShieldCheck className="w-4 h-4 text-foreground" />
             </div>
             <div className="min-w-0">
-              <p className="text-[8px] text-blue-200 uppercase font-bold tracking-wider">
+              <p className="text-[8px] text-primary uppercase font-bold tracking-normal">
                 Status Kepatuhan
               </p>
-              <p className="text-[10px] text-white font-medium leading-tight">
+              <p className="text-[10px] text-foreground font-medium leading-tight">
                 Seluruh dokumen sah & sesuai peraturan yang berlaku.
               </p>
             </div>
@@ -122,15 +123,15 @@ const LegalityDialog = ({ open, onOpenChange }: Props) => {
         {/* Image preview overlay */}
         {preview && (
           <div
-            className="fixed inset-0 z-[60] bg-black/80 flex items-center justify-center p-4"
+            className="fixed inset-0 z-[60] bg-foreground/70 flex items-center justify-center p-4"
             onClick={() => setPreview(null)}
           >
-            <button
-              className="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/20 flex items-center justify-center text-white"
+            <Button variant="ghost"
+              className="absolute top-4 right-4 w-9 h-9 rounded-lg bg-card flex items-center justify-center text-foreground"
               onClick={() => setPreview(null)}
             >
               <X className="w-4 h-4" />
-            </button>
+            </Button>
             <img
               src={preview}
               alt="Dokumen"

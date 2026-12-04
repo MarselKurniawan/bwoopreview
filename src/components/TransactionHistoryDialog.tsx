@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
@@ -52,12 +52,12 @@ const iconOf = (type: string) => {
 const statusChip = (status: string) => {
   const s = status?.toLowerCase();
   if (["approved","completed","success"].includes(s))
-    return <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-700">SUKSES</span>;
+    return <span className="text-[10px] font-medium px-2 py-1 rounded-lg bg-secondary text-primary">SUKSES</span>;
   if (["pending","processing"].includes(s))
-    return <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700">DIPROSES</span>;
+    return <span className="text-[10px] font-medium px-2 py-1 rounded-lg bg-warning/10 text-warning">DIPROSES</span>;
   if (["rejected","failed","refunded"].includes(s))
-    return <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-700">{s==="refunded"?"REFUND":"GAGAL"}</span>;
-  return <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600">{status?.toUpperCase()}</span>;
+    return <span className="text-[10px] font-medium px-2 py-1 rounded-lg bg-destructive/10 text-destructive">{s==="refunded"?"REFUND":"GAGAL"}</span>;
+  return <span className="text-[10px] font-medium px-2 py-1 rounded-lg bg-muted text-muted-foreground">{status?.toUpperCase()}</span>;
 };
 
 const statusWord = (status: string) => {
@@ -99,16 +99,16 @@ const descOf = (tx: Transaction) => {
 const TxRow = ({ tx }: { tx: Transaction }) => {
   const isPos = isCreditTransaction(tx.type);
   return (
-    <div className="flex items-start gap-3 px-4 py-3 border-b border-blue-50 last:border-0">
-      <div className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${
-        isPos ? "bg-blue-50 text-blue-600" : "bg-rose-50 text-rose-500"
+    <div className="flex items-start gap-3 mx-4 py-4 border-b border-border last:border-0">
+      <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
+        isPos ? "bg-secondary text-primary" : "bg-destructive/10 text-destructive"
       }`}>
         {iconOf(tx.type)}
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-start justify-between gap-2">
-          <p className="text-[12px] font-heading font-bold text-foreground min-w-0 break-words">{labelOf(tx.type)}</p>
-          <p className={`text-[12px] font-bold break-all text-right shrink-0 ${isPos ? "text-blue-600" : "text-foreground"}`}>
+          <p className="text-sm font-heading font-bold text-foreground min-w-0 break-words">{labelOf(tx.type)}</p>
+          <p className={`text-sm font-bold break-all text-right shrink-0 ${isPos ? "text-primary" : "text-foreground"}`}>
             {isPos ? "+" : "−"}{formatCurrency(tx.amount)}
           </p>
         </div>
@@ -146,7 +146,7 @@ const TransactionHistoryDialog = ({ open, onOpenChange, defaultTab = "all", titl
     if (loading) return <div className="flex items-center justify-center py-12"><Loader2 className="w-4 h-4 animate-spin text-primary" /></div>;
     if (items.length === 0) return (
       <div className="text-center py-16 px-6">
-        <div className="w-14 h-14 mx-auto rounded-full bg-blue-50 flex items-center justify-center mb-3">
+        <div className="w-14 h-14 mx-auto rounded-lg bg-secondary flex items-center justify-center mb-3">
           <ReceiptText className="w-6 h-6 text-primary/70" />
         </div>
         <p className="text-[12px] font-semibold text-foreground">Belum ada riwayat</p>
@@ -158,28 +158,18 @@ const TransactionHistoryDialog = ({ open, onOpenChange, defaultTab = "all", titl
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md p-0 gap-0 max-h-[86vh] flex flex-col overflow-hidden shadow-2xl">
-        {/* Editorial green header */}
-        <div className="relative bg-gradient-to-br from-[#1e40af] via-[#1d4ed8] to-[#2563eb] text-white px-5 pt-5 pb-6">
-          <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-white/10" />
-          <div className="absolute -right-4 top-8 w-24 h-24 rounded-full bg-sky-300/15" />
-          <div className="relative flex items-start justify-between">
-            <div>
-              <p className="text-[9px] uppercase tracking-[0.32em] text-white/70 font-semibold">Aktivitas</p>
-              <h2 className="text-lg font-heading font-bold mt-0.5">{title}</h2>
-              <p className="text-[10px] text-white/70 mt-0.5">Semua aliran dana tercatat rapi</p>
-            </div>
-            <button onClick={() => onOpenChange(false)} className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center">
-              <X className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        </div>
+      <DialogContent className="max-w-md p-0 gap-0 max-h-[86vh] flex flex-col overflow-hidden shadow-none">
+        <header className="modal-heading">
+          <p className="text-xs text-primary">CATATAN TRANSAKSI</p>
+          <DialogTitle className="mt-2">{title}</DialogTitle>
+          <p className="mt-2 text-muted-foreground">Deposit, penarikan, dan pendapatan akun Anda.</p>
+        </header>
 
         <Tabs defaultValue={defaultTab} className="flex-1 flex flex-col min-h-0 bg-card">
-          <div className="px-4 -mt-3 relative z-10">
-            <TabsList className="grid grid-cols-4 h-9 rounded-full bg-card border border-blue-100 shadow-sm p-1">
+          <div className="px-5 pt-2">
+            <TabsList className="grid grid-cols-4">
               {(["all","deposit","withdraw","earning"] as const).map(k => (
-                <TabsTrigger key={k} value={k} className="text-[10px] rounded-full data-[state=active]:bg-gradient-to-br data-[state=active]:from-[#2563eb] data-[state=active]:to-[#1e40af] data-[state=active]:text-white">
+                <TabsTrigger key={k} value={k}>
                   {k==="all"?"Semua":k==="deposit"?"Deposit":k==="withdraw"?"Tarik":"Bonus"}
                 </TabsTrigger>
               ))}
@@ -187,7 +177,7 @@ const TransactionHistoryDialog = ({ open, onOpenChange, defaultTab = "all", titl
           </div>
           {(["all","deposit","withdraw","earning"] as const).map(k => (
             <TabsContent key={k} value={k} className="flex-1 min-h-0 mt-2">
-              <ScrollArea className="h-[58vh]">{renderList(lists[k])}</ScrollArea>
+              <ScrollArea className="h-[min(52dvh,460px)] px-1">{renderList(lists[k])}</ScrollArea>
             </TabsContent>
           ))}
         </Tabs>

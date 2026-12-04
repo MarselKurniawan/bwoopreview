@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -115,53 +115,51 @@ const ProfileDialog = ({ open, onOpenChange, mode, onSuccess }: ProfileDialogPro
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md p-0 gap-0 overflow-hidden shadow-2xl">
-        <div className="relative bg-gradient-to-br from-[#1e40af] via-[#1d4ed8] to-[#2563eb] text-white px-5 pt-5 pb-7">
-          <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-white/10" />
-          <div className="absolute -left-6 -bottom-6 w-28 h-28 rounded-full bg-sky-300/15" />
+      <DialogContent className="max-w-md p-0 gap-0 overflow-hidden shadow-none">
+        <div className="modal-heading">
           <div className="relative flex items-start justify-between">
             <div>
-              <p className="text-[9px] uppercase tracking-[0.32em] text-white/70 font-semibold">Pengaturan</p>
-              <h2 className="text-lg font-heading font-bold mt-0.5">
+              <p className="text-[9px] uppercase tracking-normal text-foreground font-semibold">Pengaturan</p>
+              <DialogTitle className="mt-2">
                 {mode === "profile" ? "Perbarui Profil" : "Ganti Password"}
-              </h2>
-              <p className="text-[10px] text-white/70 mt-0.5">
+              </DialogTitle>
+              <p className="text-[10px] text-foreground mt-0.5">
                 {mode === "profile" ? "Perbaharui informasi akun kamu" : "Amankan akun dengan password baru"}
               </p>
             </div>
-            <button onClick={() => onOpenChange(false)} className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center">
+            <Button variant="ghost" onClick={() => onOpenChange(false)} className="w-8 h-8 rounded-lg bg-card hover:bg-card flex items-center justify-center">
               <X className="w-3.5 h-3.5" />
-            </button>
+            </Button>
           </div>
         </div>
 
-        <div className="bg-card px-5 pt-6 pb-5 -mt-3 rounded-t-3xl relative space-y-4">
-          <div className="mx-auto w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center -mt-9 border-4 border-white shadow-sm">
+        <div className="bg-card px-5 pt-6 pb-5 mt-0 rounded-none relative space-y-4">
+          <div className="mx-auto w-12 h-12 rounded-lg bg-secondary flex items-center justify-center mt-0 border-4 border-border shadow-sm">
             {mode === "profile" ? <User className="w-5 h-5 text-primary" /> : <KeyRound className="w-5 h-5 text-primary" />}
           </div>
 
           {mode === "profile" ? (
             <>
               <div className="space-y-1.5">
-                <Label className="text-[10px] font-bold uppercase tracking-wider text-primary/70">Nama Lengkap</Label>
-                <Input value={editName} onChange={(e) => setEditName(e.target.value)} className="rounded-xl border-blue-200 h-10 text-[12px]" />
+                <Label className="text-xs font-medium text-muted-foreground">Nama Lengkap</Label>
+                <Input value={editName} onChange={(e) => setEditName(e.target.value)} className="rounded-lg border-border h-10 text-[12px]" />
               </div>
               <div className="space-y-1.5">
-                <Label className="text-[10px] font-bold uppercase tracking-wider text-primary/70">Nomor WhatsApp</Label>
+                <Label className="text-xs font-medium text-muted-foreground">Nomor WhatsApp</Label>
                 <div className="flex items-center gap-2">
                   <div className="relative flex-1">
                     <Phone className="w-3.5 h-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
-                    <Input value={editPhone} onChange={(e) => handlePhoneChange(e.target.value)} placeholder="08xxxxxxxxxx" className="rounded-xl border-blue-200 h-10 text-[12px] pl-9" />
+                    <Input value={editPhone} onChange={(e) => handlePhoneChange(e.target.value)} placeholder="08xxxxxxxxxx" className="rounded-lg border-border h-10 text-[12px] pl-9" />
                   </div>
                   {phoneChanged && !phoneVerified && (
-                    <Button size="sm" variant="outline" onClick={handleSendOtp} disabled={otpSending || cooldown > 0 || phoneOtpStep === "verifying"} className="h-10 rounded-xl border-blue-200 text-[11px] shrink-0">
+                    <Button size="sm" variant="outline" onClick={handleSendOtp} disabled={otpSending || cooldown > 0 || phoneOtpStep === "verifying"} className="h-10 rounded-lg border-border text-[11px] shrink-0">
                       {otpSending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : cooldown > 0 ? `${cooldown}s` : "Kirim OTP"}
                     </Button>
                   )}
-                  {phoneVerified && <ShieldCheck className="w-5 h-5 text-blue-600 shrink-0" />}
+                  {phoneVerified && <ShieldCheck className="w-5 h-5 text-primary shrink-0" />}
                 </div>
                 {phoneOtpStep === "verifying" && (
-                  <div className="space-y-2 p-3 rounded-2xl bg-blue-50/60 border border-blue-100 mt-2">
+                  <div className="space-y-2 p-3 rounded-lg bg-secondary border border-border mt-2">
                     <p className="text-[10px] text-muted-foreground">Kode OTP dikirim ke <strong className="text-foreground">{editPhone}</strong></p>
                     <div className="flex justify-center">
                       <InputOTP maxLength={6} value={otpCode} onChange={setOtpCode}>
@@ -171,53 +169,53 @@ const ProfileDialog = ({ open, onOpenChange, mode, onSuccess }: ProfileDialogPro
                       </InputOTP>
                     </div>
                     <div className="flex gap-2">
-                      <Button size="sm" className="flex-1 h-9 rounded-full bg-gradient-to-br from-[#2563eb] to-[#1e40af] text-white text-[11px]" onClick={handleVerifyOtp} disabled={otpVerifying || otpCode.length !== 6}>
+                      <Button size="sm" className="flex-1 h-9 rounded-lg bg-secondary   text-foreground text-[11px]" onClick={handleVerifyOtp} disabled={otpVerifying || otpCode.length !== 6}>
                         {otpVerifying ? <Loader2 className="w-3.5 h-3.5 animate-spin mr-1" /> : <ShieldCheck className="w-3.5 h-3.5 mr-1" />}Verifikasi
                       </Button>
-                      <Button size="sm" variant="ghost" className="h-9 rounded-full text-[11px]" onClick={() => { setPhoneOtpStep("idle"); setOtpCode(""); }}>Batal</Button>
+                      <Button size="sm" variant="ghost" className="h-9 rounded-lg text-[11px]" onClick={() => { setPhoneOtpStep("idle"); setOtpCode(""); }}>Batal</Button>
                     </div>
                   </div>
                 )}
               </div>
               <div className="flex gap-2 pt-1">
-                <Button className="flex-1 h-11 rounded-full bg-gradient-to-br from-[#2563eb] to-[#1e40af] text-white text-[12px] font-bold" onClick={handleSaveProfile}>
+                <Button className="flex-1 h-11 rounded-lg bg-secondary   text-foreground text-[12px] font-bold" onClick={handleSaveProfile}>
                   <Save className="w-3.5 h-3.5 mr-1.5" />Simpan
                 </Button>
-                <Button variant="outline" className="h-11 rounded-full border-blue-200 text-[12px]" onClick={() => onOpenChange(false)}>Batal</Button>
+                <Button variant="outline" className="h-11 rounded-lg border-border text-[12px]" onClick={() => onOpenChange(false)}>Batal</Button>
               </div>
             </>
           ) : (
             <>
               <div className="space-y-1.5">
-                <Label className="text-[10px] font-bold uppercase tracking-wider text-primary/70">Password Baru</Label>
+                <Label className="text-xs font-medium text-muted-foreground">Password Baru</Label>
                 <div className="relative">
                   <Lock className="w-3.5 h-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
-                  <Input type={showPassword ? "text" : "password"} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Minimal 6 karakter" className="rounded-xl border-blue-200 h-10 text-[12px] pl-9 pr-9" />
-                  <button type="button" onClick={() => setShowPassword(v => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground">
+                  <Input type={showPassword ? "text" : "password"} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Minimal 6 karakter" className="rounded-lg border-border h-10 text-[12px] pl-9 pr-9" />
+                  <Button variant="ghost" type="button" onClick={() => setShowPassword(v => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground">
                     {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                  </button>
+                  </Button>
                 </div>
               </div>
               <div className="space-y-1.5">
-                <Label className="text-[10px] font-bold uppercase tracking-wider text-primary/70">Konfirmasi Password</Label>
+                <Label className="text-xs font-medium text-muted-foreground">Konfirmasi Password</Label>
                 <div className="relative">
                   <Lock className="w-3.5 h-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
-                  <Input type={showConfirm ? "text" : "password"} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Ulangi password baru" className="rounded-xl border-blue-200 h-10 text-[12px] pl-9 pr-9" />
-                  <button type="button" onClick={() => setShowConfirm(v => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground">
+                  <Input type={showConfirm ? "text" : "password"} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Ulangi password baru" className="rounded-lg border-border h-10 text-[12px] pl-9 pr-9" />
+                  <Button variant="ghost" type="button" onClick={() => setShowConfirm(v => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground">
                     {showConfirm ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                  </button>
+                  </Button>
                 </div>
               </div>
-              <div className="p-3 rounded-2xl bg-blue-50/60 border border-blue-100">
+              <div className="p-3 rounded-lg bg-secondary border border-border">
                 <p className="text-[10px] text-muted-foreground leading-relaxed">
                   Gunakan kombinasi huruf & angka minimal 6 karakter. Password baru berlaku segera setelah disimpan.
                 </p>
               </div>
               <div className="flex gap-2 pt-1">
-                <Button className="flex-1 h-11 rounded-full bg-gradient-to-br from-[#2563eb] to-[#1e40af] text-white text-[12px] font-bold" onClick={handleChangePassword}>
+                <Button className="flex-1 h-11 rounded-lg bg-secondary   text-foreground text-[12px] font-bold" onClick={handleChangePassword}>
                   <Save className="w-3.5 h-3.5 mr-1.5" />Simpan Password
                 </Button>
-                <Button variant="outline" className="h-11 rounded-full border-blue-200 text-[12px]" onClick={() => onOpenChange(false)}>Batal</Button>
+                <Button variant="outline" className="h-11 rounded-lg border-border text-[12px]" onClick={() => onOpenChange(false)}>Batal</Button>
               </div>
             </>
           )}

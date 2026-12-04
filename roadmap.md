@@ -1,3 +1,3 @@
-- [x] Perbarui area undangan dan anggota halaman Mitra.
-- [x] Ganti halaman awal dengan landing page yang jelas, tanpa kisi tombol.
-- [x] Periksa tampilan dan navigasi pada layar besar dan ponsel.
+- [x] Kembalikan Beranda sesuai gambar pengguna tanpa mengubah landing page publik.
+- [x] Perbarui isi, tab, warna, dan susunan semua modal dengan gaya yang konsisten.
+- [x] Periksa Beranda dan modal akun, deposit, penarikan, serta riwayat dalam tema terang dan gelap.
