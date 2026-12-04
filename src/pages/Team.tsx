@@ -1,9 +1,10 @@
 import { useState, useEffect, useMemo } from "react";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Users, Copy, Link2, Gift, Image as ImageIcon, Info, ChevronRight, Medal, TrendingUp } from "@/lib/icons";
+import { Users, Copy, Link2, Medal } from "@/lib/icons";
 import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 import { useAuth } from "@/hooks/useAuth";
-import { formatCurrency, Profile } from "@/lib/database";
+import { formatCurrency } from "@/lib/database";
 import { getMultiLevelTeam, MultiLevelTeam, COMMISSION_RATES, RABAT_RATES } from "@/lib/teamUtils";
 import { useVipTitles } from "@/hooks/useVipTitles";
 import { supabase } from "@/integrations/supabase/client";
@@ -53,7 +54,6 @@ const Team = () => {
 
   const displayPhone = (phone?: string | null) => phone ? String(phone).replace(/\D/g, "") : "-";
   const initial = (name?: string | null) => (name?.trim()?.[0] || "?").toUpperCase();
-  const isQualified = (m: Profile) => longTermIds.has(m.user_id);
 
   const allMembers = useMemo(() => {
     const withLvl = [
@@ -65,219 +65,32 @@ const Team = () => {
   }, [team, filter]);
 
   return (
-    <div className="bg-transparent min-h-screen pb-8">
-      {/* Decorative hero header */}
-      <div className="px-4 pt-4 pb-3">
-        <h1 className="font-heading text-[28px] leading-tight text-foreground">Mitra</h1>
-        <p className="text-[13px] text-muted-foreground">Ajak teman, raih reward pembelian pertama <span className="font-heading text-primary">10%</span>.</p>
-      </div>
-      <div className="px-4 space-y-3">
-        {/* VIP identity card — dynamic title, no auto-upgrade */}
-        <div className="relative overflow-hidden rounded-3xl bg-card shadow-card p-5">
-          {/* decorative crown blob */}
-          <div className="absolute -top-8 -right-8 w-32 h-32 rounded-full bg-gradient-to-br from-primary/15 to-primary-glow/30 blur-2xl" />
-          <div className="relative flex items-center gap-4">
-            <div className="w-14 h-14 rounded-3xl bg-hero flex items-center justify-center shrink-0 shadow-card">
-              <Medal className="w-7 h-7 text-primary-foreground" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-[10px] uppercase tracking-[0.28em] text-muted-foreground font-semibold">Tingkatan Saya</p>
-              <p className="mt-0.5 font-heading text-xl font-bold text-foreground truncate">{currentVipTitle}</p>
-              <div className="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary/10 text-primary">
-                <span className="text-[9px] font-bold uppercase tracking-wider">Level {currentVipLevel}</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="relative mt-4 grid grid-cols-3 gap-2">
-            <div className="rounded-xl bg-primary/5 p-2.5 text-center">
-              <p className="text-[9px] uppercase tracking-wider text-muted-foreground">Level A</p>
-              <p className="mt-0.5 font-heading text-base font-bold text-primary">{COMMISSION_RATES.A}%</p>
-              <p className="text-[8px] text-muted-foreground">Beli · {RABAT_RATES.A}% harian</p>
-            </div>
-            <div className="rounded-xl bg-primary/5 p-2.5 text-center">
-              <p className="text-[9px] uppercase tracking-wider text-muted-foreground">Level B</p>
-              <p className="mt-0.5 font-heading text-base font-bold text-primary">{COMMISSION_RATES.B}%</p>
-              <p className="text-[8px] text-muted-foreground">Beli · {RABAT_RATES.B}% harian</p>
-            </div>
-            <div className="rounded-xl bg-primary/5 p-2.5 text-center">
-              <p className="text-[9px] uppercase tracking-wider text-muted-foreground">Level C</p>
-              <p className="mt-0.5 font-heading text-base font-bold text-primary">{COMMISSION_RATES.C}%</p>
-              <p className="text-[8px] text-muted-foreground">Beli · {RABAT_RATES.C}% harian</p>
-            </div>
-          </div>
-
-          <p className="relative mt-3 text-center text-[10px] text-muted-foreground">
-            Tingkatan diatur manual oleh admin — hubungi CS untuk naik level.
-          </p>
+    <div className="min-h-screen px-4 pb-8 pt-5">
+      <header className="pb-6"><p className="text-xs text-primary">KOMUNITAS TERRACYCLE</p><h1 className="mt-2 text-3xl">Mitra saya</h1><p className="mt-2 text-sm leading-relaxed text-muted-foreground">Undangan, perkembangan tim, dan pendapatan dalam satu tempat.</p></header>
+      <section className="border-y border-border py-5">
+        <div className="flex items-center justify-between gap-3"><div className="flex items-center gap-3"><Medal className="h-8 w-8 text-primary" /><div><p className="text-xs text-muted-foreground">Tingkatan mitra</p><h2 className="mt-1 text-lg">{currentVipTitle}</h2></div></div><span className="rounded-lg bg-secondary px-3 py-2 text-xs text-primary">VIP {currentVipLevel}</span></div>
+        <div className="mt-6 grid grid-cols-2 gap-4"><div><p className="text-xs text-muted-foreground">Total komisi</p><p className="mt-2 break-words text-xl font-heading text-primary">{formatCurrency(profile?.team_income || 0)}</p></div><div className="border-l border-border pl-4"><p className="text-xs text-muted-foreground">Rabat harian</p><p className="mt-2 break-words text-xl font-heading">{formatCurrency(profile?.rabat_income || 0)}</p></div></div>
+      </section>
+      <section className="py-7">
+        <div className="flex items-center justify-between"><h2 className="text-xl">Undang teman</h2><Link2 className="h-5 w-5 text-primary" /></div>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Bagikan undangan pribadi Anda untuk menghubungkan teman dengan tim.</p>
+        <div className="mt-5 rounded-lg border border-border bg-card p-4">
+          <div className="flex items-center justify-between gap-3"><div className="min-w-0"><p className="text-xs text-muted-foreground">Kode undangan Anda</p><p className="mt-2 break-all font-heading text-2xl text-primary">{referralCode || "Belum tersedia"}</p></div><Button variant="secondary" size="icon" disabled={!referralCode} onClick={() => copy(referralCode, "Kode undangan")} aria-label="Salin kode undangan"><Copy /></Button></div>
+          <div className="mt-4 border-t border-border pt-4"><p className="text-xs text-muted-foreground">Tautan pendaftaran</p><p className="mt-2 break-all text-xs leading-relaxed">{referralCode ? referralLink : "Tautan tersedia setelah kode undangan akun Anda siap."}</p></div>
         </div>
-
-        {/* Income summary */}
-        <div className="grid grid-cols-2 gap-3">
-          <div className="relative overflow-hidden rounded-3xl bg-hero text-primary-foreground p-3.5 shadow-card">
-            <div className="absolute -top-6 -right-6 w-20 h-20 rounded-full bg-primary-foreground/ blur-xl" />
-            <div className="relative flex items-center gap-1.5">
-              <TrendingUp className="w-3.5 h-3.5" />
-              <p className="text-[10px] uppercase tracking-wider opacity-80">Total Komisi</p>
-            </div>
-            <p className="relative mt-1.5 font-heading text-lg font-bold break-all">
-              {formatCurrency(profile?.team_income || 0)}
-            </p>
-          </div>
-          <div className="relative overflow-hidden rounded-3xl bg-card p-3.5 shadow-card">
-            <div className="absolute -top-6 -right-6 w-20 h-20 rounded-full bg-primary/10 blur-xl" />
-            <div className="relative flex items-center gap-1.5">
-              <Gift className="w-3.5 h-3.5 text-primary" />
-              <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Rabat Harian</p>
-            </div>
-            <p className="relative mt-1.5 font-heading text-lg font-bold text-primary break-all">
-              {formatCurrency(profile?.rabat_income || 0)}
-            </p>
-          </div>
-        </div>
-
-        {/* Invitation link box */}
-        <div className="bg-card rounded-3xl shadow-card p-4 space-y-3">
-          <div>
-            <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Link undangan saya:</p>
-            <div className="mt-1.5 flex items-center gap-2 rounded-xl border border-dashed border-primary/30 bg-primary/5 px-3 py-2.5">
-              <Link2 className="w-3.5 h-3.5 text-primary shrink-0" />
-              <p className="flex-1 min-w-0 text-[10px] text-foreground truncate">{referralLink}</p>
-            </div>
-          </div>
-          <Button
-            onClick={() => copy(referralLink, "Link undangan")}
-            className="w-full h-11 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold"
-          >
-            <Copy className="w-4 h-4" /> Salin Link Undangan
-          </Button>
-
-          <div>
-            <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Kode undangan:</p>
-            <div className="mt-1.5 flex items-center gap-2 rounded-xl border border-primary/20 bg-card px-3 py-2">
-              <p className="flex-1 font-heading text-lg font-bold text-primary tracking-widest">{referralCode}</p>
-              <button
-                onClick={() => copy(referralCode, "Kode")}
-                className="px-3 py-1.5 rounded-full bg-primary text-primary-foreground text-[10px] font-bold uppercase tracking-wider hover:bg-primary/90"
-              >
-                Salin
-              </button>
-            </div>
-          </div>
-
-          <p className="text-[10px] text-muted-foreground text-center">
-            Bagikan poster ke lebih banyak orang untuk reward lebih besar
-          </p>
-          <div className="grid grid-cols-2 gap-2">
-            <Button
-              onClick={shareWhatsApp}
-              variant="outline"
-              className="h-10 rounded-full border-primary/30 text-primary hover:bg-primary/5 text-[11px] font-semibold"
-            >
-              <WhatsAppIcon size={14} /> WhatsApp
-            </Button>
-            <Button
-              variant="outline"
-              className="h-10 rounded-full border-primary/30 text-primary hover:bg-primary/5 text-[11px] font-semibold"
-              onClick={() => toast({ title: "Segera Hadir", description: "Fitur poster undangan segera tersedia" })}
-            >
-              <ImageIcon className="w-3.5 h-3.5" /> Dapatkan Poster
-            </Button>
-          </div>
-        </div>
-
-        {/* Info banner */}
-        <div className="bg-primary/5 border border-primary/15 rounded-3xl p-3 flex items-start gap-2">
-          <Info className="w-3.5 h-3.5 text-primary shrink-0 mt-0.5" />
-          <p className="text-[10px] text-muted-foreground leading-relaxed flex-1">
-            Semakin tinggi VIP, semakin besar reward — naik level diatur admin.
-          </p>
-          <button className="text-[10px] text-primary font-semibold shrink-0 flex items-center gap-0.5">
-            Detail <ChevronRight className="w-3 h-3" />
-          </button>
-        </div>
-
-        {/* Team members list */}
-        <div className="bg-card rounded-3xl shadow-card overflow-hidden">
-          <div className="flex items-center justify-between px-4 pt-3 pb-2">
-            <div className="flex items-center gap-1.5">
-              <Users className="w-3.5 h-3.5 text-primary" />
-              <p className="text-[11px] font-heading font-bold uppercase tracking-wider text-foreground">
-                Anggota Tim
-              </p>
-            </div>
-            <span className="text-[10px] text-muted-foreground">{team.total} total</span>
-          </div>
-
-          <div className="flex gap-1.5 px-4 pb-3 overflow-x-auto no-scrollbar">
-            {([
-              { k: "all", label: `Semua · ${team.total}` },
-              { k: "A", label: `A · ${team.levelA.length}` },
-              { k: "B", label: `B · ${team.levelB.length}` },
-              { k: "C", label: `C · ${team.levelC.length}` },
-            ] as const).map((c) => (
-              <button
-                key={c.k}
-                onClick={() => setFilter(c.k as any)}
-                className={`shrink-0 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider rounded-full transition-colors ${
-                  filter === c.k
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-primary/5 text-muted-foreground hover:bg-primary/10"
-                }`}
-              >
-                {c.label}
-              </button>
-            ))}
-          </div>
-
-          {allMembers.length === 0 ? (
-            <div className="py-10 text-center border-t border-primary/5">
-              <Users className="w-8 h-8 text-primary/20 mx-auto mb-2" />
-              <p className="text-xs text-muted-foreground">Belum ada anggota</p>
-            </div>
-          ) : (
-            <div className="max-h-[60vh] overflow-y-auto">
-              {allMembers.map(({ m, lvl }, i) => {
-                const deposit = Number(m.total_recharge || 0);
-                const active = deposit > 0;
-                return (
-                  <div
-                    key={m.id}
-                    className={`flex items-center gap-3 px-4 py-2.5 ${
-                      i !== allMembers.length - 1 ? "border-t border-primary/5" : "border-t border-primary/5"
-                    }`}
-                  >
-                    <div className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${
-                      active ? "bg-primary text-primary-foreground" : "bg-primary/10 text-primary"
-                    }`}>
-                      <span className="font-heading text-sm font-bold">{initial(m.name)}</span>
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <p className="text-[12px] font-semibold text-foreground truncate">{m.name}</p>
-                        <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-primary/10 text-primary font-bold">{lvl}</span>
-                      </div>
-                      <p className="text-[10px] text-muted-foreground truncate">
-                        {displayPhone(m.phone)} · {titleFor(m.vip_level)}
-                      </p>
-                    </div>
-                    <div className="text-right shrink-0">
-                      <p className="text-[9px] text-muted-foreground uppercase tracking-wider">
-                        {active ? "Deposit" : "Belum"}
-                      </p>
-                      <p className={`text-[11px] font-mono font-bold break-all ${active ? "text-primary" : "text-muted-foreground"}`}>
-                        {active ? formatCurrency(deposit) : "—"}
-                      </p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      </div>
+        <div className="mt-3 grid grid-cols-2 gap-3"><Button disabled={!referralCode} onClick={() => copy(referralLink, "Tautan undangan")} className="rounded-lg normal-case tracking-normal"><Copy />Salin tautan</Button><Button disabled={!referralCode} variant="secondary" onClick={shareWhatsApp} className="rounded-lg normal-case tracking-normal"><WhatsAppIcon size={16} />WhatsApp</Button></div>
+      </section>
+      <section className="border-y border-border py-5">
+        <h2 className="text-lg">Reward tim</h2>
+        <div className="mt-4 grid grid-cols-3 divide-x divide-border">{(["A", "B", "C"] as const).map(level => <div key={level} className="px-2 first:pl-0"><p className="text-xs text-muted-foreground">Level {level}</p><p className="mt-2 font-heading text-xl text-primary">{COMMISSION_RATES[level]}%</p><p className="mt-1 text-xs text-muted-foreground">Pembelian</p><p className="mt-2 text-xs">Rabat {RABAT_RATES[level]}% harian</p></div>)}</div>
+        <p className="mt-4 text-xs leading-relaxed text-muted-foreground">Tingkatan VIP ditetapkan admin. <Link to="/commission-history" className="text-primary underline underline-offset-2">Lihat komisi & rabat</Link></p>
+      </section>
+      <section className="pt-7">
+        <div className="flex items-center justify-between"><h2 className="text-xl">Anggota tim</h2><span className="text-sm text-muted-foreground">{team.total} anggota</span></div>
+        <div className="mt-4 grid grid-cols-4 gap-1 border-b border-border pb-3" role="tablist" aria-label="Level anggota">{([{ k: "all", label: "Semua", count: team.total }, { k: "A", label: "Level A", count: team.levelA.length }, { k: "B", label: "Level B", count: team.levelB.length }, { k: "C", label: "Level C", count: team.levelC.length }] as const).map(item => <Button key={item.k} role="tab" aria-selected={filter === item.k} variant={filter === item.k ? "secondary" : "ghost"} onClick={() => setFilter(item.k)} className="h-auto min-h-12 flex-col gap-1 rounded-lg px-1 py-2 normal-case tracking-normal"><span>{item.label}</span><span className="text-xs">{item.count}</span></Button>)}</div>
+        {allMembers.length === 0 ? <div className="py-10 text-center"><Users className="mx-auto h-10 w-10 text-primary/50" /><h3 className="mt-4 text-base">{filter === "all" ? "Tim Anda dimulai di sini" : `Belum ada anggota Level ${filter}`}</h3><p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-muted-foreground">{filter === "all" ? "Teman yang mendaftar melalui undangan Anda akan muncul di daftar ini." : "Anggota pada tingkatan ini akan muncul setelah bergabung dengan tim."}</p></div> : <div className="divide-y divide-border">{allMembers.map(({ m, lvl }) => { const deposit = Number(m.total_recharge || 0); return <article key={m.id} className="flex items-center gap-3 py-4"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary font-heading text-primary">{initial(m.name)}</span><div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{m.name}</p><p className="mt-1 truncate text-xs text-muted-foreground">{displayPhone(m.phone)} · {titleFor(m.vip_level)}</p></div><div className="max-w-[40%] text-right"><p className="text-xs text-primary">Level {lvl}</p><p className="mt-1 break-words text-xs text-muted-foreground">{deposit > 0 ? formatCurrency(deposit) : "Belum deposit"}</p></div></article>; })}</div>}
+      </section>
     </div>
   );
 };
-
 export default Team;

@@ -1,3 +1,3 @@
-- [x] Live clock on login & product
-- [x] Redesign Profile & Rabat pages
-- [x] Owner email admin
+- [x] Perbarui area undangan dan anggota halaman Mitra.
+- [x] Ganti halaman awal dengan landing page yang jelas, tanpa kisi tombol.
+- [x] Periksa tampilan dan navigasi pada layar besar dan ponsel.

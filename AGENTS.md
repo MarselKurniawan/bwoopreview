@@ -6,3 +6,6 @@
 - Apply admin balance adjustments and profit claims through authenticated atomic RPCs that lock profiles and write ledger entries together; never advance a claim or replace a stale balance separately from its credit.
 - Share commission active-contract checks with the deployed referral function and tests so expiry and eligibility stay consistent.
 - Award referral spin tickets from successful purchase transactions with per-invitee locking; redeem them through an authenticated atomic RPC so rewards and ticket consumption cannot diverge.
+
+# Page composition
+- Share the photographic introduction between the public landing and signed-in home through WelcomeHero, while keeping account actions and private data in Home; this keeps the welcome experience consistent without exposing private data.
