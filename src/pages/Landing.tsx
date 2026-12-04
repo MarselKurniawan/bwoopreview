@@ -1,147 +1,91 @@
-import { Link } from "react-router-dom";
-import { Recycle, MapPin, Mail, Clock, Factory, Leaf, Globe2, ShieldAlert, ArrowRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
-import brandLogo from "@/assets/logo.png";
-import hqPhoto from "@/assets/terracycle-hq.jpeg";
+import { Link, useNavigate } from "react-router-dom";
+import {
+  User, Menu, Bot, Ticket, Users, UserPlus, CreditCard, ClipboardList,
+  ClipboardCheck, ShieldCheck, Building2, Headphones, Settings, Home, Newspaper,
+} from "lucide-react";
+
+const tiles = [
+  { icon: Bot, label: "Alat Saya", to: "/auth" },
+  { icon: Ticket, label: "Kode Voucher", to: "/auth" },
+  { icon: Users, label: "Mitra Saya", to: "/auth" },
+  { icon: UserPlus, label: "Undang Teman", to: "/auth" },
+  { icon: CreditCard, label: "Kartu bank", to: "/auth" },
+  { icon: ClipboardList, label: "Pesanan Saya", to: "/auth" },
+  { icon: ClipboardCheck, label: "Pusat Tugas", to: "/auth" },
+  { icon: ShieldCheck, label: "Kebijakan Privasi", to: "/privacy-policy" },
+  { icon: Building2, label: "Tentang Kami", to: "/about" },
+  { icon: Headphones, label: "Layanan", to: "/contact" },
+  { icon: Settings, label: "Pengaturan", to: "/auth" },
+];
+const tints = [
+  "text-success bg-success/10", "text-accent-foreground bg-accent", "text-primary bg-secondary",
+  "text-destructive bg-destructive/10", "text-primary bg-secondary", "text-destructive bg-destructive/10",
+  "text-primary bg-secondary", "text-primary bg-secondary", "text-primary bg-secondary",
+  "text-primary bg-secondary", "text-accent-foreground bg-accent",
+];
+const nav = [
+  { icon: Home, label: "Beranda", to: "/" },
+  { icon: Bot, label: "Perangkat", to: "/auth" },
+  { icon: User, label: "Mitra", to: "/auth" },
+  { icon: Newspaper, label: "Berita", to: "/about" },
+];
 
 const Landing = () => {
+  const navigate = useNavigate();
   return (
-    <div className="min-h-screen bg-transparent text-slate-700">
-      {/* Header */}
-      <header className="sticky top-0 z-20 border-b border-blue-100 bg-white/90 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-          <div className="flex items-center gap-2">
-            <img src={brandLogo} alt="Logo TerraCycle" className="h-8 w-8 object-contain" />
-            <span className="text-sm font-bold text-blue-800">TerraCycle Indonesia</span>
+    <div className="min-h-screen pb-24">
+      <main className="mx-auto max-w-[620px] px-4 pt-6">
+        <header className="flex items-center gap-3 rounded-2xl border border-card/70 bg-card/40 p-3 shadow-card backdrop-blur-md">
+          <Link to="/auth" className="flex flex-1 items-center gap-3">
+            <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-card text-primary shadow-sm">
+              <User className="h-6 w-6" />
+            </span>
+            <span className="font-heading text-[18px] text-foreground">Masuk</span>
+          </Link>
+          <button onClick={() => navigate("/auth")} aria-label="Menu"
+            className="flex h-9 w-9 items-center justify-center rounded-xl bg-card text-primary shadow-sm">
+            <Menu className="h-5 w-5" />
+          </button>
+        </header>
+
+        <div className="mt-7 mb-3 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <h2 className="font-heading text-[18px] text-foreground">Akses cepat</h2>
+            <span className="h-[3px] w-10 rounded-full bg-primary" />
           </div>
-          <nav className="flex items-center gap-3 text-xs">
-            <Link to="/about" className="hidden text-blue-700 hover:underline sm:inline">Tentang</Link>
-            <Link to="/contact" className="hidden text-blue-700 hover:underline sm:inline">Kontak</Link>
-            <Button asChild size="sm" className="h-8 rounded-full bg-blue-700 px-4 text-xs hover:bg-blue-800">
-              <Link to="/auth">Masuk</Link>
-            </Button>
-          </nav>
+          <span className="font-heading text-[14px] tracking-tight text-foreground">
+            <span className="text-primary">TERRA</span>CYCLE
+          </span>
         </div>
-      </header>
 
-      <main className="mx-auto max-w-5xl px-4 pb-16">
-        {/* Hero */}
-        <section className="grid items-center gap-6 py-10 md:grid-cols-2 md:py-14">
-          <div>
-            <p className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-blue-100 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-blue-800">
-              <Recycle className="h-3.5 w-3.5" /> Pengelolaan Limbah &amp; Daur Ulang
-            </p>
-            <h1 className="text-2xl font-bold leading-tight text-blue-900 sm:text-3xl">
-              Mengolah limbah sulit didaur ulang menjadi bahan baku baru
-            </h1>
-            <p className="mt-3 text-sm leading-relaxed text-slate-600">
-              TerraCycle Indonesia menjalankan program pengumpulan dan pengolahan limbah kemasan, plastik, serta
-              sisa rumah tangga bersama mitra brand dan komunitas. Platform ini digunakan mitra terdaftar untuk
-              memantau partisipasi program mereka.
-            </p>
-            <div className="mt-5 flex flex-wrap gap-2">
-              <Button asChild className="h-10 rounded-full bg-blue-700 px-5 text-sm hover:bg-blue-800">
-                <Link to="/auth">Masuk / Daftar Mitra <ArrowRight className="ml-1 h-4 w-4" /></Link>
-              </Button>
-              <Button asChild variant="outline" className="h-10 rounded-full border-blue-200 px-5 text-sm text-blue-800">
-                <Link to="/about">Profil Perusahaan</Link>
-              </Button>
-            </div>
-          </div>
-          <div className="overflow-hidden rounded-3xl border border-blue-100 shadow-sm">
-            <img src={hqPhoto} alt="Kantor TerraCycle" className="h-56 w-full object-cover md:h-72" loading="lazy" />
-          </div>
-        </section>
-
-        {/* Apa yang kami kerjakan */}
-        <section className="py-6">
-          <h2 className="text-lg font-bold text-blue-900">Apa yang kami kerjakan</h2>
-          <div className="mt-4 grid gap-3 sm:grid-cols-3">
-            {[
-              { icon: Factory, title: "Pengumpulan Limbah", desc: "Program pengumpulan kemasan bekas dan limbah non-konvensional dari rumah tangga serta mitra usaha." },
-              { icon: Recycle, title: "Pengolahan Material", desc: "Limbah dipilah dan diproses menjadi bahan baku sekunder untuk industri manufaktur." },
-              { icon: Globe2, title: "Program Kemitraan", desc: "Mitra terdaftar dapat mengikuti program pengelolaan limbah bersama dan memantau aktivitasnya lewat platform." },
-            ].map(({ icon: Icon, title, desc }) => (
-              <div key={title} className="rounded-2xl border border-blue-100 bg-white p-4">
-                <Icon className="mb-2 h-5 w-5 text-blue-600" />
-                <h3 className="text-sm font-semibold text-blue-900">{title}</h3>
-                <p className="mt-1 text-xs leading-relaxed text-slate-600">{desc}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Perusahaan */}
-        <section className="py-6">
-          <h2 className="text-lg font-bold text-blue-900">Informasi Perusahaan</h2>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <div className="rounded-2xl border border-blue-100 bg-white p-4">
-              <div className="mb-1 flex items-center gap-2"><Leaf className="h-4 w-4 text-blue-600" /><span className="text-sm font-semibold text-blue-900">Identitas</span></div>
-              <ul className="space-y-1 text-xs text-slate-600">
-                <li><strong>Nama:</strong> TerraCycle Indonesia</li>
-                <li><strong>Bidang usaha:</strong> Pengelolaan &amp; daur ulang limbah</li>
-                <li><strong>Kantor regional:</strong> Jakarta, Indonesia</li>
-              </ul>
-            </div>
-            <div className="rounded-2xl border border-blue-100 bg-white p-4">
-              <div className="mb-1 flex items-center gap-2"><MapPin className="h-4 w-4 text-blue-600" /><span className="text-sm font-semibold text-blue-900">Alamat</span></div>
-              <p className="text-xs leading-relaxed text-slate-600">
-                Kantor Regional Asia — Jakarta, Indonesia<br />
-                Kantor Pusat — New Jersey, Amerika Serikat
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* Kontak */}
-        <section className="py-6">
-          <h2 className="text-lg font-bold text-blue-900">Kontak</h2>
-          <div className="mt-4 grid gap-3 sm:grid-cols-3">
-            <a href="https://wa.me/447529467172" target="_blank" rel="noopener noreferrer" className="rounded-2xl border border-blue-100 bg-white p-4 transition hover:bg-blue-50">
-              <div className="mb-1 flex items-center gap-2"><WhatsAppIcon size={16} className="text-blue-600" /><span className="text-sm font-semibold text-blue-900">WhatsApp</span></div>
-              <p className="text-xs text-slate-600">+44 7529 467172</p>
-            </a>
-            <a href="mailto:support@terracycle.id" className="rounded-2xl border border-blue-100 bg-white p-4 transition hover:bg-blue-50">
-              <div className="mb-1 flex items-center gap-2"><Mail className="h-4 w-4 text-blue-600" /><span className="text-sm font-semibold text-blue-900">Email</span></div>
-              <p className="text-xs text-slate-600">support@terracycle.id</p>
-            </a>
-            <div className="rounded-2xl border border-blue-100 bg-white p-4">
-              <div className="mb-1 flex items-center gap-2"><Clock className="h-4 w-4 text-blue-600" /><span className="text-sm font-semibold text-blue-900">Jam Layanan</span></div>
-              <p className="text-xs text-slate-600">Setiap hari, 09.00–21.00 WIB</p>
-            </div>
-          </div>
-        </section>
-
-        {/* Disclaimer */}
-        <section className="py-6">
-          <div className="flex gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4">
-            <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
-            <div className="text-xs leading-relaxed text-amber-900">
-              <p className="font-semibold">Keterbukaan informasi</p>
-              <p className="mt-1">
-                Platform ini bukan produk investasi berizin OJK dan tidak memberikan jaminan hasil dalam bentuk
-                apa pun. Nilai imbal partisipasi program dapat berubah dan mengandung risiko, termasuk risiko
-                kehilangan dana. Kinerja masa lalu bukan indikasi hasil di masa depan. Ikut serta hanya dengan
-                dana yang siap Anda tanggung risikonya.
-              </p>
-              <p className="mt-1">Staf kami tidak pernah meminta password, OTP, atau PIN bank Anda.</p>
-            </div>
-          </div>
-        </section>
+        <div className="grid grid-cols-3 gap-2">
+          {tiles.map((t, i) => (
+            <Link key={t.label} to={t.to}
+              className="relative flex min-h-[84px] flex-col items-center justify-center gap-1.5 rounded-xl bg-card px-2 pb-3 pt-5 shadow-card transition-transform hover:-translate-y-0.5">
+              <span className={`absolute left-2 top-2 rounded-md px-1.5 py-0.5 text-[10px] ${tints[i]}`}>
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-secondary text-primary">
+                <t.icon className="h-5 w-5" />
+              </span>
+              <span className="text-center text-[12px] leading-tight text-foreground">{t.label}</span>
+            </Link>
+          ))}
+        </div>
       </main>
 
-      <footer className="border-t border-blue-100 bg-white">
-        <div className="mx-auto flex max-w-5xl flex-col gap-2 px-4 py-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} TerraCycle Indonesia</p>
-          <nav className="flex flex-wrap gap-4">
-            <Link to="/about" className="hover:underline">Tentang</Link>
-            <Link to="/contact" className="hover:underline">Kontak</Link>
-            <Link to="/privacy-policy" className="hover:underline">Kebijakan Privasi</Link>
-            <Link to="/terms-of-service" className="hover:underline">Syarat &amp; Ketentuan</Link>
-          </nav>
+      <nav className="fixed inset-x-0 bottom-0 z-30 rounded-t-2xl bg-card shadow-card">
+        <div className="mx-auto flex max-w-[620px] justify-around py-2">
+          {nav.map((n, i) => (
+            <Link key={n.label} to={n.to}
+              className={`flex w-20 flex-col items-center gap-0.5 text-[12px] ${i === 0 ? "text-primary" : "text-muted-foreground"}`}>
+              <n.icon className="h-5 w-5" />
+              {n.label}
+              <span className={`mt-1 h-[3px] w-10 rounded-full ${i === 0 ? "bg-primary" : "bg-transparent"}`} />
+            </Link>
+          ))}
         </div>
-      </footer>
+      </nav>
     </div>
   );
 };
