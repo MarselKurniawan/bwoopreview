@@ -87,13 +87,9 @@ const ProductPage = () => {
     <div className="pb-8">
       {/* HERO strip */}
       <div className="px-4 pt-4">
-        <div className="rounded-2xl bg-gradient-to-r from-[#1d4ed8] to-[#2563eb] p-3.5 text-white relative overflow-hidden">
-          <div className="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-white/10" />
-          <p className="text-[10px] uppercase tracking-[0.2em] text-white/70 font-semibold">Katalog</p>
-          <h1 className="text-lg font-heading font-bold mt-0.5">Pilih Produk Investasi</h1>
-          <p className="text-[11px] text-white/80 mt-0.5">Harian untuk profit rutin, Kontrak untuk payout lebih besar</p>
-          <LiveClock className="mt-2" />
-        </div>
+        <h1 className="font-heading text-[28px] leading-tight text-foreground">Produk</h1>
+        <p className="text-[13px] text-muted-foreground">Jelajahi pilihan produk investasi.</p>
+        <LiveClock className="mt-2 !bg-card text-primary shadow-card" />
       </div>
 
       {/* Sticky tabs + filter */}

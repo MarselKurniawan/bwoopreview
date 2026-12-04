@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+import { Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Lock, Zap, Percent, Calendar, Users2, ShoppingCart } from "lucide-react";
 import { formatCurrency, Product } from "@/lib/database";
@@ -7,6 +9,20 @@ interface ProductCardProps {
   onViewDetail: (product: Product) => void;
   onInvest: (product: Product) => void;
 }
+
+const Countdown = () => {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
+  const end = new Date(now); end.setHours(24, 0, 0, 0);
+  const left = Math.max(0, Math.floor((end.getTime() - now) / 1000));
+  const f = (n: number) => String(n).padStart(2, "0");
+  return (
+    <div className="mt-3 flex h-10 items-center justify-center gap-2 rounded-xl bg-destructive text-destructive-foreground shadow-card">
+      <Clock className="h-4 w-4" />
+      <span className="font-heading text-[14px]">Sisa Wkt. Sewa / <span className="tabular-nums">{f(Math.floor(left / 3600))}:{f(Math.floor(left % 3600 / 60))}:{f(left % 60)}</span></span>
+    </div>
+  );
+};
 
 const ProductCard = ({ product, onViewDetail, onInvest }: ProductCardProps) => {
   const hasPromoPrice = product.promo_price != null;
@@ -38,6 +54,8 @@ const ProductCard = ({ product, onViewDetail, onInvest }: ProductCardProps) => {
             </div>
           </div>
         </div>
+
+        <Countdown />
 
         <div className="mt-3 pt-3 border-t border-border grid grid-cols-[1fr_auto] gap-3 max-w-[70%]">
           <div className="min-w-0">
