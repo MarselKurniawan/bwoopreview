@@ -98,9 +98,11 @@ const ProductPage = () => {
 
       {/* Search */}
       <div className="px-4 mt-3">
-        <label className="flex h-12 items-center gap-2 rounded-2xl bg-card px-4 shadow-card">
-          <Search className="h-5 w-5 text-primary" />
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari nama atau harga produk" className="flex-1 bg-transparent text-[13px] text-foreground outline-none placeholder:text-muted-foreground" />
+        <label className="flex h-14 items-center gap-2 rounded-full border border-border bg-card p-1.5 pr-4 shadow-card focus-within:border-primary/50">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-secondary text-primary">
+            <Search className="h-5 w-5" />
+          </span>
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari model atau harga produk" className="flex-1 bg-transparent text-[13px] text-foreground outline-none placeholder:text-muted-foreground" aria-label="Cari model atau harga produk" />
         </label>
       </div>
 
@@ -111,21 +113,21 @@ const ProductPage = () => {
       </div>
       <div className="px-4 pt-2 pb-1">
         <div className="flex items-center gap-2">
-          <div className="flex-1 flex gap-2 overflow-x-auto no-scrollbar">
+          <div className="flex-1 flex gap-2 overflow-x-auto no-scrollbar py-1">
             {tabs.map(t => {
               const active = activeCategory === t.id;
               return (
-                <button key={t.id} onClick={() => setActiveCategory(t.id)}
-                  className={cn("shrink-0 flex items-center gap-1 h-9 px-4 rounded-xl text-[12px] font-heading transition-colors",
-                    active ? "bg-secondary text-primary" : "bg-card text-foreground/80 shadow-card")}>
-                  <t.icon className="w-3.5 h-3.5" /> Produk {t.label}
+                <button key={t.id} onClick={() => setActiveCategory(t.id)} aria-pressed={active}
+                  className={cn("shrink-0 flex items-center gap-1.5 h-11 px-5 rounded-full border text-[12px] font-heading transition-all",
+                    active ? "border-primary bg-hero text-primary-foreground shadow-glow" : "border-border bg-card/90 text-foreground shadow-card hover:border-primary/40 hover:text-primary")}>
+                  <t.icon className="w-4 h-4" /> {t.label}
                 </button>
               );
             })}
           </div>
 
           <DropdownMenu>
-            <DropdownMenuTrigger className="relative w-9 h-9 rounded-xl bg-card shadow-card flex items-center justify-center text-foreground hover:border-primary/40 outline-none">
+            <DropdownMenuTrigger aria-label="Filter dan urutkan produk" className="relative w-11 h-11 shrink-0 rounded-full border border-border bg-card shadow-card flex items-center justify-center text-foreground hover:border-primary/40 outline-none">
               <SlidersHorizontal className="w-4 h-4" />
               {activeFiltersCount > 0 && (
                 <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-primary text-primary-foreground text-[9px] font-bold flex items-center justify-center">

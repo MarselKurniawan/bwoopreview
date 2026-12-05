@@ -1,3 +1,9 @@
 - [x] Kembalikan Beranda sesuai gambar pengguna tanpa mengubah landing page publik.
 - [x] Perbarui isi, tab, warna, dan susunan semua modal dengan gaya yang konsisten.
 - [x] Periksa Beranda dan modal akun, deposit, penarikan, serta riwayat dalam tema terang dan gelap.
+- [ ] Rancang ulang halaman login dan daftar mengikuti referensi robot berwarna biru.
+- [ ] Rancang ulang total halaman Aset tanpa mengubah fungsi klaim dan riwayat.
+- [ ] Ganti desain penarikan, sediakan dua pilihan nominal, dan terapkan pajak 12% sampai Rp200.000 serta 10% di atasnya.
+- [ ] Ubah tab Produk menjadi pill biru seperti referensi.
+- [ ] Hapus tombol pesan dan sidebar menu dari header.
+- [ ] Jalankan tes aturan penarikan dan periksa seluruh halaman yang diubah di desktop/mobile serta dua tema.

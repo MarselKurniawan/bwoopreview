@@ -1,19 +1,18 @@
-import LiveClock from "@/components/LiveClock";
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import LiveClock from "@/components/LiveClock";
+import ForgotPasswordFlow from "@/components/ForgotPasswordFlow";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
-import { userFriendlyError } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
-import { Eye, EyeOff, Phone, Lock, Loader2, Leaf, Gift } from "@/lib/icons";
+import { userFriendlyError } from "@/lib/utils";
+import { ArrowLeft, ArrowRight, Eye, EyeOff, Gift, Loader2, Lock, Phone, ShieldCheck, TrendingUp, Users } from "@/lib/icons";
 import { z } from "zod";
-import ForgotPasswordFlow from "@/components/ForgotPasswordFlow";
 import brandLogo from "@/assets/logo.png";
-
+import authHero from "@/assets/apptronik-1.jpeg";
 
 const phoneSchema = z
   .string()
@@ -26,49 +25,54 @@ const registerPasswordSchema = z
   .min(6, "Kata sandi minimal 6 angka")
   .max(20, "Kata sandi maksimal 20 angka");
 
+type AuthView = "login" | "register";
+
 const Auth = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { toast } = useToast();
   const { user, loading, signIn, signUp } = useAuth();
-
+  const [view, setView] = useState<AuthView>("login");
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [showForgotPassword, setShowForgotPassword] = useState(false);
+  const [loginPhone, setLoginPhone] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
+  const [registerPhone, setRegisterPhone] = useState("");
+  const [registerPassword, setRegisterPassword] = useState("");
+  const [registerConfirmPassword, setRegisterConfirmPassword] = useState("");
+  const [referralCode, setReferralCode] = useState((searchParams.get("ref") || "").toUpperCase());
+  const lockedReferral = !!searchParams.get("ref");
 
   useEffect(() => {
     if (!loading && user) navigate("/home");
   }, [loading, user, navigate]);
 
-
-  const [loginPhone, setLoginPhone] = useState("");
-  const [loginPassword, setLoginPassword] = useState("");
-
-  const [registerPhone, setRegisterPhone] = useState("");
-  const [registerPassword, setRegisterPassword] = useState("");
-  const [referralCode, setReferralCode] = useState((searchParams.get("ref") || "").toUpperCase());
-  const lockedReferral = !!searchParams.get("ref");
-
-
+  const switchView = (nextView: AuthView) => {
+    setView(nextView);
+    setShowForgotPassword(false);
+    setShowPassword(false);
+    setShowConfirmPassword(false);
+  };
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
       phoneSchema.parse(loginPhone);
-    } catch (error) {
-    if (error instanceof z.ZodError) {
-      toast({ title: "Nomor Tidak Valid", description: error.errors[0].message, variant: "destructive" });
-      return;
-    }
-    }
-    try {
       passwordSchema.parse(loginPassword);
     } catch (error) {
-    if (error instanceof z.ZodError) {
-      toast({ title: "Password Tidak Valid", description: error.errors[0].message, variant: "destructive" });
-      return;
+      if (error instanceof z.ZodError) {
+        const isPhoneError = error.errors.some((issue) => issue.path.length === 0) && !loginPhone;
+        toast({
+          title: isPhoneError || loginPhone.length < 10 ? "Nomor Tidak Valid" : "Password Tidak Valid",
+          description: error.errors[0].message,
+          variant: "destructive",
+        });
+        return;
+      }
     }
-    }
+
     setIsLoading(true);
     try {
       const { error } = await signIn(loginPhone, loginPassword);
@@ -77,7 +81,7 @@ const Auth = () => {
         toast({ title: friendly.title, description: friendly.description, variant: "destructive" });
         return;
       }
-      toast({ title: "Login Berhasil!", description: "Selamat datang kembali di Terracycle" });
+      toast({ title: "Login Berhasil", description: "Selamat datang kembali di Terracycle." });
       navigate("/home");
     } finally {
       setIsLoading(false);
@@ -91,9 +95,14 @@ const Auth = () => {
       registerPasswordSchema.parse(registerPassword);
     } catch (error) {
       if (error instanceof z.ZodError) {
-        toast({ title: "Data Tidak Valid", description: error.errors[0].message, variant: "destructive" });
+        toast({ title: "Data Pendaftaran Tidak Valid", description: error.errors[0].message, variant: "destructive" });
         return;
       }
+    }
+
+    if (registerPassword !== registerConfirmPassword) {
+      toast({ title: "Konfirmasi Password Berbeda", description: "Ulangi password yang sama pada kolom konfirmasi.", variant: "destructive" });
+      return;
     }
 
     const refCode = referralCode.trim().toUpperCase();
@@ -103,7 +112,6 @@ const Auth = () => {
     }
 
     setIsLoading(true);
-
     const { data: isValid, error: refError } = await supabase.rpc("validate_referral_code", { _code: refCode });
     if (refError || !isValid) {
       setIsLoading(false);
@@ -116,10 +124,9 @@ const Auth = () => {
       if (error) {
         const friendly = userFriendlyError(error, "Registrasi");
         toast({ title: friendly.title, description: friendly.description, variant: "destructive" });
-        setIsLoading(false);
         return;
       }
-      toast({ title: "Registrasi Berhasil!", description: "Akun Anda telah dibuat. Selamat bergabung!" });
+      toast({ title: "Registrasi Berhasil", description: "Akun Anda telah dibuat. Selamat bergabung!" });
       navigate("/home");
     } catch (err) {
       const friendly = userFriendlyError(err, "Registrasi");
@@ -137,232 +144,223 @@ const Auth = () => {
     );
   }
 
+  const pageTitle = showForgotPassword ? "Pulihkan akun" : view === "login" ? "Masuk" : "Daftar akun";
+  const pageDescription = showForgotPassword
+    ? "Ikuti langkah berikut untuk mengatur ulang password."
+    : view === "login"
+      ? "Masuk untuk memantau produk dan pendapatan Anda."
+      : "Bergabung dengan Terracycle dan mulai perjalanan baru.";
+
   return (
-      <div className="min-h-screen w-full px-4 pt-6 pb-10">
-      <div className="mx-auto w-full max-w-[620px]">
-        <h1 className="font-heading text-[28px] leading-tight text-foreground">Masuk</h1>
-        <p className="text-[13px] text-muted-foreground">Masuk atau daftar untuk melanjutkan.</p>
+    <div className="relative min-h-screen overflow-hidden bg-background">
+      <img src={authHero} alt="Robot Terracycle" className="absolute inset-0 h-full w-full object-cover object-center" />
+      <div className="absolute inset-0 bg-gradient-to-b from-primary/75 via-background/35 to-background" />
+      <div className="absolute inset-x-0 top-0 h-[420px] bg-gradient-to-r from-background/75 via-background/20 to-transparent" />
 
-        <div className="mt-4 flex items-center gap-3 rounded-2xl border border-card/70 bg-card/40 p-3 shadow-card backdrop-blur-md">
-          <span className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl bg-card p-1.5 shadow-sm">
-            <img src={brandLogo} alt="Terracycle" className="h-full w-full object-contain" />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="font-heading text-[17px] text-foreground">Terracycle</p>
-            <LiveClock className="mt-1 !bg-secondary text-primary" />
+      <div className="relative mx-auto flex min-h-screen w-full max-w-md flex-col px-4 py-5 sm:justify-center">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center gap-3 rounded-2xl border border-card/60 bg-card/80 px-3 py-2 shadow-card backdrop-blur-md">
+            <img src={brandLogo} alt="Terracycle" className="h-9 w-9 object-contain" />
+            <div>
+              <p className="font-heading text-[15px] tracking-[0.08em] text-foreground">TERRACYCLE</p>
+              <p className="text-[8px] tracking-[0.18em] text-primary">INNOVATE · AUTOMATE · GROW</p>
+            </div>
           </div>
+          <LiveClock className="!bg-card/80 text-primary shadow-card backdrop-blur-md" />
         </div>
 
-        <div className="mt-4 mb-2.5 flex items-center gap-2">
-          <h2 className="font-heading text-[18px] text-foreground">Akun</h2>
-          <span className="h-[3px] w-10 rounded-full bg-primary" />
-        </div>
-        <div className="rounded-2xl bg-card shadow-card overflow-hidden">
-          {/* Body */}
-          <div className="p-4">
-            {showForgotPassword ? (
-              <ForgotPasswordFlow onBack={() => setShowForgotPassword(false)} />
-            ) : (
-              <Tabs defaultValue="login" className="w-full">
-                <TabsList className="grid w-full grid-cols-2 mb-5 bg-transparent h-10 gap-2 p-0">
-                  <TabsTrigger
-                    value="login"
-                    className="text-xs h-9 rounded-lg bg-muted/60 text-muted-foreground data-[state=active]:bg-secondary data-[state=active]:text-primary data-[state=active]:shadow-none"
+        <section className="flex min-h-[225px] flex-col justify-end pb-6 pt-10">
+          {view === "register" && !showForgotPassword && (
+            <button
+              type="button"
+              onClick={() => switchView("login")}
+              className="mb-5 flex h-10 w-10 items-center justify-center rounded-xl border border-card/70 bg-card/80 text-primary shadow-card backdrop-blur-md"
+              aria-label="Kembali ke halaman masuk"
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </button>
+          )}
+          {view === "login" && !showForgotPassword && <p className="text-lg text-muted-foreground">Selamat datang</p>}
+          <h1 className="mt-1 font-heading text-4xl leading-tight text-foreground sm:text-5xl">{pageTitle}</h1>
+          <p className="mt-2 max-w-xs text-sm leading-relaxed text-muted-foreground">{pageDescription}</p>
+        </section>
+
+        <section className="rounded-[2rem] border border-card/80 bg-card/90 p-4 shadow-elegant backdrop-blur-xl sm:p-5">
+          {showForgotPassword ? (
+            <ForgotPasswordFlow onBack={() => setShowForgotPassword(false)} />
+          ) : view === "login" ? (
+            <form onSubmit={handleLogin} className="space-y-4">
+              <div className="rounded-2xl bg-secondary/60 p-3">
+                <Label htmlFor="login-phone" className="text-xs font-semibold text-foreground">Ponsel</Label>
+                <div className="mt-2 flex h-[52px] items-center rounded-xl border border-border bg-card p-1.5 focus-within:border-primary">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary"><Phone className="h-5 w-5" /></span>
+                  <span className="ml-2 shrink-0 border-r border-border px-2 text-sm font-semibold text-foreground">+62</span>
+                  <Input
+                    id="login-phone"
+                    type="tel"
+                    autoComplete="tel"
+                    placeholder="8123456789"
+                    value={loginPhone}
+                    onChange={(e) => setLoginPhone(e.target.value.replace(/[^0-9+]/g, ""))}
+                    required
+                    className="h-10 border-0 bg-transparent px-3 text-base shadow-none focus-visible:ring-0"
+                  />
+                </div>
+              </div>
+
+              <div className="rounded-2xl bg-secondary/60 p-3">
+                <Label htmlFor="login-password" className="text-xs font-semibold text-foreground">Kata sandi</Label>
+                <div className="mt-2 flex h-[52px] items-center rounded-xl border border-border bg-card p-1.5 focus-within:border-primary">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary"><Lock className="h-5 w-5" /></span>
+                  <Input
+                    id="login-password"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete="current-password"
+                    placeholder="Masukkan kata sandi"
+                    value={loginPassword}
+                    onChange={(e) => setLoginPassword(e.target.value)}
+                    required
+                    className="h-10 border-0 bg-transparent px-3 text-base shadow-none focus-visible:ring-0"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="flex h-10 w-10 shrink-0 items-center justify-center text-muted-foreground"
+                    aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
                   >
-                    Masuk
-                  </TabsTrigger>
-                  <TabsTrigger
-                    id="tab-register-trigger"
-                    value="register"
-                    className="text-xs h-9 rounded-lg bg-muted/60 text-muted-foreground data-[state=active]:bg-secondary data-[state=active]:text-primary data-[state=active]:shadow-none"
-                  >
-                    Daftar
-                  </TabsTrigger>
-                </TabsList>
+                    {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                  </button>
+                </div>
+              </div>
 
-                {/* Login */}
-                <TabsContent value="login">
-                  <form onSubmit={handleLogin} className="space-y-3.5">
-                    <div className="space-y-1.5">
-                      <Label htmlFor="login-phone" className="flex items-center gap-1.5 text-[11px] uppercase tracking-wide text-muted-foreground">
-                        <Phone className="w-3.5 h-3.5" /> Nomor WhatsApp
-                      </Label>
-                      <Input
-                        id="login-phone"
-                        type="tel"
-                        placeholder="08123456789"
-                        value={loginPhone}
-                        onChange={(e) => setLoginPhone(e.target.value)}
-                        required
-                        className="bg-card border-border h-12 text-sm rounded-xl px-4 shadow-sm"
-                      />
-                    </div>
+              <div className="flex items-center justify-between gap-3 px-1">
+                <span className="flex items-center gap-2 text-[11px] text-muted-foreground"><ShieldCheck className="h-4 w-4 text-primary" />Akses aman</span>
+                <button type="button" onClick={() => setShowForgotPassword(true)} className="text-xs font-semibold text-primary">
+                  Lupa kata sandi?
+                </button>
+              </div>
 
-                    <div className="space-y-1.5">
-                      <Label htmlFor="login-password" className="flex items-center gap-1.5 text-[11px] uppercase tracking-wide text-muted-foreground">
-                        <Lock className="w-3.5 h-3.5" /> Password
-                      </Label>
-                      <div className="relative">
-                        <Input
-                          id="login-password"
-                          type={showPassword ? "text" : "password"}
-                          placeholder="Masukkan password"
-                          value={loginPassword}
-                          onChange={(e) => setLoginPassword(e.target.value)}
-                          required
-                          className="bg-card border-border h-12 text-sm rounded-xl px-4 shadow-sm pr-11"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setShowPassword(!showPassword)}
-                          className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary"
-                        >
-                          {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                        </button>
-                      </div>
-                    </div>
+              <Button type="submit" className="h-14 w-full rounded-full bg-hero text-base font-bold text-primary-foreground shadow-glow" disabled={isLoading}>
+                <span className="flex-1">{isLoading ? "Memproses..." : "Masuk"}</span>
+                {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-foreground/15"><ArrowRight className="h-5 w-5" /></span>}
+              </Button>
 
-                    <div className="rounded-xl bg-secondary p-3 flex items-center gap-2.5">
-                      <Leaf className="w-4 h-4 text-primary shrink-0" />
-                      <p className="text-[11px] text-primary leading-relaxed">
-                        Masuk untuk melanjutkan aktivitas daur ulang Anda.
-                      </p>
-                    </div>
+              <div className="flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" />atau<span className="h-px flex-1 bg-border" /></div>
+              <button type="button" onClick={() => switchView("register")} className="flex h-12 w-full items-center justify-center gap-2 rounded-full border border-primary/30 bg-card text-sm text-foreground">
+                Belum punya akun? <span className="font-bold text-primary">Daftar</span><ArrowRight className="h-4 w-4 text-primary" />
+              </button>
+            </form>
+          ) : (
+            <form onSubmit={handleRegister} className="space-y-3">
+              <div className="rounded-2xl bg-secondary/60 p-3">
+                <Label htmlFor="register-phone" className="text-xs font-semibold text-foreground">Nomor ponsel</Label>
+                <div className="mt-2 flex items-center rounded-xl border border-border bg-card p-1.5 focus-within:border-primary">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary"><Phone className="h-5 w-5" /></span>
+                  <span className="ml-2 shrink-0 border-r border-border px-2 text-sm font-semibold text-foreground">+62</span>
+                  <Input
+                    id="register-phone"
+                    type="tel"
+                    autoComplete="tel"
+                    placeholder="8123456789"
+                    value={registerPhone}
+                    onChange={(e) => setRegisterPhone(e.target.value.replace(/[^0-9+]/g, ""))}
+                    required
+                    className="h-10 border-0 bg-transparent px-3 text-base shadow-none focus-visible:ring-0"
+                  />
+                </div>
+              </div>
 
-                    <Button
-                      type="submit"
-                      className="w-full h-12 text-sm rounded-xl"
-                      disabled={isLoading}
-                    >
-                      {isLoading ? "Memproses..." : "Masuk"}
-                    </Button>
+              <div className="rounded-2xl bg-secondary/60 p-3">
+                <Label htmlFor="register-password" className="text-xs font-semibold text-foreground">Kata sandi</Label>
+                <div className="mt-2 flex items-center rounded-xl border border-border bg-card p-1.5 focus-within:border-primary">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary"><Lock className="h-5 w-5" /></span>
+                  <Input
+                    id="register-password"
+                    type={showPassword ? "text" : "password"}
+                    inputMode="numeric"
+                    autoComplete="new-password"
+                    placeholder="6–20 angka"
+                    value={registerPassword}
+                    onChange={(e) => setRegisterPassword(e.target.value.replace(/\D/g, "").slice(0, 20))}
+                    required
+                    className="h-10 border-0 bg-transparent px-3 text-base shadow-none focus-visible:ring-0"
+                  />
+                  <button type="button" onClick={() => setShowPassword(!showPassword)} className="flex h-10 w-10 shrink-0 items-center justify-center text-muted-foreground" aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}>
+                    {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                  </button>
+                </div>
+              </div>
 
-                    <div className="text-center">
-                      <button
-                        type="button"
-                        onClick={() => setShowForgotPassword(true)}
-                        className="text-xs text-primary hover:underline font-medium"
-                      >
-                        Lupa Password?
-                      </button>
-                    </div>
-                  </form>
-                </TabsContent>
+              <div className="rounded-2xl bg-secondary/60 p-3">
+                <Label htmlFor="register-confirm-password" className="text-xs font-semibold text-foreground">Konfirmasi kata sandi</Label>
+                <div className="mt-2 flex items-center rounded-xl border border-border bg-card p-1.5 focus-within:border-primary">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary"><Lock className="h-5 w-5" /></span>
+                  <Input
+                    id="register-confirm-password"
+                    type={showConfirmPassword ? "text" : "password"}
+                    inputMode="numeric"
+                    autoComplete="new-password"
+                    placeholder="Ulangi kata sandi"
+                    value={registerConfirmPassword}
+                    onChange={(e) => setRegisterConfirmPassword(e.target.value.replace(/\D/g, "").slice(0, 20))}
+                    required
+                    className="h-10 border-0 bg-transparent px-3 text-base shadow-none focus-visible:ring-0"
+                  />
+                  <button type="button" onClick={() => setShowConfirmPassword(!showConfirmPassword)} className="flex h-10 w-10 shrink-0 items-center justify-center text-muted-foreground" aria-label={showConfirmPassword ? "Sembunyikan konfirmasi kata sandi" : "Tampilkan konfirmasi kata sandi"}>
+                    {showConfirmPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                  </button>
+                </div>
+              </div>
 
-                {/* Register */}
-                <TabsContent value="register">
-                  <form onSubmit={handleRegister} className="space-y-3.5">
-                    <div className="space-y-1.5">
-                      <Label htmlFor="register-phone" className="flex items-center gap-1.5 text-[11px] uppercase tracking-wide text-muted-foreground">
-                        <Phone className="w-3.5 h-3.5" />
-                        Nomor WhatsApp
-                      </Label>
-                      <Input
-                        id="register-phone"
-                        type="tel"
-                        placeholder="08123456789"
-                        value={registerPhone}
-                        onChange={(e) => setRegisterPhone(e.target.value)}
-                        required
-                        className="bg-card border-border h-12 text-sm rounded-xl px-4 shadow-sm"
-                      />
-                    </div>
-                    <div className="space-y-1.5">
-                      <Label htmlFor="register-password" className="flex items-center gap-1.5 text-[11px] uppercase tracking-wide text-muted-foreground">
-                        <Lock className="w-3.5 h-3.5" />
-                        Kata Sandi (angka saja)
-                      </Label>
-                      <div className="relative">
-                        <Input
-                          id="register-password"
-                          type={showPassword ? "text" : "password"}
-                          inputMode="numeric"
-                          autoComplete="new-password"
-                          placeholder="Contoh: 123456"
-                          value={registerPassword}
-                          onChange={(e) => setRegisterPassword(e.target.value.replace(/\D/g, "").slice(0, 20))}
-                          required
-                          className="bg-card border-border h-12 text-sm rounded-xl px-4 shadow-sm pr-11"
-                        />
+              <div className="rounded-2xl bg-secondary/60 p-3">
+                <Label htmlFor="referral-code" className="text-xs font-semibold text-foreground">Kode undangan</Label>
+                <div className="mt-2 flex items-center rounded-xl border border-border bg-card p-1.5 focus-within:border-primary">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary"><Gift className="h-5 w-5" /></span>
+                  <Input
+                    id="referral-code"
+                    type="text"
+                    required
+                    readOnly={lockedReferral}
+                    placeholder="Masukkan kode undangan"
+                    value={referralCode}
+                    onChange={(e) => setReferralCode(e.target.value.toUpperCase())}
+                    className={`h-10 border-0 bg-transparent px-3 text-base shadow-none focus-visible:ring-0 ${lockedReferral ? "cursor-not-allowed opacity-80" : ""}`}
+                  />
+                </div>
+                {lockedReferral && <p className="mt-2 text-[10px] text-primary">Kode dari tautan undangan tidak dapat diubah.</p>}
+              </div>
 
-                        <button
-                          type="button"
-                          onClick={() => setShowPassword(!showPassword)}
-                          className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary"
-                        >
-                          {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                        </button>
-                      </div>
-                    </div>
-                    <div className="space-y-1.5">
-                      <Label htmlFor="referral-code" className="flex items-center gap-1.5 text-[11px] uppercase tracking-wide text-muted-foreground">
-                        <Gift className="w-3.5 h-3.5" />
-                        Kode Undangan <span className="font-normal text-primary">(wajib)</span>
-                      </Label>
-                      <Input
-                        id="referral-code"
-                        type="text"
-                        required
-                        readOnly={lockedReferral}
-                        placeholder="Masukkan kode undangan"
-                        value={referralCode}
-                        onChange={(e) => setReferralCode(e.target.value.toUpperCase())}
-                        className={`bg-card border-border h-12 text-sm rounded-xl px-4 shadow-sm ${lockedReferral ? "opacity-80 cursor-not-allowed" : ""}`}
-                      />
-                      {lockedReferral && (
-                        <p className="text-[11px] text-primary">Kode undangan terkunci dari tautan undangan dan tidak dapat diubah.</p>
-                      )}
-                    </div>
+              <p className="px-1 text-[10px] leading-relaxed text-muted-foreground">Dengan mendaftar, Anda menyetujui <a href="/terms-of-service" className="font-semibold text-primary">Syarat Layanan</a> dan <a href="/privacy-policy" className="font-semibold text-primary">Kebijakan Privasi</a>.</p>
+              <Button type="submit" className="h-[52px] w-full rounded-full bg-hero text-base font-bold text-primary-foreground shadow-glow" disabled={isLoading}>
+                {isLoading ? <><Loader2 className="mr-2 h-5 w-5 animate-spin" />Memproses...</> : <>Daftar<ArrowRight className="ml-2 h-5 w-5" /></>}
+              </Button>
+              <button type="button" onClick={() => switchView("login")} className="w-full py-2 text-center text-xs text-muted-foreground">Sudah punya akun? <span className="font-bold text-primary">Masuk</span></button>
+            </form>
+          )}
+        </section>
 
-
-                    <div className="rounded-xl bg-secondary p-3 flex items-center gap-2.5">
-                      <Leaf className="w-4 h-4 text-primary shrink-0" />
-                      <p className="text-[11px] text-primary leading-relaxed">
-                        Kata sandi wajib angka saja, minimal 6 angka (contoh: 123456).
-                      </p>
-
-                    </div>
-
-                    <Button
-                      type="submit"
-                      className="w-full h-12 text-sm rounded-xl"
-                      disabled={isLoading}
-                    >
-                      {isLoading ? (
-                        <>
-                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                          Memproses...
-                        </>
-                      ) : (
-                        "Daftar"
-                      )}
-                    </Button>
-                  </form>
-                </TabsContent>
-              </Tabs>
-            )}
+        {!showForgotPassword && (
+          <div className="mt-4 grid grid-cols-3 gap-2">
+            {[
+              { icon: ShieldCheck, label: "Aman & terpercaya" },
+              { icon: TrendingUp, label: "Pantau pendapatan" },
+              { icon: Users, label: "Mitra terhubung" },
+            ].map((item) => (
+              <div key={item.label} className="rounded-2xl border border-card/70 bg-card/75 p-3 shadow-card backdrop-blur-md">
+                <item.icon className="h-5 w-5 text-primary" />
+                <p className="mt-2 text-[10px] font-semibold leading-snug text-foreground">{item.label}</p>
+              </div>
+            ))}
           </div>
-        </div>
+        )}
 
-        <div className="mt-5 text-center text-[11px] text-muted-foreground space-x-3">
-          <a href="/about" className="hover:underline">
-            Tentang
-          </a>
-          <span>·</span>
-          <a href="/contact" className="hover:underline">
-            Kontak
-          </a>
-          <span>·</span>
-          <a href="/privacy-policy" className="hover:underline">
-            Kebijakan Privasi
-          </a>
-          <span>·</span>
-          <a href="/terms-of-service" className="hover:underline">
-            Syarat
-          </a>
+        <div className="mt-5 text-center text-[10px] text-muted-foreground">
+          <a href="/about" className="hover:text-primary">Tentang</a><span className="mx-2">·</span>
+          <a href="/contact" className="hover:text-primary">Kontak</a><span className="mx-2">·</span>
+          <a href="/privacy-policy" className="hover:text-primary">Privasi</a>
         </div>
       </div>
-      </div>
+    </div>
   );
 };
 

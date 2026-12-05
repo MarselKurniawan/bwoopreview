@@ -1,27 +1,21 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Home, Bot, Gem, Users, UserRound, Menu, MessageSquare } from "@/lib/icons";
+import { Home, Bot, Gem, Users, UserRound } from "@/lib/icons";
 import { useAuth } from "@/hooks/useAuth";
 import { useTheme } from "@/hooks/useTheme";
 import { Moon, Sun } from "@/lib/icons";
 import brandLogo from "@/assets/logo.png";
 import { cn } from "@/lib/utils";
-import SideMenu from "@/components/SideMenu";
 import AnnouncementModal from "@/components/AnnouncementModal";
 
 const Layout = ({ children, wide = false }: { children: React.ReactNode; wide?: boolean }) => {
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const [menuOpen, setMenuOpen] = useState(false);
   const [showAnnouncement, setShowAnnouncement] = useState(false);
 
   useEffect(() => {
     setShowAnnouncement(true);
   }, []);
-
-  const closeAnnouncement = () => {
-    setShowAnnouncement(false);
-  };
 
   const { profile } = useAuth();
   const items = [
@@ -45,7 +39,7 @@ const Layout = ({ children, wide = false }: { children: React.ReactNode; wide?: 
           <div className="flex-1 min-w-0">
             <p className="font-heading text-[15px] text-foreground truncate">Hai, {profile?.name || "Tamu"}</p>
           </div>
-          <div className="hidden min-[360px]:flex items-center gap-2 rounded-2xl border border-border bg-card pl-3 pr-1 py-1">
+          <div className="hidden min-[360px]:flex items-center gap-2 rounded-2xl border border-border bg-card px-3 py-2">
             <div className="leading-tight">
               <p className="flex items-center gap-1 text-[9px] text-muted-foreground"><span className="h-1.5 w-1.5 rounded-full bg-success" />Saldo aktif</p>
               <p className="font-heading text-[12px] text-primary">Rp {Number(profile?.balance ?? 0).toLocaleString("id-ID")}</p>
@@ -53,13 +47,6 @@ const Layout = ({ children, wide = false }: { children: React.ReactNode; wide?: 
           </div>
           <button onClick={toggleTheme} className="w-10 h-10 rounded-xl border border-border bg-card text-foreground flex items-center justify-center" aria-label="Ganti tema">
             {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-          </button>
-          <button onClick={() => navigate("/notifications")} className="relative w-10 h-10 rounded-xl bg-secondary text-primary flex items-center justify-center" aria-label="Pesan">
-            <MessageSquare className="w-4 h-4" />
-            <span className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-destructive" />
-          </button>
-          <button onClick={() => setMenuOpen(true)} className="w-10 h-10 rounded-xl bg-secondary text-primary flex items-center justify-center" aria-label="Menu">
-            <Menu className="w-4 h-4" />
           </button>
         </div>
       </header>
@@ -83,8 +70,7 @@ const Layout = ({ children, wide = false }: { children: React.ReactNode; wide?: 
         </div>
       </nav>
 
-      <SideMenu open={menuOpen} onOpenChange={setMenuOpen} />
-      <AnnouncementModal open={showAnnouncement} onClose={closeAnnouncement} />
+      <AnnouncementModal open={showAnnouncement} onClose={() => setShowAnnouncement(false)} />
     </div>
   );
 };

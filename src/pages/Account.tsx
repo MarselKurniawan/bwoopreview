@@ -1,41 +1,36 @@
-import { useState, useEffect, useMemo, useCallback } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, ChevronRight } from "@/lib/icons";
+import ClaimRewardDialog from "@/components/ClaimRewardDialog";
+import { useAuth } from "@/hooks/useAuth";
+import { useToast } from "@/hooks/use-toast";
+import { userFriendlyError } from "@/lib/utils";
+import { isCreditTransaction } from "@/lib/transactionDirection";
 import {
-  TrendingUp,
-  ArrowUpRight,
+  canClaimToday,
+  formatCurrency,
+  getInvestments,
+  getNextClaimDelayMs,
+  getTransactions,
+  Investment,
+  processReferralRabat,
+  Transaction,
+} from "@/lib/database";
+import {
   ArrowDownRight,
-  Wallet,
-  Users,
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
   Gift,
+  Lock,
   Package,
   Recycle,
-  Bell,
-  Diamond,
-  Gem,
-  Lock,
-  Clock,
+  RefreshCw,
+  TrendingUp,
+  Users,
+  Wallet,
 } from "@/lib/icons";
-import { useAuth } from "@/hooks/useAuth";
-import { userFriendlyError } from "@/lib/utils";
-import { useToast } from "@/hooks/use-toast";
-import {
-  getTransactions,
-  getInvestments,
-  updateInvestment,
-  updateProfile,
-  createTransaction,
-  formatCurrency,
-  canClaimToday,
-  processReferralRabat,
-  getNextClaimDelayMs,
-  Transaction,
-  Investment,
-} from "@/lib/database";
-import ClaimRewardDialog from "@/components/ClaimRewardDialog";
-import { isCreditTransaction } from '@/lib/transactionDirection';
 
 const Account = () => {
   const { user, profile, refreshProfile } = useAuth();
@@ -44,74 +39,54 @@ const Account = () => {
   const [investments, setInvestments] = useState<Investment[]>([]);
   const [claimDialogOpen, setClaimDialogOpen] = useState(false);
   const [selectedInvestment, setSelectedInvestment] = useState<Investment | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
 
-  const refreshData = async () => {
-    if (user) {
-      const [txData, invData] = await Promise.all([getTransactions(user.id), getInvestments(user.id)]);
-      setTransactions(txData);
-      setInvestments(invData);
-      await refreshProfile();
-    }
-  };
+  const refreshData = useCallback(async () => {
+    if (!user) return;
+    setRefreshing(true);
+    const [txData, invData] = await Promise.all([getTransactions(user.id), getInvestments(user.id)]);
+    setTransactions(txData);
+    setInvestments(invData);
+    await refreshProfile();
+    setRefreshing(false);
+  }, [user, refreshProfile]);
 
   useEffect(() => {
     refreshData();
-  }, [user]);
+  }, [refreshData]);
 
-  const monitoringData = {
-    totalIncome: profile?.total_income || 0,
-    totalRecharge: profile?.total_recharge || 0,
-    totalWithdraw: profile?.total_withdraw || 0,
-    teamIncome: profile?.team_income || 0,
-  };
+  const activeInvestments = investments.filter((investment) => investment.status === "active");
+  const activePrincipal = activeInvestments.reduce((sum, investment) => sum + investment.amount, 0);
+  const claimableInvestments = activeInvestments.filter(
+    (investment) => (investment as any).profit_mode !== "locked" && canClaimToday(investment.last_claimed_at, investment.created_at),
+  );
+  const totalClaimable = claimableInvestments.reduce((sum, investment) => sum + investment.daily_income, 0);
 
   const getTransactionIcon = (type: string) => {
     switch (type) {
-      case "recharge":
-        return <ArrowUpRight className="w-4 h-4 text-success" />;
-      case "withdraw":
-        return <ArrowDownRight className="w-4 h-4 text-accent" />;
-      case "income":
-        return <TrendingUp className="w-4 h-4 text-success" />;
+      case "recharge": return <ArrowUpRight className="h-4 w-4" />;
+      case "withdraw": return <ArrowDownRight className="h-4 w-4" />;
+      case "income": return <TrendingUp className="h-4 w-4" />;
       case "commission":
-        return <Users className="w-4 h-4 text-primary" />;
-      case "rabat":
-        return <Users className="w-4 h-4 text-vip-gold" />;
-      case "invest":
-        return <Recycle className="w-4 h-4 text-primary" />;
-      default:
-        return <Wallet className="w-4 h-4 text-muted-foreground" />;
+      case "rabat": return <Users className="h-4 w-4" />;
+      case "invest": return <Recycle className="h-4 w-4" />;
+      default: return <Wallet className="h-4 w-4" />;
     }
   };
 
   const getTransactionLabel = (type: string) => {
     const labels: Record<string, string> = {
       recharge: "Isi Ulang",
-      withdraw: "Tarik",
+      withdraw: "Penarikan",
       invest: "Pembelian Produk",
       income: "Pendapatan Harian",
       commission: "Komisi Tim",
       rabat: "Rabat Harian",
-      admin_credit: 'Penambahan Saldo Admin',
-      admin_debit: 'Pengurangan Saldo Admin',
+      admin_credit: "Penambahan Saldo Admin",
+      admin_debit: "Pengurangan Saldo Admin",
     };
     return labels[type] || type;
   };
-
-  const getStatusVariant = (status: string) => {
-    switch (status) {
-      case "success":
-        return "success";
-      case "pending":
-        return "outline";
-      case "rejected":
-        return "destructive";
-      default:
-        return "outline";
-    }
-  };
-
-  const activeInvestments = investments.filter((i) => i.status === "active");
 
   const handleOpenClaimDialog = (investment: Investment) => {
     setSelectedInvestment(investment);
@@ -120,242 +95,141 @@ const Account = () => {
 
   const handleClaim = async () => {
     if (!selectedInvestment || !user || !profile) return null;
-
     try {
       const { supabase } = await import("@/integrations/supabase/client");
-      const { data, error } = await supabase.rpc("claim_investment_atomic" as any, {
-        _investment_id: selectedInvestment.id,
-      });
+      const { data, error } = await supabase.rpc("claim_investment_atomic" as any, { _investment_id: selectedInvestment.id });
       if (error) throw error;
       const res = data as any;
       if (!res?.claimed) {
         toast({
-          title: res?.reason === 'not_active' ? 'Produk tidak aktif' : 'Belum bisa diklaim',
-          description: res?.reason === 'not_active' ? 'Produk ini sudah selesai atau tidak aktif.' : 'Jadwal klaim belum tiba atau siklus ini sudah diproses.',
+          title: res?.reason === "not_active" ? "Produk Tidak Aktif" : "Belum Bisa Diklaim",
+          description: res?.reason === "not_active" ? "Produk ini sudah selesai atau tidak aktif." : "Jadwal klaim belum tiba atau siklus ini sudah diproses.",
         });
         await refreshData();
         return null;
       }
-
       const result = { amount: Number(res.amount) };
-
       await processReferralRabat(user.id, result.amount);
-
       await refreshData();
-
-      toast({
-        title: "🎉 Klaim Berhasil!",
-        description: `Anda mendapatkan ${formatCurrency(result.amount)} dari ${selectedInvestment.product_name}`,
-      });
+      toast({ title: "Klaim Berhasil", description: `Anda mendapatkan ${formatCurrency(result.amount)} dari ${selectedInvestment.product_name}.` });
       return result.amount;
     } catch (error) {
-      console.error("Error claiming income:", error);
       const friendly = userFriendlyError(error, "Klaim Profit");
-      toast({
-        title: friendly.title,
-        description: friendly.description,
-        variant: "destructive",
-      });
+      toast({ title: friendly.title, description: friendly.description, variant: "destructive" });
       return null;
     }
   };
 
-  // Count claimable investments (exclude locked mode — those pay at contract end)
-  const claimableInvestments = activeInvestments.filter(
-    (inv) => (inv as any).profit_mode !== "locked" && canClaimToday(inv.last_claimed_at, inv.created_at),
-  );
-  const totalClaimable = claimableInvestments.reduce((sum, inv) => sum + inv.daily_income, 0);
-
   return (
-    <div className="space-y-3.5 p-4 pt-4">
-      <div>
-        <h1 className="font-heading text-[28px] leading-tight text-foreground">Aset Saya</h1>
-        <p className="text-[13px] text-muted-foreground">Pantau produk aktif dan pendapatan kamu.</p>
-      </div>
+    <div className="space-y-5 px-4 pb-8 pt-5">
+      <section className="flex items-start justify-between gap-4">
+        <div>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-primary">Portofolio</p>
+          <h1 className="mt-1 font-heading text-[30px] leading-tight text-foreground">Aset saya</h1>
+          <p className="mt-1 text-[13px] text-muted-foreground">Semua produk dan catatan dana dalam satu tempat.</p>
+        </div>
+        <Button variant="outline" size="icon" onClick={refreshData} disabled={refreshing} className="h-11 w-11 shrink-0 rounded-2xl bg-card" aria-label="Muat ulang aset">
+          <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
+        </Button>
+      </section>
 
-      {/* Claimable Notification Banner */}
-      {claimableInvestments.length > 0 && (
-        <div className="rounded-3xl bg-gradient-to-r from-blue-50 to-sky-50 border border-blue-200 p-3 flex items-center gap-3">
-          <div className="w-9 h-9 rounded-full bg-blue-500 text-primary-foreground flex items-center justify-center shrink-0">
-            <Bell className="w-4 h-4" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-[12px] font-bold text-blue-900">{claimableInvestments.length} Produk Siap Diklaim</p>
-            <p className="text-[10px] text-blue-700 break-all">
-              Total: <span className="font-bold">{formatCurrency(totalClaimable)}</span>
-            </p>
+      <section className="overflow-hidden rounded-[2rem] border border-border bg-card shadow-card">
+        <div className="relative p-5">
+          <div className="absolute right-5 top-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-secondary text-primary"><Wallet className="h-6 w-6" /></div>
+          <p className="text-[11px] text-muted-foreground">Nilai produk aktif</p>
+          <p className="mt-2 max-w-[75%] break-all font-heading text-[30px] leading-tight text-foreground">{formatCurrency(activePrincipal)}</p>
+          <div className="mt-3 inline-flex items-center gap-2 rounded-full bg-secondary px-3 py-1.5 text-[10px] font-semibold text-primary">
+            <Package className="h-3.5 w-3.5" />{activeInvestments.length} produk berjalan
           </div>
         </div>
-      )}
-
-      {/* Statistik — Blue tone redesign */}
-      <div className="relative overflow-hidden rounded-3xl bg-hero p-4 shadow-lg shadow-blue-500/30">
-        <div className="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-primary-glow/20 blur-2xl" />
-        <div className="absolute -bottom-8 -left-8 w-32 h-32 rounded-full bg-primary-foreground/ blur-2xl" />
-
-        <div className="relative flex items-center justify-between mb-3">
-          <div>
-            <p className="text-[9px] uppercase tracking-[0.3em] text-primary-foreground/60 font-semibold">Ringkasan</p>
-            <h2 className="text-primary-foreground font-heading text-sm font-bold">Statistik Akun</h2>
-          </div>
-          <div className="w-9 h-9 rounded-3xl bg-primary-foreground/ border border-white/20 flex items-center justify-center backdrop-blur">
-            <TrendingUp className="w-4 h-4 text-primary-foreground" />
-          </div>
-        </div>
-
-        <div className="relative rounded-3xl bg-primary-foreground/ border border-white/20 backdrop-blur p-3 mb-2.5">
-          <p className="text-[10px] text-primary-foreground/70">Total Pendapatan</p>
-          <p className="text-primary-foreground text-xl font-heading font-bold break-all leading-tight mt-0.5">
-            {formatCurrency(monitoringData.totalIncome)}
-          </p>
-          <div className="mt-1 inline-flex items-center gap-1 text-[9px] font-semibold text-blue-300">
-            <TrendingUp className="w-3 h-3" /> Akumulasi profit
-          </div>
-        </div>
-
-        <div className="relative grid grid-cols-3 gap-1.5">
+        <div className="grid grid-cols-3 border-t border-border bg-secondary/40">
           {[
-            { icon: ArrowUpRight, label: "Isi Ulang", value: monitoringData.totalRecharge },
-            { icon: ArrowDownRight, label: "Tarik", value: monitoringData.totalWithdraw },
-            { icon: Users, label: "Komisi", value: monitoringData.teamIncome },
-          ].map((s) => (
-            <div key={s.label} className="rounded-xl bg-primary-foreground/ border border-white/15 backdrop-blur p-2">
-              <div className="flex items-center gap-1 text-primary-foreground/70 mb-1">
-                <s.icon className="w-3 h-3" />
-                <p className="text-[9px] font-semibold uppercase tracking-wider">{s.label}</p>
-              </div>
-              <p className="text-primary-foreground text-[11px] font-heading font-bold break-all leading-tight">
-                {formatCurrency(s.value)}
-              </p>
+            { label: "Pendapatan", value: profile?.total_income || 0 },
+            { label: "Isi ulang", value: profile?.total_recharge || 0 },
+            { label: "Penarikan", value: profile?.total_withdraw || 0 },
+          ].map((item, index) => (
+            <div key={item.label} className={`min-w-0 p-3 ${index > 0 ? "border-l border-border" : ""}`}>
+              <p className="text-[9px] uppercase tracking-wide text-muted-foreground">{item.label}</p>
+              <p className="mt-1 break-all font-heading text-[12px] leading-tight text-foreground">{formatCurrency(item.value)}</p>
             </div>
           ))}
         </div>
-      </div>
+      </section>
 
-      {/* Active Products — Blue gradient wallet style */}
-      {activeInvestments.length > 0 && (
-        <div className="space-y-2.5">
-          <div className="flex items-center gap-1.5 px-1">
-            <Gem className="w-4 h-4 text-primary" />
-            <h3 className="text-xs font-heading font-bold text-foreground">
-              Alat milik saya ({activeInvestments.length}/{activeInvestments.length})
-            </h3>
+      {claimableInvestments.length > 0 && (
+        <section className="flex items-center gap-3 rounded-2xl bg-primary p-4 text-primary-foreground shadow-elegant">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-foreground/15"><Gift className="h-5 w-5" /></span>
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-bold">{claimableInvestments.length} pendapatan siap diklaim</p>
+            <p className="mt-0.5 text-[11px] text-primary-foreground/75">Total {formatCurrency(totalClaimable)}</p>
           </div>
-          {activeInvestments.map((inv) => {
-            const isLocked = (inv as any).profit_mode === "locked";
-            const canClaim = !isLocked && canClaimToday(inv.last_claimed_at, inv.created_at);
-            const accruedTotal = inv.daily_income * (inv.validity - inv.days_remaining);
-            const finalPayout = inv.total_income;
-            return (
-              <div
-                key={inv.id}
-                className="relative overflow-hidden rounded-3xl bg-hero p-3.5 text-primary-foreground shadow-elegant"
-              >
-                <div className="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-primary-foreground/" />
-                <div className="absolute right-6 bottom-2">
-                  <Recycle className="w-10 h-10 text-primary-foreground/10" strokeWidth={1} />
-                </div>
+        </section>
+      )}
 
-                <div className="relative flex items-start justify-between gap-2 mb-2.5">
-                  <div className="min-w-0">
-                    <p className="text-[13px] font-heading font-bold leading-tight truncate">{inv.product_name}</p>
-                    <p className="text-[10px] text-primary-foreground/70 mt-0.5">Melayani {inv.days_remaining} hari lagi</p>
+      <section>
+        <div className="mb-3 flex items-end justify-between gap-3">
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">Kontrak berjalan</p>
+            <h2 className="mt-1 font-heading text-xl text-foreground">Produk saya</h2>
+          </div>
+          <Link to="/product" className="flex items-center gap-1 text-[11px] font-semibold text-primary">Lihat katalog<ChevronRight className="h-3.5 w-3.5" /></Link>
+        </div>
+
+        {activeInvestments.length === 0 ? (
+          <div className="rounded-[2rem] border border-dashed border-primary/30 bg-card/75 px-5 py-9 text-center shadow-card">
+            <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-secondary text-primary"><Package className="h-8 w-8" /></span>
+            <h3 className="mt-4 font-heading text-base text-foreground">Belum ada produk aktif</h3>
+            <p className="mx-auto mt-1 max-w-xs text-[11px] leading-relaxed text-muted-foreground">Pilih produk dari katalog untuk mulai membangun portofolio Anda.</p>
+            <Button asChild className="mt-4 rounded-xl"><Link to="/product">Jelajahi produk</Link></Button>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {activeInvestments.map((investment, index) => {
+              const isLocked = (investment as any).profit_mode === "locked";
+              const canClaim = !isLocked && canClaimToday(investment.last_claimed_at, investment.created_at);
+              const accruedTotal = investment.daily_income * Math.max(0, investment.validity - investment.days_remaining);
+              return (
+                <article key={investment.id} className="overflow-hidden rounded-[1.75rem] border border-border bg-card shadow-card">
+                  <div className="flex items-center gap-3 p-4">
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-secondary font-heading text-lg text-primary">{String(index + 1).padStart(2, "0")}</span>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="truncate font-heading text-[15px] text-foreground">{investment.product_name}</h3>
+                      <p className="mt-1 text-[10px] text-muted-foreground">Berakhir dalam {investment.days_remaining} hari</p>
+                    </div>
+                    <span className="rounded-full bg-success-light px-2.5 py-1 text-[9px] font-bold text-success">Aktif</span>
                   </div>
-                  <div className="flex flex-col items-end gap-1 shrink-0">
-                    <span className="text-[9px] font-bold px-1.5 h-4 flex items-center rounded-full bg-blue-400/90 text-blue-950">
-                      Aktif
-                    </span>
-                    {isLocked && (
-                      <span className="text-[9px] font-bold px-1.5 h-4 flex items-center rounded-full bg-primary-foreground/ border border-white/30 text-primary-foreground">
-                        🔒 Locked
-                      </span>
+
+                  <div className="grid grid-cols-3 border-y border-border bg-muted/35">
+                    {[
+                      { label: "Modal", value: investment.amount },
+                      { label: isLocked ? "Akrual" : "Harian", value: isLocked ? accruedTotal : investment.daily_income },
+                      { label: isLocked ? "Payout" : "Diperoleh", value: isLocked ? investment.total_income : investment.total_earned },
+                    ].map((item, itemIndex) => (
+                      <div key={item.label} className={`min-w-0 p-3 ${itemIndex > 0 ? "border-l border-border" : ""}`}>
+                        <p className="text-[9px] text-muted-foreground">{item.label}</p>
+                        <p className="mt-1 break-all font-heading text-[11px] leading-tight text-foreground">{formatCurrency(item.value)}</p>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="p-3">
+                    {isLocked ? (
+                      <div className="flex h-10 items-center justify-center gap-2 rounded-xl bg-muted text-[11px] font-semibold text-muted-foreground"><Lock className="h-4 w-4" />Payout otomatis di akhir kontrak</div>
+                    ) : canClaim ? (
+                      <Button onClick={() => handleOpenClaimDialog(investment)} className="h-11 w-full rounded-xl text-xs font-bold"><Gift className="mr-2 h-4 w-4" />Klaim {formatCurrency(investment.daily_income)}</Button>
+                    ) : (
+                      <div className="flex h-10 items-center justify-center gap-2 rounded-xl bg-secondary text-[11px] font-semibold text-primary"><Clock className="h-4 w-4" />Klaim berikutnya <ProfitCountdown lastClaimedAt={investment.last_claimed_at} createdAt={investment.created_at} /></div>
                     )}
                   </div>
-                </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </section>
 
-                <div className="relative grid grid-cols-3 gap-1.5 mb-2.5">
-                  <div className="rounded-xl bg-primary-foreground/ border border-white/15 backdrop-blur p-2">
-                    <p className="text-[9px] text-primary-foreground/70">Sewa</p>
-                    <p className="text-[11px] font-heading font-bold break-all leading-tight">
-                      {formatCurrency(inv.amount)}
-                    </p>
-                  </div>
-                  <div className="rounded-xl bg-primary-foreground/ border border-white/15 backdrop-blur p-2">
-                    <p className="text-[9px] text-primary-foreground/70">{isLocked ? "Akrual" : "Harian"}</p>
-                    <p className="text-[11px] font-heading font-bold break-all leading-tight">
-                      {formatCurrency(isLocked ? accruedTotal : inv.daily_income)}
-                    </p>
-                  </div>
-                  <div className="rounded-xl bg-primary-foreground/ border border-white/15 backdrop-blur p-2">
-                    <p className="text-[9px] text-primary-foreground/70">{isLocked ? "Payout" : "Diperoleh"}</p>
-                    <p className="text-[11px] font-heading font-bold break-all leading-tight">
-                      {formatCurrency(isLocked ? finalPayout : inv.total_earned)}
-                    </p>
-                  </div>
-                </div>
+      <TransactionLog transactions={transactions} getIcon={getTransactionIcon} getLabel={getTransactionLabel} />
 
-                <div className="relative rounded-xl bg-gradient-to-r from-blue-50 to-sky-50 border border-blue-100 p-2 flex items-center gap-2">
-                  <div className="flex-1 min-w-0 pl-1">
-                    <p className="text-[9px] font-semibold text-muted-foreground uppercase tracking-wider">
-                      {isLocked ? "Payout otomatis" : "Profit hari ini"}
-                    </p>
-                    <p className="text-[14px] font-heading font-bold text-primary break-all leading-tight">
-                      {formatCurrency(isLocked ? finalPayout : inv.daily_income)}
-                    </p>
-                  </div>
-                  {isLocked ? (
-                    <button
-                      disabled
-                      className="h-8 px-3 rounded-xl bg-slate-200 text-slate-500 text-[11px] font-bold shrink-0 cursor-not-allowed flex items-center gap-1"
-                    >
-                      <Lock className="w-3.5 h-3.5" /> Locked
-                    </button>
-                  ) : canClaim ? (
-                    <button
-                      onClick={() => handleOpenClaimDialog(inv)}
-                      className="h-8 px-3.5 rounded-xl bg-hero text-primary-foreground hover:opacity-95 text-[11px] font-bold shrink-0 shadow-elegant flex items-center gap-1.5 transition"
-                    >
-                      <Gift className="w-3.5 h-3.5" />
-                      Klaim
-                    </button>
-                  ) : (
-                    <button
-                      disabled
-                      className="h-8 px-3 rounded-xl bg-card border border-blue-100 text-[10px] font-semibold text-foreground flex items-center gap-1.5 shrink-0"
-                    >
-                      <Clock className="w-3.5 h-3.5 text-primary" />
-                      <ProfitCountdown lastClaimedAt={inv.last_claimed_at} createdAt={inv.created_at} />
-                    </button>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Empty state */}
-      {activeInvestments.length === 0 && (
-        <Card className="bg-card/80 border-border/60">
-          <CardContent className="p-8 text-center">
-            <div className="w-16 h-16 rounded-3xl bg-muted/40 flex items-center justify-center mx-auto mb-3">
-              <Package className="w-8 h-8 text-muted-foreground/40" />
-            </div>
-            <p className="text-xs font-semibold text-foreground">Alat milik saya (0/0)</p>
-            <p className="text-[10px] text-muted-foreground mt-1">Belum ada produk aktif. Beli produk untuk mulai!</p>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Catatan Transaksi */}
-      <TransactionLog
-        transactions={transactions}
-        getIcon={getTransactionIcon}
-        getLabel={getTransactionLabel}
-        getStatusVariant={getStatusVariant}
-      />
-
-      {/* Claim Reward Dialog */}
       <ClaimRewardDialog
         open={claimDialogOpen}
         onOpenChange={setClaimDialogOpen}
@@ -369,185 +243,108 @@ const Account = () => {
 
 const formatCountdown = (ms: number) => {
   const totalSeconds = Math.max(0, Math.ceil(ms / 1000));
-  const h = Math.floor(totalSeconds / 3600);
-  const m = Math.floor((totalSeconds % 3600) / 60);
-  const s = totalSeconds % 60;
-  const pad = (n: number) => n.toString().padStart(2, "0");
-  return `${pad(h)}:${pad(m)}:${pad(s)}`;
+  const pad = (value: number) => value.toString().padStart(2, "0");
+  return `${pad(Math.floor(totalSeconds / 3600))}:${pad(Math.floor((totalSeconds % 3600) / 60))}:${pad(totalSeconds % 60)}`;
 };
 
 const ProfitCountdown = ({ lastClaimedAt, createdAt }: { lastClaimedAt: string | null; createdAt: string }) => {
   const [remaining, setRemaining] = useState(() => getNextClaimDelayMs(lastClaimedAt, createdAt));
-
   useEffect(() => {
-    const interval = setInterval(() => {
-      setRemaining(getNextClaimDelayMs(lastClaimedAt, createdAt));
-    }, 1000);
+    const interval = setInterval(() => setRemaining(getNextClaimDelayMs(lastClaimedAt, createdAt)), 1000);
     return () => clearInterval(interval);
   }, [lastClaimedAt, createdAt]);
-
-  return <span className="font-mono font-bold">{formatCountdown(remaining)}</span>;
+  return <span className="font-mono font-bold tabular-nums">{formatCountdown(remaining)}</span>;
 };
 
 const PAGE_SIZE = 8;
-
-const POSITIVE_TYPES = new Set(["recharge", "income", "commission", "rabat"]);
 
 const TransactionLog = ({
   transactions,
   getIcon,
   getLabel,
-  getStatusVariant,
 }: {
   transactions: Transaction[];
-  getIcon: (t: string) => JSX.Element;
-  getLabel: (t: string) => string;
-  getStatusVariant: (s: string) => string;
+  getIcon: (type: string) => JSX.Element;
+  getLabel: (type: string) => string;
 }) => {
   const [page, setPage] = useState(1);
   const [filter, setFilter] = useState<"all" | "in" | "out">("all");
-
   const filtered = useMemo(() => {
     if (filter === "all") return transactions;
-    if (filter === "in") return transactions.filter((t) => isCreditTransaction(t.type));
-    return transactions.filter((t) => !isCreditTransaction(t.type));
+    if (filter === "in") return transactions.filter((transaction) => isCreditTransaction(transaction.type));
+    return transactions.filter((transaction) => !isCreditTransaction(transaction.type));
   }, [transactions, filter]);
-
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
-  const pageItems = useMemo(
-    () => filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE),
-    [filtered, currentPage],
-  );
+  const pageItems = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
-  const formatDateTime = (d: string) => {
-    const date = new Date(d);
-    const datePart = date.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
-    const timePart = date.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
-    return { datePart, timePart };
+  const statusClass = (status: string) => {
+    if (status === "success") return "bg-success-light text-success";
+    if (status === "rejected") return "bg-destructive/10 text-destructive";
+    return "bg-secondary text-primary";
   };
-
-  const statusPill = (status: string) => {
-    const map: Record<string, string> = {
-      success: "bg-blue-100 text-blue-700 border-blue-200",
-      pending: "bg-amber-100 text-amber-700 border-amber-200",
-      rejected: "bg-rose-100 text-rose-700 border-rose-200",
-    };
-    return map[status] || "bg-slate-100 text-slate-700 border-slate-200";
-  };
-
-  const filters: { key: typeof filter; label: string }[] = [
-    { key: "all", label: "Semua" },
-    { key: "in", label: "Masuk" },
-    { key: "out", label: "Keluar" },
-  ];
+  const statusLabel = (status: string) => ({ success: "Berhasil", pending: "Diproses", rejected: "Ditolak" }[status] || status);
 
   return (
-    <div className="rounded-3xl bg-card border border-blue-100 shadow-card overflow-hidden">
-      <div className="flex items-center justify-between p-3.5 border-b border-blue-50">
-        <div className="flex items-center gap-1.5">
-          <div className="w-1 h-4 rounded-full bg-primary" />
-          <h3 className="text-[13px] font-heading font-bold text-foreground">Catatan Transaksi</h3>
-        </div>
-        <div className="flex bg-blue-50 rounded-full p-0.5">
-          {filters.map((f) => (
+    <section className="overflow-hidden rounded-[2rem] border border-border bg-card shadow-card">
+      <div className="p-4 pb-0">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">Aktivitas dana</p>
+        <h2 className="mt-1 font-heading text-xl text-foreground">Riwayat transaksi</h2>
+        <div className="mt-3 grid grid-cols-3 border-b border-border">
+          {([
+            { key: "all", label: "Semua" },
+            { key: "in", label: "Masuk" },
+            { key: "out", label: "Keluar" },
+          ] as const).map((item) => (
             <button
-              key={f.key}
-              onClick={() => {
-                setFilter(f.key);
-                setPage(1);
-              }}
-              className={`px-2.5 h-6 text-[10px] font-bold rounded-full transition ${
-                filter === f.key
-                  ? "bg-hero text-primary-foreground shadow-card"
-                  : "text-primary/70 hover:text-primary"
-              }`}
-            >
-              {f.label}
-            </button>
+              key={item.key}
+              onClick={() => { setFilter(item.key); setPage(1); }}
+              className={`border-b-[3px] py-2.5 text-[11px] font-semibold transition-colors ${filter === item.key ? "border-primary text-primary" : "border-transparent text-muted-foreground"}`}
+            >{item.label}</button>
           ))}
         </div>
       </div>
 
-      <div className="p-2">
-        {filtered.length === 0 ? (
-          <div className="text-center py-10">
-            <div className="w-12 h-12 rounded-3xl bg-blue-50 flex items-center justify-center mx-auto mb-2">
-              <Wallet className="w-5 h-5 text-primary/50" />
-            </div>
-            <p className="text-[11px] font-semibold text-foreground">Belum ada transaksi</p>
-            <p className="text-[10px] text-muted-foreground mt-0.5">Mulai deposit atau beli produk investasi</p>
+      <div className="p-3">
+        {pageItems.length === 0 ? (
+          <div className="py-10 text-center">
+            <Wallet className="mx-auto h-8 w-8 text-muted-foreground/50" />
+            <p className="mt-3 text-xs font-semibold text-foreground">Belum ada transaksi</p>
+            <p className="mt-1 text-[10px] text-muted-foreground">Aktivitas dana Anda akan tampil di sini.</p>
           </div>
         ) : (
-          <div className="space-y-1.5">
+          <div className="divide-y divide-border">
             {pageItems.map((transaction) => {
               const isPositive = isCreditTransaction(transaction.type);
-              const { datePart, timePart } = formatDateTime(transaction.created_at);
+              const date = new Date(transaction.created_at);
               return (
-                <div
-                  key={transaction.id}
-                  className="relative flex items-center justify-between gap-2 p-2.5 rounded-xl bg-gradient-to-r from-blue-50/40 to-transparent border border-blue-50 hover:border-blue-200 transition"
-                >
-                  <div
-                    className={`absolute left-0 top-2 bottom-2 w-1 rounded-r-full ${isPositive ? "bg-blue-400" : "bg-rose-300"}`}
-                  />
-                  <div className="flex items-center gap-2.5 min-w-0 pl-1.5">
-                    <div
-                      className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${isPositive ? "bg-blue-50 border border-blue-100" : "bg-rose-50 border border-rose-100"}`}
-                    >
-                      {getIcon(transaction.type)}
-                    </div>
-                    <div className="min-w-0">
-                      <p className="font-bold text-[11px] text-foreground truncate">{getLabel(transaction.type)}</p>
-                      <p className="text-[9px] text-muted-foreground">
-                        {datePart} <span className="opacity-70">• {timePart}</span>
-                      </p>
-                    </div>
+                <div key={transaction.id} className="flex items-center gap-3 py-3 first:pt-1 last:pb-1">
+                  <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${isPositive ? "bg-success-light text-success" : "bg-destructive/10 text-destructive"}`}>{getIcon(transaction.type)}</span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[12px] font-semibold text-foreground">{getLabel(transaction.type)}</p>
+                    <p className="mt-0.5 text-[9px] text-muted-foreground">{date.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" })} · {date.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}</p>
                   </div>
-                  <div className="text-right shrink-0 flex flex-col items-end gap-1">
-                    <p
-                      className={`text-[12px] font-heading font-bold break-all leading-tight ${isPositive ? "text-blue-600" : "text-rose-500"}`}
-                    >
-                      {isPositive ? "+" : "-"}
-                      {formatCurrency(transaction.amount)}
-                    </p>
-                    <span
-                      className={`text-[9px] font-bold px-1.5 h-4 flex items-center rounded-full border capitalize ${statusPill(transaction.status)}`}
-                    >
-                      {transaction.status}
-                    </span>
+                  <div className="shrink-0 text-right">
+                    <p className={`break-all font-heading text-[12px] ${isPositive ? "text-success" : "text-destructive"}`}>{isPositive ? "+" : "-"}{formatCurrency(transaction.amount)}</p>
+                    <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[8px] font-bold ${statusClass(transaction.status)}`}>{statusLabel(transaction.status)}</span>
                   </div>
                 </div>
               );
             })}
+          </div>
+        )}
 
-            {totalPages > 1 && (
-              <div className="flex items-center justify-between pt-2 px-1">
-                <p className="text-[10px] text-muted-foreground">
-                  Hal {currentPage} dari {totalPages}
-                </p>
-                <div className="flex items-center gap-1">
-                  <button
-                    className="h-7 w-7 rounded-full bg-blue-50 text-primary flex items-center justify-center disabled:opacity-40"
-                    disabled={currentPage <= 1}
-                    onClick={() => setPage(currentPage - 1)}
-                  >
-                    <ChevronLeft className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    className="h-7 w-7 rounded-full bg-blue-50 text-primary flex items-center justify-center disabled:opacity-40"
-                    disabled={currentPage >= totalPages}
-                    onClick={() => setPage(currentPage + 1)}
-                  >
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-            )}
+        {totalPages > 1 && (
+          <div className="mt-2 flex items-center justify-between border-t border-border pt-3">
+            <p className="text-[10px] text-muted-foreground">Halaman {currentPage} dari {totalPages}</p>
+            <div className="flex gap-2">
+              <Button variant="outline" size="icon" className="h-8 w-8 rounded-lg" disabled={currentPage <= 1} onClick={() => setPage(currentPage - 1)} aria-label="Halaman sebelumnya"><ChevronLeft className="h-4 w-4" /></Button>
+              <Button variant="outline" size="icon" className="h-8 w-8 rounded-lg" disabled={currentPage >= totalPages} onClick={() => setPage(currentPage + 1)} aria-label="Halaman berikutnya"><ChevronRight className="h-4 w-4" /></Button>
+            </div>
           </div>
         )}
       </div>
-    </div>
+    </section>
   );
 };
 
