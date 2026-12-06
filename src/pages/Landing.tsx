@@ -1,45 +1,119 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { ArrowUpRight, Recycle, Users, ShieldCheck, Moon, Sun } from "@/lib/icons";
+import { ArrowUpRight, Recycle, Users, ShieldCheck, Moon, Sun, Globe } from "@/lib/icons";
 import { useTheme } from "@/hooks/useTheme";
 import { useAuth } from "@/hooks/useAuth";
-import WelcomeHero from "@/components/WelcomeHero";
 import brandLogo from "@/assets/logo.png";
+import hq from "@/assets/terracycle-hq.jpeg";
+import office from "@/assets/company-office.jpg";
+import building from "@/assets/company-building.jpg";
+
+const stats = [
+  { v: "20+", l: "Negara jangkauan program" },
+  { v: "200+", l: "Jenis limbah sulit didaur ulang" },
+  { v: "2001", l: "Tahun TerraCycle berdiri" },
+];
+
+const steps = [
+  { t: "Kumpulkan", d: "Limbah yang sulit terurai dikumpulkan melalui program dan mitra." },
+  { t: "Pilah & olah", d: "Material dipisahkan per jenis lalu diolah menjadi bahan baku baru." },
+  { t: "Gunakan kembali", d: "Bahan baku kembali ke industri sebagai produk yang bermanfaat." },
+];
 
 const Landing = () => {
   const { theme, toggleTheme } = useTheme();
   const { user } = useAuth();
+  const cta = user ? "/home" : "/auth";
   return (
-    <div className="min-h-screen">
-      <header className="border-b border-border bg-card/90">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-4 md:px-10">
-          <Link to="/" className="flex items-center gap-2 font-heading text-lg"><img src={brandLogo} alt="" className="h-9 w-9 object-contain" />TerraCycle</Link>
-          <nav className="flex items-center gap-3 md:gap-6" aria-label="Navigasi utama">
-            <Link to="/about" className="hidden text-sm text-muted-foreground sm:block">Tentang kami</Link>
-            <Button variant="ghost" size="icon" onClick={toggleTheme} aria-label="Ganti tema">{theme === "dark" ? <Sun /> : <Moon />}</Button>
-            <Button asChild size="sm" className="rounded-lg normal-case tracking-normal"><Link to={user ? "/home" : "/auth"}>{user ? "Akun saya" : "Masuk"}<ArrowUpRight /></Link></Button>
+    <div className="min-h-screen bg-background">
+      {/* HERO */}
+      <section className="relative overflow-hidden bg-gradient-night text-primary-foreground">
+        <div className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-primary/40 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-40 left-10 h-96 w-96 rounded-full bg-primary-glow/30 blur-3xl" />
+        <header className="relative mx-auto flex max-w-6xl items-center justify-between px-5 py-5 md:px-10">
+          <Link to="/" className="flex items-center gap-2 font-heading text-lg"><img src={brandLogo} alt="" className="h-9 w-9 rounded-lg bg-primary-foreground object-contain p-0.5" />TerraCycle</Link>
+          <nav className="flex items-center gap-2 md:gap-5" aria-label="Navigasi utama">
+            <Link to="/about" className="hidden text-sm opacity-80 hover:opacity-100 sm:block">Tentang kami</Link>
+            <Link to="/contact" className="hidden text-sm opacity-80 hover:opacity-100 sm:block">Layanan</Link>
+            <Button variant="ghost" size="icon" onClick={toggleTheme} aria-label="Ganti tema" className="text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground">{theme === "dark" ? <Sun /> : <Moon />}</Button>
+            <Button asChild size="sm" className="rounded-full bg-primary-foreground text-primary normal-case tracking-normal hover:bg-primary-foreground/90"><Link to={cta}>{user ? "Akun saya" : "Masuk"}<ArrowUpRight /></Link></Button>
           </nav>
+        </header>
+        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-5 pb-20 pt-8 md:grid-cols-2 md:px-10 md:pb-28 md:pt-14">
+          <div>
+            <span className="inline-flex items-center gap-2 rounded-full border border-primary-foreground/20 bg-primary-foreground/10 px-3 py-1 text-xs"><Recycle className="h-4 w-4" />Eliminating the idea of waste</span>
+            <h1 className="mt-6 text-4xl leading-[1.05] md:text-6xl">Limbah hari ini,<br /><span className="text-primary-glow">bahan baku</span> esok hari.</h1>
+            <p className="mt-5 max-w-md text-base opacity-80">TerraCycle mengolah sampah yang dianggap tak bisa didaur ulang menjadi material baru — bersama komunitas, brand, dan mitra di seluruh dunia.</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Button asChild size="lg" className="rounded-full normal-case tracking-normal"><Link to={cta}>Bergabung sekarang<ArrowUpRight /></Link></Button>
+              <Button asChild size="lg" variant="outline" className="rounded-full border-primary-foreground/30 bg-transparent text-primary-foreground normal-case tracking-normal hover:bg-primary-foreground/10 hover:text-primary-foreground"><Link to="/about">Kenali kami</Link></Button>
+            </div>
+          </div>
+          <div className="relative h-80 md:h-[440px]">
+            <img src={hq} alt="Kantor pusat TerraCycle" className="absolute right-0 top-0 h-[78%] w-[78%] rounded-[2rem] object-cover shadow-2xl" />
+            <img src={office} alt="Kantor TerraCycle" className="absolute bottom-0 left-0 h-[48%] w-[52%] rounded-[1.5rem] border-4 border-primary-foreground/80 object-cover shadow-2xl" />
+            <div className="absolute bottom-6 right-4 rounded-2xl bg-card px-4 py-3 text-foreground shadow-card"><p className="text-2xl text-primary">100%</p><p className="text-xs text-muted-foreground">Fokus ekonomi sirkular</p></div>
+          </div>
         </div>
-      </header>
-      <main>
-        <WelcomeHero />
-        <section className="border-b border-border bg-card/70">
-          <div className="mx-auto grid max-w-6xl gap-6 px-6 py-8 md:grid-cols-3 md:px-10">
-            {[{ icon: Recycle, title: "Nilai baru untuk limbah", text: "Material sulit terurai diolah menjadi bahan baku yang dapat digunakan kembali." }, { icon: Users, title: "Bersama komunitas mitra", text: "Kenali program yang tersedia dan ajak orang terdekat untuk ikut berpartisipasi." }, { icon: ShieldCheck, title: "Kenali sebelum bergabung", text: "Pelajari ketentuan, durasi, dan risiko setiap program sebelum menentukan pilihan." }].map(item => (
-              <div key={item.title} className="flex items-start gap-3"><item.icon className="mt-1 h-6 w-6 shrink-0 text-primary" /><div><h2 className="text-base">{item.title}</h2><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.text}</p></div></div>
+      </section>
+
+      {/* STATS */}
+      <section className="relative z-10 mx-auto -mt-10 max-w-5xl px-5">
+        <div className="grid gap-px overflow-hidden rounded-3xl bg-border shadow-card sm:grid-cols-3">
+          {stats.map(s => <div key={s.l} className="bg-card p-6 text-center"><p className="text-3xl text-primary">{s.v}</p><p className="mt-1 text-sm text-muted-foreground">{s.l}</p></div>)}
+        </div>
+      </section>
+
+      {/* VALUES */}
+      <section className="mx-auto max-w-6xl px-5 py-20 md:px-10">
+        <p className="text-xs tracking-widest text-primary">KENAPA TERRACYCLE</p>
+        <h2 className="mt-3 max-w-xl text-3xl leading-tight md:text-4xl">Daur ulang untuk yang tadinya mustahil.</h2>
+        <div className="mt-10 grid gap-5 md:grid-cols-3">
+          {[{ icon: Recycle, t: "Nilai baru untuk limbah", d: "Kemasan, puntung rokok, hingga sachet diolah jadi bahan baku." }, { icon: Users, t: "Gerakan komunitas", d: "Jutaan orang ikut mengumpulkan limbah lewat program kolektif." }, { icon: Globe, t: "Jangkauan global", d: "Bermitra dengan brand dan pemerintah di berbagai negara." }].map(v => (
+            <div key={v.t} className="group rounded-3xl border border-border bg-card p-7 transition hover:-translate-y-1 hover:border-primary/40 hover:shadow-card">
+              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-primary text-primary-foreground"><v.icon className="h-6 w-6" /></span>
+              <h3 className="mt-5 text-xl">{v.t}</h3><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{v.d}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* PROCESS */}
+      <section className="bg-gradient-primary text-primary-foreground">
+        <div className="mx-auto grid max-w-6xl gap-10 px-5 py-20 md:grid-cols-[1fr_1.3fr] md:px-10">
+          <div>
+            <p className="text-xs tracking-widest opacity-80">CARA KERJA</p>
+            <h2 className="mt-3 text-3xl leading-tight md:text-4xl">Tiga langkah menuju ekonomi sirkular.</h2>
+            <img src={building} alt="Gedung TerraCycle" className="mt-8 hidden h-56 w-full rounded-3xl object-cover md:block" />
+          </div>
+          <ol className="space-y-4">
+            {steps.map((s, i) => (
+              <li key={s.t} className="flex gap-5 rounded-3xl bg-primary-foreground/10 p-6 backdrop-blur">
+                <span className="text-4xl opacity-60">0{i + 1}</span>
+                <div><h3 className="text-xl">{s.t}</h3><p className="mt-1 text-sm opacity-85">{s.d}</p></div>
+              </li>
             ))}
-          </div>
-        </section>
-        <section className="mx-auto max-w-6xl px-6 py-12 md:px-10 md:py-16">
-          <p className="text-xs text-primary">MENGENAL PROGRAM</p>
-          <h2 className="mt-3 max-w-xl text-3xl leading-tight">Langkah kecil menuju masa depan yang lebih sirkular.</h2>
-          <div className="mt-8 grid gap-8 md:grid-cols-3">
-            {[{ title: "Kenali TerraCycle", text: "Baca profil perusahaan dan pahami program pengelolaan material.", to: "/about", link: "Tentang kami" }, { title: "Temukan program", text: "Masuk untuk melihat perangkat, biaya, durasi, serta detail program yang tersedia.", to: user ? "/product" : "/auth", link: "Lihat program" }, { title: "Terhubung dengan mitra", text: "Kelola undangan dan lihat perkembangan tim melalui akun Anda.", to: user ? "/team" : "/auth", link: "Bergabung" }].map((item, i) => <article key={item.title} className="border-t border-border pt-5"><span className="text-sm text-primary">0{i + 1}</span><h3 className="mt-3 text-xl">{item.title}</h3><p className="mt-3 text-sm leading-relaxed text-muted-foreground">{item.text}</p><Link to={item.to} className="mt-5 inline-flex items-center gap-2 text-sm text-primary">{item.link}<ArrowUpRight className="h-4 w-4" /></Link></article>)}
-          </div>
-          <p className="mt-10 max-w-2xl text-xs leading-relaxed text-muted-foreground">Partisipasi dalam program mengandung risiko dan tidak disertai jaminan hasil. Baca seluruh ketentuan sebelum bergabung.</p>
-        </section>
-      </main>
-      <footer className="border-t border-border bg-card/60"><div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-4 px-6 py-6 text-xs text-muted-foreground"><span>TerraCycle · Daur ulang untuk masa depan</span><div className="flex flex-wrap gap-4"><Link to="/contact">Layanan</Link><Link to="/privacy-policy">Privasi</Link><Link to="/terms-of-service">Ketentuan</Link></div></div></footer>
+          </ol>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="mx-auto max-w-6xl px-5 py-20 md:px-10">
+        <div className="relative overflow-hidden rounded-[2rem] bg-gradient-ink p-10 text-primary-foreground md:p-14">
+          <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-primary/40 blur-3xl" />
+          <ShieldCheck className="h-10 w-10 text-primary-glow" />
+          <h2 className="relative mt-4 max-w-lg text-3xl md:text-4xl">Siap jadi bagian dari gerakan ini?</h2>
+          <p className="relative mt-3 max-w-lg text-sm opacity-80">Pelajari ketentuan dan risiko setiap program sebelum bergabung. Tidak ada jaminan hasil.</p>
+          <Button asChild size="lg" className="relative mt-7 rounded-full bg-primary-foreground text-primary normal-case tracking-normal hover:bg-primary-foreground/90"><Link to={cta}>Mulai sekarang<ArrowUpRight /></Link></Button>
+        </div>
+      </section>
+
+      <footer className="bg-gradient-night text-primary-foreground">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-8 text-sm">
+          <span className="flex items-center gap-2"><img src={brandLogo} alt="" className="h-7 w-7 rounded bg-primary-foreground p-0.5" />TerraCycle · Daur ulang untuk masa depan</span>
+          <div className="flex flex-wrap gap-5 opacity-80"><Link to="/contact">Layanan</Link><Link to="/privacy-policy">Privasi</Link><Link to="/terms-of-service">Ketentuan</Link></div>
+        </div>
+      </footer>
     </div>
   );
 };

@@ -36,7 +36,7 @@ export default {
       backgroundImage: {
         "gradient-primary": "var(--gradient-primary)", "gradient-gold": "var(--gradient-gold)",
         "gradient-success": "var(--gradient-success)", "gradient-accent": "var(--gradient-accent)",
-        "gradient-background": "var(--gradient-background)", "gradient-card": "var(--gradient-card)",
+        "gradient-background": "var(--gradient-background)", "gradient-night": "var(--gradient-night)", "gradient-ink": "var(--gradient-ink)", "gradient-card": "var(--gradient-card)",
       },
       borderRadius: { lg: "var(--radius)", md: "calc(var(--radius) - 4px)", sm: "calc(var(--radius) - 8px)" },
       keyframes: {
