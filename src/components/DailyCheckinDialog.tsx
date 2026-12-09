@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import SheetHero from "@/components/SheetHero";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
@@ -120,148 +121,55 @@ const DailyCheckinDialog = ({ open, onOpenChange, onSuccess }: DailyCheckinDialo
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-sm p-0 overflow-hidden bg-transparent">
-        {/* Header */}
-        <div className="relative px-5 pt-5 pb-4 bg-card border-b border-border">
-          <DialogHeader className="text-left space-y-0">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-secondary   flex items-center justify-center shadow-none shadow-card">
-                <CalendarCheck className="w-4 h-4 text-foreground" />
-              </div>
-              <div>
-                <DialogTitle className="text-foreground font-heading text-[15px] font-bold leading-tight">
-                  Absen Harian
-                </DialogTitle>
-                <p className="text-[10px] text-muted-foreground">Klaim bonus tiap hari</p>
-              </div>
+      <DialogContent className="max-w-md p-0 gap-0 overflow-hidden">
+        <SheetHero icon={CalendarCheck} kicker="Bonus harian" title="Check-in" subtitle="Datang tiap hari, kumpulkan saldo bonus.">
+          <div className="grid grid-cols-2 gap-2">
+            <div className="rounded-2xl bg-primary-foreground/10 px-4 py-3">
+              <p className="flex items-center gap-1 text-[11px] opacity-80"><Flame className="h-3.5 w-3.5" /> Beruntun</p>
+              <p className="font-heading text-[22px] text-[hsl(var(--highlight))]">{streak} <span className="text-[12px] text-primary-foreground/80">hari</span></p>
             </div>
-          </DialogHeader>
-
-          <div className="mt-3 grid grid-cols-2 gap-2">
-            <div className="rounded-lg bg-secondary border border-border px-3 py-2">
-              <div className="flex items-center gap-1 text-primary">
-                <Flame className="w-3 h-3" />
-                <p className="text-[9px] font-semibold uppercase tracking-normal">Streak</p>
-              </div>
-              <p className="text-foreground text-sm font-heading font-bold leading-tight mt-0.5">
-                {streak}<span className="text-[10px] font-medium text-muted-foreground ml-1">hari</span>
-              </p>
-            </div>
-            <div className="rounded-lg bg-secondary border border-border px-3 py-2">
-              <div className="flex items-center gap-1 text-primary">
-                <Coins className="w-3 h-3" />
-                <p className="text-[9px] font-semibold uppercase tracking-normal">Minggu ini</p>
-              </div>
-              <p className="text-foreground text-sm font-heading font-bold leading-tight mt-0.5 break-all">
-                {formatCurrency(weekTotal)}
-              </p>
+            <div className="rounded-2xl bg-primary-foreground/10 px-4 py-3">
+              <p className="flex items-center gap-1 text-[11px] opacity-80"><Coins className="h-3.5 w-3.5" /> Minggu ini</p>
+              <p className="font-heading text-[18px] break-all">{formatCurrency(weekTotal)}</p>
             </div>
           </div>
-        </div>
-
-        {/* Body */}
-        <div className="px-5 py-4 space-y-4">
-          {/* Weekly grid */}
-          <div className="rounded-lg bg-card border border-border p-3.5">
-            <div className="flex items-center justify-between mb-2.5">
-              <p className="text-[10px] font-heading font-bold uppercase tracking-normal text-foreground">
-                Minggu Ini
-              </p>
-              <p className="text-[9px] text-muted-foreground">Sen — Min</p>
-            </div>
-            <div className="grid grid-cols-7 gap-1">
-              {DAY_LABELS.map((label, i) => {
-                const dayNum = i + 1;
-                const record = checkedDaysMap.get(dayNum);
-                const isChecked = !!record;
-                const isToday = dayNum === todayDayNumber;
-                const isFuture = dayNum > todayDayNumber;
-                const isMissed = !isChecked && !isToday && !isFuture;
-
-                return (
-                  <div key={dayNum} className="flex flex-col items-center gap-1">
-                    <span
-                      className={cn(
-                        "text-[9px] font-semibold uppercase tracking-normal",
-                        isToday ? "text-primary" : "text-muted-foreground"
-                      )}
-                    >
-                      {label}
-                    </span>
-                    <div
-                      className={cn(
-                        "w-full aspect-square rounded-lg flex items-center justify-center text-[10px] font-heading font-bold transition-all",
-                        isChecked &&
-                          "bg-secondary   text-foreground shadow-none shadow-card",
-                        isToday &&
-                          canCheckin &&
-                          "bg-card text-primary border-2 border-primary border-dashed animate-pulse",
-                        isToday &&
-                          !canCheckin &&
-                          !isChecked &&
-                          "bg-secondary   text-foreground",
-                        isMissed && "bg-destructive/10 text-destructive border border-border",
-                        isFuture && "bg-secondary text-muted-foreground/50 border border-border"
-                      )}
-                    >
-                      {isChecked ? (
-                        <Check className="w-3.5 h-3.5" strokeWidth={3} />
-                      ) : isMissed ? (
-                        <Lock className="w-3 h-3" />
-                      ) : isToday ? (
-                        <Zap className="w-3.5 h-3.5" strokeWidth={2.5} />
-                      ) : (
-                        <span>{dayNum}</span>
-                      )}
-                    </div>
+        </SheetHero>
+        <div className="space-y-4 p-5">
+          <div className="flex items-end justify-between gap-1.5">
+            {DAY_LABELS.map((label, i) => {
+              const dayNum = i + 1;
+              const isChecked = checkedDaysMap.has(dayNum);
+              const isToday = dayNum === todayDayNumber;
+              const isFuture = dayNum > todayDayNumber;
+              const isMissed = !isChecked && !isToday && !isFuture;
+              return (
+                <div key={dayNum} className="flex flex-1 flex-col items-center gap-1.5">
+                  <div className={cn("flex w-full items-center justify-center rounded-full transition-all",
+                    isToday ? "h-16" : "h-12",
+                    isChecked && "bg-hero text-primary-foreground shadow-glow",
+                    isToday && !isChecked && "bg-card text-primary ring-2 ring-primary",
+                    isMissed && "bg-destructive/10 text-destructive",
+                    isFuture && "bg-secondary text-muted-foreground")}>
+                    {isChecked ? <Check className="h-4 w-4" /> : isMissed ? <Lock className="h-3.5 w-3.5" /> : isToday ? <Zap className="h-5 w-5" /> : <span className="text-[11px] font-heading">{dayNum}</span>}
                   </div>
-                );
-              })}
-            </div>
+                  <span className={cn("text-[10px] font-heading", isToday ? "text-primary" : "text-muted-foreground")}>{label}</span>
+                </div>
+              );
+            })}
           </div>
-
-          {/* Reward card */}
           {showReward ? (
-            <div className="relative overflow-hidden rounded-lg bg-secondary    p-4 shadow-none shadow-card">
-              <div className="relative flex items-center gap-3">
-                <div className="w-12 h-12 rounded-lg bg-card border border-border backdrop-blur flex items-center justify-center shrink-0">
-                  <Coins className="w-6 h-6 text-foreground" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="text-[9px] uppercase tracking-normal text-foreground font-semibold">
-                    Hadiah hari ini
-                  </p>
-                  <p className="text-foreground text-xl font-heading font-bold break-all leading-tight">
-                    +{formatCurrency(rewardAmount)}
-                  </p>
-                  <p className="text-[10px] text-primary font-semibold mt-0.5">
-                    Sudah masuk saldo
-                  </p>
-                </div>
-              </div>
+            <div className="rounded-3xl bg-hero p-5 text-center text-primary-foreground shadow-glow">
+              <p className="text-[11px] uppercase tracking-[0.18em] opacity-80">Hadiah hari ini</p>
+              <p className="mt-1 font-heading text-[28px] break-all">+{formatCurrency(rewardAmount)}</p>
+              <p className="text-[12px] opacity-80">Sudah masuk ke saldo</p>
             </div>
           ) : (
-            <div className="rounded-lg bg-card border border-border px-3.5 py-3 flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-secondary flex items-center justify-center shrink-0">
-                <Zap className="w-4 h-4 text-primary" />
-              </div>
-              <div className="min-w-0">
-                <p className="text-[11px] font-heading font-bold text-foreground leading-tight">
-                  {canCheckin ? "Klaim bonus acak Rp 100 – Rp 1.000" : "Absen hari ini sudah selesai"}
-                </p>
-                <p className="text-[9px] text-muted-foreground mt-0.5">
-                  {canCheckin ? "Konsisten setiap hari untuk streak" : "Kembali besok untuk klaim lagi"}
-                </p>
-              </div>
-            </div>
+            <p className="rounded-2xl bg-secondary px-4 py-3 text-center text-[12px] text-muted-foreground">
+              {canCheckin ? "Bonus acak Rp 100 – Rp 1.000 menunggumu hari ini." : "Check-in hari ini selesai. Kembali besok ya!"}
+            </p>
           )}
-
-          <Button
-            onClick={handleCheckin}
-            disabled={!canCheckin || isChecking}
-            className="w-full h-11 rounded-lg bg-secondary   hover:opacity-95 text-foreground text-xs font-bold shadow-none shadow-card disabled:opacity-60"
-          >
-            {isChecking ? "Memproses..." : canCheckin ? "Absen Sekarang" : "Sudah Absen"}
+          <Button onClick={handleCheckin} disabled={!canCheckin || isChecking} className="h-12 w-full rounded-2xl text-[14px]">
+            {isChecking ? "Memproses..." : canCheckin ? "Check-in sekarang" : "Sudah check-in"}
           </Button>
         </div>
       </DialogContent>

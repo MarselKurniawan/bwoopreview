@@ -1,137 +1,63 @@
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { Recycle, Eye, Rocket, Mail, Phone, MapPin, Leaf, Globe2, Factory, TrendingUp } from "@/lib/icons";
-import brandLogo from "@/assets/logo.png";
-import hqPhoto from "@/assets/terracycle-hq.jpeg";
+import { Building2, Eye, Rocket, Watch, BatteryCharging, Earbuds, Speaker, ShieldCheck, Users } from "@/lib/icons";
+import SheetHero from "@/components/SheetHero";
+import hqPhoto from "@/assets/company-building.jpg";
 
 interface CompanyProfileDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
-const CompanyProfileDialog = ({ open, onOpenChange }: CompanyProfileDialogProps) => {
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[380px] p-0 overflow-hidden border-border bg-transparent max-h-[90vh] overflow-y-auto">
-        {/* Hero Header */}
-        <div className="modal-heading">
-          <div className="flex justify-between items-start mb-4">
-            <div className="w-11 h-11 bg-card rounded-lg flex items-center justify-center p-1.5">
-              <img src={brandLogo} alt="TerraCycle" className="w-full h-full object-contain" />
-            </div>
-            <Recycle className="w-5 h-5 text-foreground" />
-          </div>
-          <h1 className="text-lg font-bold leading-tight">Profil Perusahaan</h1>
-          <p className="text-[10px] text-primary mt-1 uppercase tracking-normal font-medium">
-            TerraCycle · Daur Ulang Sampah Global
-          </p>
+const lines = [
+  { icon: Watch, label: "Smart Watch" },
+  { icon: BatteryCharging, label: "Powerbank" },
+  { icon: Earbuds, label: "Earbuds" },
+  { icon: Speaker, label: "Speaker" },
+];
+
+const CompanyProfileDialog = ({ open, onOpenChange }: CompanyProfileDialogProps) => (
+  <Dialog open={open} onOpenChange={onOpenChange}>
+    <DialogContent className="max-w-md p-0 gap-0 overflow-y-auto">
+      <SheetHero icon={Building2} kicker="Tentang kami" title="Profil BWOO" subtitle="Perangkat pintar untuk gaya hidup modern." />
+      <div className="space-y-5 p-5">
+        <div className="relative overflow-hidden rounded-3xl">
+          <img src={hqPhoto} alt="Kantor BWOO" className="h-44 w-full object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-t from-foreground/80 to-transparent" />
+          <p className="absolute bottom-3 left-4 font-heading text-[15px] text-background">Kantor pusat BWOO</p>
         </div>
-
-        {/* HQ Photo */}
-        <div className="px-5 pt-5">
-          <div className="relative overflow-hidden rounded-lg border border-border shadow-sm">
-            <img src={hqPhoto} alt="Kantor TerraCycle" className="w-full h-40 object-cover" />
-            <div className="absolute bottom-0 left-0 right-0 bg-secondary   p-2">
-              <p className="text-foreground text-[10px] font-semibold">Kantor TerraCycle · New Jersey, USA</p>
+        <p className="text-[13px] leading-relaxed text-muted-foreground">
+          <span className="font-heading text-foreground">BWOO</span> menghadirkan perangkat elektronik pintar —
+          smart watch, powerbank, earbuds, dan speaker — yang bisa dimiliki member melalui program sewa dengan
+          pendapatan harian yang transparan.
+        </p>
+        <div className="grid grid-cols-4 gap-2">
+          {lines.map((l) => (
+            <div key={l.label} className="flex flex-col items-center gap-1.5 rounded-2xl bg-secondary py-3">
+              <l.icon className="h-6 w-6 text-primary" />
+              <span className="text-center text-[10px] font-heading text-foreground">{l.label}</span>
             </div>
+          ))}
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <div className="rounded-3xl bg-hero p-4 text-primary-foreground">
+            <Eye className="h-5 w-5" />
+            <p className="mt-2 font-heading text-[14px]">Visi</p>
+            <p className="text-[11px] opacity-85">Perangkat pintar terjangkau untuk semua orang.</p>
+          </div>
+          <div className="rounded-3xl bg-[image:var(--gradient-ink)] p-4 text-primary-foreground">
+            <Rocket className="h-5 w-5" />
+            <p className="mt-2 font-heading text-[14px]">Misi</p>
+            <p className="text-[11px] opacity-85">Tumbuh bersama komunitas mitra yang aktif.</p>
           </div>
         </div>
-
-        {/* Content */}
-        <div className="p-5 space-y-6">
-          {/* About */}
-          <section>
-            <h2 className="text-primary text-[11px] font-bold uppercase tracking-normal mb-2">Tentang Kami</h2>
-            <p className="text-muted-foreground text-[11px] leading-relaxed">
-              <strong className="text-foreground">TerraCycle</strong> adalah perusahaan daur ulang global yang berfokus
-              untuk mengelola sampah yang sulit didaur ulang dan biasanya berakhir di tempat pembuangan akhir (TPA).
-              Kami bermitra dengan berbagai merek untuk menjalankan program daur ulang gratis dan menawarkan sistem
-              berbayar seperti <em>zero waste box</em> untuk penggunaan komersial maupun pribadi.
-            </p>
-            <p className="text-muted-foreground text-[11px] leading-relaxed mt-2">
-              TerraCycle US mendaur ulang ratusan jenis limbah yang sulit didaur ulang, termasuk kapsul kopi, mainan,
-              limbah kosmetik, jok mobil, dan banyak lagi. Kami telah tumbuh{" "}
-              <strong className="text-foreground">75% dalam empat tahun terakhir (2020–2024)</strong>, dan sedang
-              menggalang modal untuk mendukung pertumbuhan lebih lanjut melalui akuisisi strategis. Ikut serta dalam program kami
-              untuk memberikan dampak positif demi lingkungan yang sehat.
-            </p>
-          </section>
-
-          {/* Vision / Mission */}
-          <div className="grid grid-cols-2 gap-3">
-            <div className="bg-card p-3 rounded-lg border border-border">
-              <div className="text-primary mb-1">
-                <Eye className="w-3.5 h-3.5" strokeWidth={2.5} />
-              </div>
-              <h3 className="text-primary text-[10px] font-bold mb-1">Visi</h3>
-              <p className="text-muted-foreground text-[9px] leading-snug">
-                Menghilangkan konsep "sampah" — semua bisa didaur ulang.
-              </p>
-            </div>
-            <div className="bg-card p-3 rounded-lg border border-border">
-              <div className="text-primary mb-1">
-                <Rocket className="w-3.5 h-3.5" strokeWidth={2.5} />
-              </div>
-              <h3 className="text-primary text-[10px] font-bold mb-1">Misi</h3>
-              <p className="text-muted-foreground text-[9px] leading-snug">
-                Mengolah limbah menjadi bahan baku baru bersama mitra program.
-              </p>
-            </div>
-          </div>
-
-          {/* Stats strip */}
-          <div className="bg-card rounded-lg border border-border p-3">
-            <div className="flex items-center justify-between">
-              <div className="flex-1 text-center">
-                <Globe2 className="w-3.5 h-3.5 mx-auto text-primary mb-1" />
-                <p className="text-[12px] font-bold text-primary">21+</p>
-                <p className="text-[8px] text-muted-foreground uppercase tracking-normal">Negara</p>
-              </div>
-              <div className="w-px h-8 bg-secondary" />
-              <div className="flex-1 text-center">
-                <TrendingUp className="w-3.5 h-3.5 mx-auto text-primary mb-1" />
-                <p className="text-[12px] font-bold text-primary">75%</p>
-                <p className="text-[8px] text-muted-foreground uppercase tracking-normal">Growth '20–'24</p>
-              </div>
-              <div className="w-px h-8 bg-secondary" />
-              <div className="flex-1 text-center">
-                <Factory className="w-3.5 h-3.5 mx-auto text-primary mb-1" />
-                <p className="text-[12px] font-bold text-primary">200+</p>
-                <p className="text-[8px] text-muted-foreground uppercase tracking-normal">Pabrik Mitra</p>
-              </div>
-            </div>
-          </div>
-
-          {/* Contact Footer */}
-          <div className="bg-secondary rounded-lg p-4 text-foreground space-y-2.5">
-            <p className="text-[9px] text-primary uppercase tracking-normal font-bold">Hubungi Kami</p>
-            <div className="flex items-center gap-2.5">
-              <div className="w-7 h-7 bg-card rounded-lg flex items-center justify-center shrink-0">
-                <Mail className="w-3.5 h-3.5" />
-              </div>
-              <span className="text-[11px] font-medium break-all">info@terracycle.com</span>
-            </div>
-            <div className="flex items-center gap-2.5">
-              <div className="w-7 h-7 bg-card rounded-lg flex items-center justify-center shrink-0">
-                <Phone className="w-3.5 h-3.5" />
-              </div>
-              <span className="text-[11px] font-medium">+1 609 393 4252</span>
-            </div>
-            <div className="flex items-center gap-2.5">
-              <div className="w-7 h-7 bg-card rounded-lg flex items-center justify-center shrink-0">
-                <MapPin className="w-3.5 h-3.5" />
-              </div>
-              <span className="text-[10px] font-medium leading-tight">121 New York Ave, Trenton, NJ 08638, USA</span>
-            </div>
-          </div>
-
-          {/* Disclaimer */}
-          <p className="text-[9px] text-muted-foreground leading-relaxed text-center px-2">
-            Setiap investasi mendukung program daur ulang sampah global. Pahami risiko sebelum berinvestasi.
-          </p>
+        <div className="flex items-center gap-3 rounded-2xl border border-border p-4">
+          <ShieldCheck className="h-6 w-6 shrink-0 text-primary" />
+          <p className="flex-1 text-[12px] text-muted-foreground">Transaksi tercatat dan dapat dipantau di riwayat akun.</p>
+          <Users className="h-5 w-5 text-muted-foreground" />
         </div>
-      </DialogContent>
-    </Dialog>
-  );
-};
+      </div>
+    </DialogContent>
+  </Dialog>
+);
 
 export default CompanyProfileDialog;

@@ -1,6 +1,6 @@
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { Headphones, Users, ExternalLink, ShieldAlert, X } from "@/lib/icons";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Headphones, Users, ExternalLink, ShieldAlert, Clock, ChevronRight } from "@/lib/icons";
+import SheetHero from "@/components/SheetHero";
 
 const WA_GROUP = "https://chat.whatsapp.com/DxqwQlqnkDY3P4npOcq8tg?s=cl&p=a&ilr=0";
 
@@ -8,45 +8,41 @@ interface Props { open: boolean; onOpenChange: (o: boolean) => void; }
 
 const CustomerServiceDialog = ({ open, onOpenChange }: Props) => (
   <Dialog open={open} onOpenChange={onOpenChange}>
-    <DialogContent className="max-w-sm p-0 gap-0 overflow-hidden shadow-none">
-      <div className="modal-heading">
-        <Button variant="ghost" onClick={() => onOpenChange(false)} className="absolute right-4 top-4 w-8 h-8 rounded-lg bg-card hover:bg-card flex items-center justify-center">
-          <X className="w-3.5 h-3.5" />
-        </Button>
-        <div className="relative">
-          <div className="w-10 h-10 rounded-lg bg-card flex items-center justify-center mb-2">
-            <Headphones className="w-5 h-5" />
-          </div>
-          <p className="text-[9px] uppercase tracking-normal text-foreground font-semibold">Bantuan</p>
-          <DialogTitle className="mt-2">Layanan Pelanggan</DialogTitle>
-          <p className="text-[10px] text-foreground mt-0.5">Tim kami siap membantu 24 jam</p>
+    <DialogContent className="max-w-md p-0 gap-0 overflow-hidden">
+      <SheetHero icon={Headphones} kicker="Pusat bantuan" title="Layanan BWOO" subtitle="Ada kendala? Tim kami siap membantu.">
+        <div className="flex items-center gap-2 rounded-2xl bg-primary-foreground/10 px-4 py-3 text-[12px]">
+          <span className="h-2 w-2 rounded-full bg-success animate-pulse" />
+          <span className="flex-1">Admin sedang online</span>
+          <Clock className="h-4 w-4 opacity-70" /> <span className="opacity-80">24 jam</span>
         </div>
-      </div>
-
-      <div className="bg-card p-4 space-y-2.5">
-        <a
-          href={WA_GROUP}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center gap-3 rounded-lg border border-border bg-secondary px-3.5 py-3 hover:bg-secondary transition-colors"
-        >
-          <div className="w-9 h-9 rounded-lg bg-secondary   text-foreground flex items-center justify-center shrink-0">
-            <Users className="w-4 h-4" />
+      </SheetHero>
+      <div className="space-y-3 p-5">
+        <a href={WA_GROUP} target="_blank" rel="noopener noreferrer"
+          className="group flex items-center gap-4 rounded-3xl bg-hero p-4 text-primary-foreground shadow-glow transition-transform hover:-translate-y-0.5">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-foreground/15"><Users className="h-6 w-6" /></div>
+          <div className="min-w-0 flex-1">
+            <p className="font-heading text-[15px]">Grup WhatsApp resmi</p>
+            <p className="text-[12px] opacity-80">Info update, promo & diskusi member</p>
           </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-[12px] font-bold text-foreground">Grup WhatsApp Resmi</p>
-            <p className="text-[10px] text-muted-foreground">Info update, promo & diskusi member</p>
-          </div>
-          <ExternalLink className="w-3.5 h-3.5 text-primary shrink-0" />
+          <ExternalLink className="h-5 w-5 opacity-80" />
         </a>
-
-
-        <div className="flex gap-2 rounded-lg bg-secondary border border-border px-3.5 py-2.5">
-          <ShieldAlert className="w-3.5 h-3.5 text-primary mt-0.5 shrink-0" />
-          <p className="text-[10px] text-muted-foreground leading-relaxed">
-            Staf kami <span className="font-semibold text-foreground">tidak pernah</span> meminta password, OTP, atau PIN.
+        <div className="grid grid-cols-3 gap-2 text-center">
+          {["Deposit", "Penarikan", "Akun"].map((t) => (
+            <div key={t} className="rounded-2xl bg-secondary px-2 py-3">
+              <p className="font-heading text-[12px] text-primary">{t}</p>
+              <p className="text-[10px] text-muted-foreground">Bantuan cepat</p>
+            </div>
+          ))}
+        </div>
+        <div className="flex gap-3 rounded-2xl border border-destructive/30 bg-destructive/5 p-4">
+          <ShieldAlert className="h-5 w-5 shrink-0 text-destructive" />
+          <p className="text-[12px] leading-relaxed text-muted-foreground">
+            Staf BWOO <span className="font-heading text-foreground">tidak pernah</span> meminta password, OTP, atau PIN kamu.
           </p>
         </div>
+        <button onClick={() => onOpenChange(false)} className="flex w-full items-center justify-center gap-1 py-2 text-[12px] text-muted-foreground">
+          Tutup <ChevronRight className="h-3.5 w-3.5" />
+        </button>
       </div>
     </DialogContent>
   </Dialog>

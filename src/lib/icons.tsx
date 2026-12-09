@@ -120,3 +120,7 @@ export const Zap = mk(P.Lightning);
 export const Moon = mk(P.Moon);
 export const Sun = mk(P.Sun);
 export const Globe = mk(P.Globe);
+export const Watch = mk(P.Watch);
+export const BatteryCharging = mk(P.BatteryCharging);
+export const Earbuds = mk(P.Headphones);
+export const Speaker = mk(P.SpeakerHifi);

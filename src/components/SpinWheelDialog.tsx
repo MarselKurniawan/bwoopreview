@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
+import SheetHero from '@/components/SheetHero';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
@@ -78,12 +79,14 @@ const SpinWheelDialog = ({ open, onOpenChange, onSuccess }: Props) => {
   const slice = 360 / Math.max(rewards.length, 1);
   return (
     <Dialog open={open} onOpenChange={value => { if (!busy.current) onOpenChange(value); }}>
-      <DialogContent className="w-[calc(100%-2rem)] max-w-md max-h-[90dvh] overflow-y-auto p-5 border-border">
-        <DialogHeader className="text-center">
-          <DialogTitle className="flex items-center justify-center gap-2 text-xl"><RotateCw className="h-5 w-5 text-primary" />Roda Keberuntungan</DialogTitle>
-          <DialogDescription>1 putaran untuk setiap teman undangan yang membeli produk.</DialogDescription>
-        </DialogHeader>
-        <p className="flex items-center justify-center gap-2 text-sm text-primary"><Ticket className="h-4 w-4" />{ticketCount} putaran tersedia</p>
+      <DialogContent className="max-w-md p-0 gap-0 overflow-y-auto">
+        <SheetHero icon={RotateCw} kicker="Putaran hadiah" title="Roda Hadiah" subtitle="1 putaran untuk tiap teman undangan yang membeli produk.">
+          <div className="flex items-center justify-between rounded-2xl bg-primary-foreground/10 px-4 py-3">
+            <span className="flex items-center gap-2 text-[12px]"><Ticket className="h-4 w-4" /> Tiket kamu</span>
+            <span className="font-heading text-[22px] text-[hsl(var(--highlight))]">{ticketCount}</span>
+          </div>
+        </SheetHero>
+        <div className="p-5">
         {loading ? <Loader2 className="h-8 w-8 animate-spin mx-auto my-16 text-primary" /> : error ? (
           <div className="text-center py-10 space-y-3"><p>Hadiah belum bisa dimuat.</p><Button variant="outline" onClick={() => void load()}>Coba lagi</Button></div>
         ) : rewards.length === 0 ? <p className="text-center py-12 text-muted-foreground">Hadiah belum tersedia.</p> : (
@@ -105,12 +108,13 @@ const SpinWheelDialog = ({ open, onOpenChange, onSuccess }: Props) => {
               </svg>
               <RotateCw className="lucky-wheel-center" aria-hidden="true" />
             </div>
-            <div className="min-h-16 flex flex-col justify-center text-center" aria-live="polite">
+            <div className="my-3 min-h-16 flex flex-col justify-center rounded-2xl bg-secondary p-3 text-center" aria-live="polite">
               {result ? <><p className="text-xs text-muted-foreground">Hadiah kamu</p><p className="text-xl font-bold text-success break-words">{result.amount > 0 ? formatCurrency(result.amount) : result.label}</p>{result.amount === 0 && <p className="text-xs text-muted-foreground">Hubungi admin untuk klaim.</p>}</> : <p className="text-sm text-muted-foreground">{spinning ? 'Roda sedang berputar…' : ticketCount === 0 ? 'Belum ada putaran tersedia' : 'Semoga beruntung!'}</p>}
             </div>
-            <Button className="w-full h-11" disabled={spinning || !ticket} onClick={() => void spin()}><RotateCw className={spinning ? 'h-4 w-4 mr-2 animate-spin' : 'h-4 w-4 mr-2'} />{spinning ? 'Berputar…' : result ? 'Putar Lagi' : 'Putar Roda'}</Button>
+            <Button className="w-full h-12 rounded-2xl text-[14px]" disabled={spinning || !ticket} onClick={() => void spin()}><RotateCw className={spinning ? 'h-4 w-4 mr-2 animate-spin' : 'h-4 w-4 mr-2'} />{spinning ? 'Berputar…' : result ? 'Putar Lagi' : 'Putar Roda'}</Button>
           </>
         )}
+        </div>
       </DialogContent>
     </Dialog>
   );
