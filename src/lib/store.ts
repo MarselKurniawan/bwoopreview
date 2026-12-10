@@ -129,53 +129,8 @@ export const updateUserById = (userId: string, updates: Partial<User>): void => 
   }
 };
 
-// Add commission to referrer when downline invests
-export const processReferralCommission = (investorId: string, investAmount: number): void => {
-  const allUsers = getAllUsers();
-  const investor = allUsers.find(u => u.id === investorId);
-  
-  if (!investor || !investor.referredBy) return;
-  
-  const referrer = allUsers.find(u => u.referralCode === investor.referredBy);
-  if (!referrer) return;
-  
-  const commissionRate = getCommissionRate(referrer.vipLevel);
-  const commission = Math.floor(investAmount * commissionRate);
-  
-  // Update referrer balance and stats
-  const referrerIdx = allUsers.findIndex(u => u.id === referrer.id);
-  allUsers[referrerIdx].balance += commission;
-  allUsers[referrerIdx].teamIncome += commission;
-  allUsers[referrerIdx].totalIncome += commission;
-  saveAllUsers(allUsers);
-  
-  // Add commission transaction for referrer
-  const transactions = getTransactions(referrer.id);
-  transactions.unshift({
-    id: generateId(),
-    userId: referrer.id,
-    type: 'commission',
-    amount: commission,
-    status: 'success',
-    date: new Date().toISOString(),
-    description: `Komisi ${(commissionRate * 100).toFixed(0)}% dari investasi ${investor.name}`,
-  });
-  saveTransactions(referrer.id, transactions);
-  
-  // Update team member earnings
-  const teamMembers = getTeamMembers(referrer.id);
-  const memberIdx = teamMembers.findIndex(m => m.id === investorId);
-  if (memberIdx !== -1) {
-    teamMembers[memberIdx].totalEarnings += commission;
-    saveTeamMembers(referrer.id, teamMembers);
-  }
-  
-  // Update current user if they are the referrer
-  const currentUser = getCurrentUser();
-  if (currentUser && currentUser.id === referrer.id) {
-    saveUser(allUsers[referrerIdx]);
-  }
-};
+// Purchase commissions are disabled in both live and legacy demo paths.
+export const processReferralCommission = (_investorId: string, _investAmount: number): void => {};
 
 // Register new user
 export const registerUser = (name: string, email: string, password: string, referredBy?: string): User => {

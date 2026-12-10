@@ -17,14 +17,14 @@ export interface MultiLevelTeam {
 
 // Commission rates by level (on purchase)
 export const COMMISSION_RATES = {
-  A: 10, // 10%
-  B: 2,  // 2%
-  C: 1,  // 1%
+  A: 0, // retired
+  B: 0, // retired
+  C: 0, // retired
 };
 
 // Rabat rates by level (on daily profit)
 export const RABAT_RATES = {
-  A: 5, // 5%
+  A: 8, // 8%
   B: 2, // 2%
   C: 1, // 1%
 };

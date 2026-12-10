@@ -1,3 +1,4 @@
+import QuickActionGrid from "@/components/QuickActionGrid";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -148,17 +149,6 @@ const Home = () => {
     supabase.from("news_articles").select("id,title,summary,body,image_url,published_at").eq("is_active", true).order("published_at", { ascending: false }).order("id").then(({ data }) => setNews((data ?? []) as NewsItem[]));
   }, []);
 
-  const quickActions = [
-    { icon: CalendarCheck, label: "Check-in Harian", action: () => setCheckinOpen(true) },
-    { icon: RotateCw, label: "Roda Hadiah", action: () => setSpinOpen(true) },
-    { icon: Ticket, label: "Kode Voucher", action: () => setCouponOpen(true) },
-    { icon: Share2, label: "Undang Teman", action: () => navigate("/team") },
-    { icon: Wallet, label: "Deposit", action: () => setRechargeOpen(true) },
-    { icon: ArrowUpFromLine, label: "Tarik Dana", action: () => setWithdrawOpen(true) },
-    { icon: Download, label: "Unduh App", action: () => setDownloadOpen(true) },
-    { icon: WhatsAppIcon, label: "Layanan", action: () => window.open("https://wa.me/6281234567890", "_blank") },
-    { icon: BookOpen, label: "Tentang Kami", action: () => navigate("/profile?action=company") },
-  ];
   const numTint = ["text-success bg-success-light", "text-primary bg-secondary", "text-destructive bg-destructive/10"];
 
   return (
@@ -222,15 +212,7 @@ const Home = () => {
         <h2 className="font-heading text-[16px] text-foreground">Akses cepat</h2>
         <span className="h-[3px] w-10 rounded-full bg-primary" />
       </div>
-      <div className="grid grid-cols-2 gap-2.5">
-        {quickActions.map((a) => (
-          <button key={a.label} onClick={a.action} className="rounded-2xl bg-card shadow-card p-3 flex items-center gap-3 text-left hover:-translate-y-0.5 transition-transform">
-            <div className="w-10 h-10 shrink-0 rounded-xl bg-secondary text-primary flex items-center justify-center"><a.icon className="w-5 h-5" /></div>
-            <span className="flex-1 min-w-0 text-[13px] text-foreground leading-tight">{a.label}</span>
-            <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
-          </button>
-        ))}
-      </div>
+      <QuickActionGrid />
 
       {/* NEWS */}
       <div className="mt-6 flex items-center justify-between mb-2.5">

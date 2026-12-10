@@ -1,3 +1,4 @@
+import { phoneVariants } from "../_shared/phone.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
@@ -56,7 +57,7 @@ Deno.serve(async (req) => {
       new Response(JSON.stringify({ success: false, code, error }), {
         status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
-    const variants = Array.from(new Set([phone, cleanPhone, cleanPhone.replace(/^62/, "0"), cleanPhone.replace(/^0/, "62")]));
+    const variants = phoneVariants(phone);
     const { data: profile } = await supabaseAdmin
       .from("profiles").select("id, user_id, email").in("phone", variants).limit(1).maybeSingle();
 

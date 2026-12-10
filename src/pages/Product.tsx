@@ -78,10 +78,10 @@ const ProductPage = () => {
   };
 
   const tabs = [
-    { id: "smartwatch", label: "Smart Watch", icon: Watch },
-    { id: "powerbank", label: "Powerbank", icon: BatteryCharging },
-    { id: "earbuds", label: "Earbuds", icon: Earbuds },
-    { id: "speaker", label: "Speaker", icon: Speaker },
+    { id: "smartwatch", label: "Smart Watch", icon: Watch, tone: "sky" },
+    { id: "powerbank", label: "Powerbank", icon: BatteryCharging, tone: "emerald" },
+    { id: "earbuds", label: "Earbuds", icon: Earbuds, tone: "amber" },
+    { id: "speaker", label: "Speaker", icon: Speaker, tone: "violet" },
   ];
 
   const activeFiltersCount =
@@ -118,9 +118,8 @@ const ProductPage = () => {
             {tabs.map(t => {
               const active = activeCategory === t.id;
               return (
-                <button key={t.id} onClick={() => setActiveCategory(t.id)} aria-pressed={active}
-                  className={cn("shrink-0 flex items-center gap-1.5 h-11 px-5 rounded-full border text-[12px] font-heading transition-all",
-                    active ? "border-primary bg-hero text-primary-foreground shadow-glow" : "border-border bg-card/90 text-foreground shadow-card hover:border-primary/40 hover:text-primary")}>
+                <button key={t.id} onClick={() => setActiveCategory(t.id)} aria-pressed={active} data-tone={t.tone}
+                  className={cn("catalog-tab shrink-0 flex items-center gap-1.5 h-11 px-5 rounded-full border text-[12px] font-heading transition-all")}>
                   <t.icon className="w-4 h-4" /> {t.label}
                 </button>
               );

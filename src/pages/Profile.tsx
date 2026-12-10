@@ -1,3 +1,4 @@
+import QuickActionGrid from "@/components/QuickActionGrid";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
@@ -95,21 +96,6 @@ const Profile = () => {
 
   const uid = profile.user_id.slice(0, 6).toUpperCase();
 
-  const menuItems = [
-    { icon: ClipboardList, label: "Pesanan", action: () => navigate("/account") },
-    { icon: Receipt, label: "Tagihan", action: () => openHistory("all", "Riwayat Keuangan") },
-    { icon: Medal, label: "VIP", action: () => setReferralOpen(true) },
-    { icon: Users, label: "Tim Saya", action: () => navigate("/team") },
-    { icon: Share2, label: "Undang Teman", action: () => setReferralOpen(true) },
-    { icon: ArrowDownToLine, label: "Riwayat Deposit", action: () => openHistory("deposit", "Riwayat Deposit") },
-    { icon: ArrowUpFromLine, label: "Riwayat Penarikan", action: () => openHistory("withdraw", "Riwayat Penarikan") },
-    { icon: Landmark, label: "Akun Bank", action: () => setBankDialogOpen(true) },
-    { icon: Lock, label: "Ganti Password", action: () => openProfileDialog("password") },
-    { icon: Headphones, label: "Layanan", action: () => setCsOpen(true) },
-    { icon: Building2, label: "Profil Perusahaan", action: () => setCompanyDialogOpen(true) },
-    { icon: FileText, label: "Legalitas", action: () => setLegalityDialogOpen(true) },
-  ];
-  const numTint = ["text-success bg-success/10", "text-primary bg-secondary", "text-destructive bg-destructive/10"];
 
   return (
     <div className="min-h-screen px-3 pb-10 pt-4 space-y-4">
@@ -174,16 +160,7 @@ const Profile = () => {
           <h2 className="font-heading text-[16px] text-foreground">Menu akun</h2>
           <span className="h-[3px] w-10 rounded-full bg-primary" />
         </div>
-        <div className="grid grid-cols-3 gap-2">
-          {menuItems.map((m, i) => (
-            <button key={m.label} onClick={m.action}
-              className="relative flex min-h-[84px] flex-col items-center justify-center gap-1.5 rounded-xl bg-card px-2 pb-3 pt-5 shadow-card transition-transform hover:-translate-y-0.5">
-              <span className={`absolute left-2 top-2 rounded-md px-1.5 py-0.5 text-[9px] ${numTint[i % 3]}`}>{String(i + 1).padStart(2, "0")}</span>
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-secondary text-primary"><m.icon className="h-4 w-4" /></span>
-              <span className="text-center text-[11px] leading-tight text-foreground">{m.label}</span>
-            </button>
-          ))}
-        </div>
+        <QuickActionGrid />
       </div>
 
       {isAdmin && (

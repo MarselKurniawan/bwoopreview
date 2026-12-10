@@ -8,8 +8,7 @@ const corsHeaders = {
 
 const CYCLE_MS = 24 * 60 * 60 * 1000;
 
-// Rates harus sama dgn process-referral
-const RABAT_RATES: Record<string, number> = { A: 0.05, B: 0.03, C: 0.02 };
+// Rebate distribution is part of claim_investment_atomic, never a separate balance write.
 
 interface Investment {
   id: string;
@@ -82,8 +81,7 @@ serve(async (req) => {
       totalPaid += amount;
       users.add(inv.user_id);
 
-      // Bayar rabat ke upline (Level A/B/C)
-      await processRabatChain(admin, inv.user_id, amount);
+      // The claim RPC credits Level A/B/C rebates atomically with the profit.
     }
 
     return new Response(
@@ -99,49 +97,3 @@ serve(async (req) => {
   }
 });
 
-async function processRabatChain(admin: any, userId: string, dailyProfit: number) {
-  const levels: Array<"A" | "B" | "C"> = ["A", "B", "C"];
-  let current = userId;
-
-  const { data: investor } = await admin.from("profiles").select("name").eq("user_id", userId).single();
-  const investorName = investor?.name || "User";
-
-  for (let i = 0; i < 3; i++) {
-    const { data: cur } = await admin
-      .from("profiles")
-      .select("referred_by")
-      .eq("user_id", current)
-      .single();
-    if (!cur?.referred_by) break;
-
-    const { data: upline } = await admin
-      .from("profiles")
-      .select("user_id,balance,rabat_income,total_income")
-      .eq("referral_code", cur.referred_by)
-      .single();
-    if (!upline) break;
-
-    const rate = RABAT_RATES[levels[i]];
-    const reward = Math.floor(dailyProfit * rate);
-    if (reward > 0) {
-      await admin
-        .from("profiles")
-        .update({
-          balance: Number(upline.balance) + reward,
-          rabat_income: Number(upline.rabat_income || 0) + reward,
-          total_income: Number(upline.total_income || 0) + reward,
-        })
-        .eq("user_id", upline.user_id);
-
-      await admin.from("transactions").insert({
-        user_id: upline.user_id,
-        type: "rabat",
-        amount: reward,
-        status: "success",
-        description: `Rabat Level ${levels[i]} (${(rate * 100).toFixed(0)}%) dari profit harian ${investorName}`,
-      });
-    }
-
-    current = upline.user_id;
-  }
-}

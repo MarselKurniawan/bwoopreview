@@ -134,21 +134,9 @@ export const formatCurrency = (amount: number): string => {
   }).format(amount);
 };
 
-// Commission rates by tier (on purchase)
-// Tier A (VIP 3+) = 10%, Tier B (VIP 2) = 3%, Tier C (VIP 1) = 2%
-export const getCommissionRate = (vipLevel: number): number => {
-  if (vipLevel >= 3) return 0.10; // Tier A - 10%
-  if (vipLevel === 2) return 0.03; // Tier B - 3%
-  return 0.02; // Tier C - 2%
-};
-
-// Rabat rates by tier (on daily profit)
-// Tier A (VIP 3+) = 5%, Tier B (VIP 2) = 3%, Tier C (VIP 1) = 2%
-export const getRabatRate = (vipLevel: number): number => {
-  if (vipLevel >= 3) return 0.05; // Tier A - 5%
-  if (vipLevel === 2) return 0.03; // Tier B - 3%
-  return 0.02; // Tier C - 2%
-};
+// Purchase commissions are retired; preserve helper compatibility for older callers.
+export const getCommissionRate = (_vipLevel: number): number => 0;
+export const getRabatRate = (vipLevel: number): number => vipLevel >= 3 ? 0.08 : vipLevel === 2 ? 0.02 : 0.01;
 
 // Get tier label based on VIP level
 export const getTierLabel = (vipLevel: number): string => {
@@ -157,56 +145,10 @@ export const getTierLabel = (vipLevel: number): string => {
   return 'C';
 };
 
-// Process referral commission when user invests (via Edge Function to bypass RLS)
-export const processReferralCommission = async (userId: string, investAmount: number, unitAmount?: number): Promise<void> => {
-  try {
-    const { data, error } = await supabase.functions.invoke('process-referral', {
-      body: {
-        userId,
-        amount: investAmount,
-        unit_amount: unitAmount ?? investAmount,
-        type: 'commission'
-      }
-    });
+// Compatibility no-ops: commission is disabled, and rebates are paid by the atomic claim RPC.
+export const processReferralCommission = async (_userId: string, _investAmount: number, _unitAmount?: number): Promise<void> => {};
+export const processReferralRabat = async (_userId: string, _dailyProfit: number): Promise<void> => {};
 
-    if (error) {
-      console.error('Error calling process-referral function:', error);
-      return;
-    }
-
-    if (data?.reward > 0) {
-      console.log(`Commission processed: ${data.reward} for ${data.referrerName}`);
-    }
-  } catch (error) {
-    console.error('Error processing referral commission:', error);
-  }
-};
-
-// Process rabat when user claims daily income (via Edge Function to bypass RLS)
-export const processReferralRabat = async (userId: string, dailyProfit: number): Promise<void> => {
-  // Locked-contract accruals credit 0 — no rabat to distribute
-  if (!userId || !Number(dailyProfit) || Number(dailyProfit) <= 0) return;
-  try {
-    const { data, error } = await supabase.functions.invoke('process-referral', {
-      body: {
-        userId,
-        amount: dailyProfit,
-        type: 'rabat'
-      }
-    });
-
-    if (error) {
-      console.error('Error calling process-referral function:', error);
-      return;
-    }
-
-    if (data?.reward > 0) {
-      console.log(`Rabat processed: ${data.reward} for ${data.referrerName}`);
-    }
-  } catch (error) {
-    console.error('Error processing referral rabat:', error);
-  }
-};
 
 // Profile functions
 export const getProfile = async (userId: string): Promise<Profile | null> => {

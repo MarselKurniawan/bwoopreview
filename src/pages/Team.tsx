@@ -5,7 +5,7 @@ import { Users, Copy, Link2, Medal } from "@/lib/icons";
 import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 import { useAuth } from "@/hooks/useAuth";
 import { formatCurrency } from "@/lib/database";
-import { getMultiLevelTeam, MultiLevelTeam, COMMISSION_RATES, RABAT_RATES } from "@/lib/teamUtils";
+import { getMultiLevelTeam, MultiLevelTeam, RABAT_RATES } from "@/lib/teamUtils";
 import { useVipTitles } from "@/hooks/useVipTitles";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -81,9 +81,9 @@ const Team = () => {
         <div className="mt-3 grid grid-cols-2 gap-3"><Button disabled={!referralCode} onClick={() => copy(referralLink, "Tautan undangan")} className="rounded-lg normal-case tracking-normal"><Copy />Salin tautan</Button><Button disabled={!referralCode} variant="secondary" onClick={shareWhatsApp} className="rounded-lg normal-case tracking-normal"><WhatsAppIcon size={16} />WhatsApp</Button></div>
       </section>
       <section className="border-y border-border py-5">
-        <h2 className="text-lg">Reward tim</h2>
-        <div className="mt-4 grid grid-cols-3 divide-x divide-border">{(["A", "B", "C"] as const).map(level => <div key={level} className="px-2 first:pl-0"><p className="text-xs text-muted-foreground">Level {level}</p><p className="mt-2 font-heading text-xl text-primary">{COMMISSION_RATES[level]}%</p><p className="mt-1 text-xs text-muted-foreground">Pembelian</p><p className="mt-2 text-xs">Rabat {RABAT_RATES[level]}% harian</p></div>)}</div>
-        <p className="mt-4 text-xs leading-relaxed text-muted-foreground">Tingkatan VIP ditetapkan admin. <Link to="/commission-history" className="text-primary underline underline-offset-2">Lihat komisi & rabat</Link></p>
+        <h2 className="text-lg">Rabat harian 3 tingkat</h2>
+        <div className="mt-4 grid grid-cols-3 divide-x divide-border">{(["A", "B", "C"] as const).map(level => <div key={level} className="px-2 first:pl-0"><p className="text-xs text-muted-foreground">Level {level}</p><p className="mt-2 font-heading text-xl text-primary">{RABAT_RATES[level]}%</p><p className="mt-1 text-xs text-muted-foreground">Dari profit harian</p></div>)}</div>
+        <p className="mt-4 text-xs leading-relaxed text-muted-foreground">Tingkatan VIP ditetapkan admin. <Link to="/commission-history" className="text-primary underline underline-offset-2">Lihat riwayat rabat</Link></p>
       </section>
       <section className="pt-7">
         <div className="flex items-center justify-between"><h2 className="text-xl">Anggota tim</h2><span className="text-sm text-muted-foreground">{team.total} anggota</span></div>

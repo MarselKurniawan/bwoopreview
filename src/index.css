@@ -218,3 +218,15 @@
 .modal-section > .modal-flat-panel { border: 0; border-radius: 0; padding: 0; box-shadow: none; background: transparent; }
 .modal-shell .modal-footer { flex-shrink: 0; padding: 16px 22px max(16px, env(safe-area-inset-bottom)); border-top: 1px solid hsl(var(--border)); background: hsl(var(--card)); }
 @media (prefers-reduced-motion: reduce) { .modal-shell { animation: none !important; transition: none; } }
+
+@layer components {
+  .catalog-tab { --category: 199 89% 48%; border-color: hsl(var(--category) / .45); background: hsl(var(--card)); color: hsl(var(--foreground)); }
+  .catalog-tab[data-tone="emerald"] { --category: 160 84% 39%; }
+  .catalog-tab[data-tone="amber"] { --category: 38 92% 50%; }
+  .catalog-tab[data-tone="violet"] { --category: 258 90% 66%; }
+  .catalog-tab svg { color: hsl(var(--category)); }
+  .catalog-tab[aria-pressed="true"] { background: hsl(var(--category)); color: #fff; border-color: hsl(var(--category)); box-shadow: 0 4px 18px hsl(var(--category) / .4); }
+  .catalog-tab[aria-pressed="true"] svg { color: inherit; }
+  .catalog-tab[data-tone="amber"][aria-pressed="true"] { color: #211700; }
+  .verification-challenge { background-color: hsl(var(--secondary)); background-image: repeating-linear-gradient(18deg, transparent 0 6px, hsl(var(--primary) / .16) 7px 8px); user-select: none; }
+}

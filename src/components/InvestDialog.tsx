@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { Product, formatCurrency, createInvestment, createTransaction, updateProfile, processReferralCommission, getUserProductInvestmentCount } from "@/lib/database";
+import { Product, formatCurrency, createInvestment, createTransaction, updateProfile, getUserProductInvestmentCount } from "@/lib/database";
 import { useAuth } from "@/hooks/useAuth";
 import { userFriendlyError } from "@/lib/utils";
 import { TrendingUp, CheckCircle2, Minus, Plus, Lock, X, Wallet, Sparkles } from "@/lib/icons";
@@ -155,7 +155,7 @@ const InvestDialog = ({ open, onOpenChange, product, balance, onSuccess }: Inves
       });
 
       // Process referral commission for upline (commission on purchase)
-      await processReferralCommission(user.id, totalPrice, product.price);
+      // Purchase commission is disabled; spin-ticket rewards remain independent.
 
       setIsLoading(false);
       setSuccess(true);

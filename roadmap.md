@@ -7,3 +7,9 @@
 - [x] Ubah tab Produk menjadi pill biru seperti referensi.
 - [x] Hapus tombol pesan dan sidebar menu dari header.
 - [x] Jalankan tes aturan penarikan dan periksa seluruh halaman yang diubah di desktop/mobile serta dua tema.
+- [ ] Apply distinct category colors with active glow.
+- [ ] Disable future purchase commissions and unify daily rebates at 8% / 2% / 1%, including team and history.
+- [ ] Normalize phone input, add refreshable registration verification, and reduce auth typography.
+- [ ] Mirror Home and Profile through one shared nine-item menu.
+- [ ] Exercise revised screens and reward rules, then save changes.
+- [ ] Update ten payment secrets — waiting for secure user entry; previous form was cancelled.
