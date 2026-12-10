@@ -10,3 +10,7 @@
 # Page composition
 - Keep the public landing independent from the signed-in Home; welcome-page changes must not replace account dashboard content.
 - Use the shared modal-shell and modal-heading styles with semantic colors for all dialogs; consistent surfaces and tab treatments must work in both themes without altering transaction logic.
+
+- Share CompanyStory between the public About page and account dialog so both use one brand presentation without invented office photos.
+- Grant admin spin tickets through the role-checked, request-idempotent admin_grant_spin_tickets RPC; do not grant from client inserts.
+- Keep the withdrawal amount, automatic tier, summary and submit action in one native modal scroll surface so short screens cannot hide fields.

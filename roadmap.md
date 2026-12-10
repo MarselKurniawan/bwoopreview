@@ -3,7 +3,7 @@
 - [x] Periksa Beranda dan modal akun, deposit, penarikan, serta riwayat dalam tema terang dan gelap.
 - [x] Rancang ulang halaman login dan daftar mengikuti referensi robot berwarna biru.
 - [x] Rancang ulang total halaman Aset tanpa mengubah fungsi klaim dan riwayat.
-- [x] Ganti desain penarikan, sediakan dua pilihan nominal, dan terapkan pajak 12% sampai Rp200.000 serta 10% di atasnya.
+- [x] Ganti desain penarikan, terapkan rentang otomatis dengan pajak 12% sampai Rp200.000 serta 8% di atasnya.
 - [x] Ubah tab Produk menjadi pill biru seperti referensi.
 - [x] Hapus tombol pesan dan sidebar menu dari header.
 - [x] Jalankan tes aturan penarikan dan periksa seluruh halaman yang diubah di desktop/mobile serta dua tema.
@@ -13,3 +13,10 @@
 - [x] Mirror Home and Profile through one shared nine-item menu.
 - [x] Exercise revised screens and reward rules, then save changes.
 - [ ] Update 10 rahasia pembayaran (Inipay, MitePay, PayLabs) — ditunda atas permintaan pengguna; buka form aman kapan pun diminta.
+
+- [x] Otomatiskan jenis penarikan dan pastikan semua isinya dapat digulir.
+- [x] Ganti total Tentang Kami di menu akun dan halaman informasi.
+- [x] Tambahkan pemberian tiket roda hadiah melalui admin dan verifikasi aksesnya.
+
+- [x] Pasang logo kiriman pengguna di aplikasi dan ikon situs.
+- [x] Pulihkan akses tambah rekening di Profil dan penarikan, lalu uji penyimpanannya.

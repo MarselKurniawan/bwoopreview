@@ -3,7 +3,6 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { getBankAccounts, createBankAccount, deleteBankAccount, BankAccount } from "@/lib/database";
@@ -109,18 +108,18 @@ const BankAccountDialog = ({ open, onOpenChange, onSuccess }: BankAccountDialogP
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[95vw] max-w-md max-h-[88vh] p-0 gap-0 overflow-hidden shadow-none flex flex-col">
+      <DialogContent className="w-[95vw] max-w-md max-h-[88dvh] p-0 gap-0 block overflow-x-hidden overflow-y-auto overscroll-contain">
         {/* Editorial header */}
         <div className="modal-heading">
           <div className="relative">
             <p className="text-[9px] uppercase tracking-normal text-foreground font-semibold">Metode Penarikan</p>
             <DialogTitle className="mt-2">Akun Bank & E-Wallet</DialogTitle>
-            <p className="text-[10px] text-foreground mt-0.5">Kelola tujuan penarikan dana kamu</p>
+            <DialogDescription className="text-[10px] text-foreground mt-0.5">Kelola tujuan penarikan dana kamu</DialogDescription>
           </div>
         </div>
 
-        <div className="flex-1 overflow-hidden flex flex-col gap-3 bg-card px-4 pt-4 pb-4 mt-0 rounded-none relative">
-          <ScrollArea className="flex-1 max-h-[220px]">
+        <div className="flex flex-col gap-3 bg-card px-4 pt-4 pb-4 mt-0 rounded-none relative">
+          <div>
             <div className="space-y-2 pr-3">
               {accounts.length === 0 ? (
                 <div className="text-center py-8">
@@ -147,7 +146,7 @@ const BankAccountDialog = ({ open, onOpenChange, onSuccess }: BankAccountDialogP
                 </div>
               ))}
             </div>
-          </ScrollArea>
+          </div>
 
           {isAdding ? (
             <div className="space-y-3 border-t border-border pt-3">
@@ -187,12 +186,12 @@ const BankAccountDialog = ({ open, onOpenChange, onSuccess }: BankAccountDialogP
                 </Popover>
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-muted-foreground">{accountType === "bank" ? "Nomor Rekening" : "Nomor HP/ID"}</Label>
-                <Input value={accountNumber} onChange={(e) => setAccountNumber(e.target.value)} placeholder="Masukkan nomor" className="rounded-lg border-border bg-card h-10 text-[12px]" />
+                <Label htmlFor="bank-account-number" className="text-xs font-medium text-muted-foreground">{accountType === "bank" ? "Nomor Rekening" : "Nomor HP/ID"}</Label>
+                <Input id="bank-account-number" inputMode="numeric" value={accountNumber} onChange={(e) => setAccountNumber(e.target.value)} placeholder="Masukkan nomor" className="rounded-lg border-border bg-card h-10 text-[12px]" />
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-muted-foreground">Nama Pemilik</Label>
-                <Input value={accountName} onChange={(e) => setAccountName(e.target.value)} placeholder="Nama sesuai rekening" className="rounded-lg border-border bg-card h-10 text-[12px]" />
+                <Label htmlFor="bank-account-name" className="text-xs font-medium text-muted-foreground">Nama Pemilik</Label>
+                <Input id="bank-account-name" value={accountName} onChange={(e) => setAccountName(e.target.value)} placeholder="Nama sesuai rekening" className="rounded-lg border-border bg-card h-10 text-[12px]" />
               </div>
               <div className="flex gap-2 pt-1">
                 <Button className="flex-1 h-10 rounded-lg bg-secondary   text-foreground text-[11px] font-bold" onClick={handleAddAccount}>

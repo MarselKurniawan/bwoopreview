@@ -1,41 +1,16 @@
-import LegalLayout from "@/components/LegalLayout";
+import { Link } from "react-router-dom";
+import { ArrowLeft } from "@/lib/icons";
+import CompanyStory from "@/components/CompanyStory";
 
 const About = () => (
-  <LegalLayout title="Tentang BWOO">
-    <p>
-      <strong>BWOO</strong> adalah perusahaan daur ulang sampah global yang mengubah
-      limbah sulit terurai — kemasan, plastik, dan sisa rumah tangga — menjadi bahan baku baru.
-      Melalui platform ini, mitra terdaftar dapat mengikuti program pengelolaan limbah bersama kami.
-      Semua bentuk partisipasi mengandung risiko dan tidak disertai jaminan hasil.
-    </p>
-
-    <h2>Visi</h2>
-    <p>Menghilangkan konsep "sampah" — semua material bisa didaur ulang dan bernilai kembali.</p>
-
-    <h2>Misi</h2>
-    <ul>
-      <li>Mengolah limbah rumah tangga & industri menjadi bahan baku sirkular.</li>
-      <li>Membuka partisipasi mitra dalam program daur ulang secara transparan.</li>
-      <li>Membangun komunitas peduli lingkungan lewat sistem referral berjenjang.</li>
-    </ul>
-
-    <h2>Profil Perusahaan</h2>
-    <ul>
-      <li><strong>Nama Brand:</strong> BWOO</li>
-      <li><strong>Bidang Usaha:</strong> Pengelolaan &amp; Daur Ulang Limbah</li>
-      <li><strong>Tahun Berdiri:</strong> 2001</li>
-      <li><strong>Alamat Operasional:</strong> Jakarta, Indonesia (Kantor Regional)</li>
-      <li><strong>Email Resmi:</strong> support@terracycle.id</li>
-      <li><strong>Layanan Pelanggan:</strong> 24 Jam via WhatsApp</li>
-    </ul>
-
-    <h2>Komitmen Kami</h2>
-    <p>
-      BWOO berkomitmen menjaga keamanan data pengguna, kelancaran proses deposit dan penarikan,
-      serta transparansi program daur ulang. Kami tidak akan pernah meminta password, OTP, atau PIN
-      bank Anda melalui saluran apapun.
-    </p>
-  </LegalLayout>
+  <main className="min-h-screen bg-background px-4 py-6 text-foreground">
+    <div className="mx-auto max-w-2xl">
+      <Link to="/" className="mb-5 inline-flex items-center gap-2 text-sm text-primary"><ArrowLeft className="h-4 w-4" /> Kembali ke beranda</Link>
+      <h1 className="sr-only">Tentang BWOO</h1>
+      <div className="overflow-hidden rounded-[2rem] border border-border bg-card shadow-card"><CompanyStory /></div>
+      <nav className="mt-6 flex flex-wrap justify-center gap-5 text-xs text-muted-foreground"><Link to="/contact">Layanan</Link><Link to="/privacy-policy">Privasi</Link><Link to="/terms-of-service">Ketentuan</Link></nav>
+    </div>
+  </main>
 );
 
 export default About;

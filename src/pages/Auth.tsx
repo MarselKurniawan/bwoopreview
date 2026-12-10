@@ -12,7 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { userFriendlyError } from "@/lib/utils";
 import { RotateCw, ArrowLeft, ArrowRight, Eye, EyeOff, Gift, Loader2, Lock, Phone, ShieldCheck, TrendingUp, Users } from "@/lib/icons";
 import { z } from "zod";
-import brandLogo from "@/assets/logo.png";
+import brandLogo from "@/assets/bwoo-wordmark.png.asset.json";
 import authHero from "@/assets/apptronik-1.jpeg";
 
 const phoneSchema = z
@@ -170,7 +170,7 @@ const Auth = () => {
       <div className="relative mx-auto flex min-h-screen w-full max-w-md flex-col px-4 py-5 sm:justify-center">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3 rounded-2xl border border-card/60 bg-card/80 px-3 py-2 shadow-card backdrop-blur-md">
-            <img src={brandLogo} alt="BWOO" className="h-9 w-9 object-contain" />
+            <img src={brandLogo.url} alt="BWOO" className="h-7 w-28 object-contain" />
             <div>
               <p className="font-heading text-[15px] tracking-[0.08em] text-foreground">BWOO</p>
               <p className="text-[8px] tracking-[0.18em] text-primary">INNOVATE · AUTOMATE · GROW</p>

@@ -154,6 +154,12 @@ const Profile = () => {
         </div>
       </div>
 
+      <button onClick={() => setBankDialogOpen(true)} className="flex w-full items-center gap-3 rounded-2xl border border-primary/20 bg-card p-4 text-left shadow-card">
+        <span className="rounded-xl bg-secondary p-3 text-primary"><Landmark className="h-5 w-5" /></span>
+        <span className="flex-1"><span className="block text-sm font-semibold">Rekening & E-Wallet</span><span className="mt-1 block text-xs text-muted-foreground">Tambah atau kelola tujuan penarikan</span></span>
+        <ChevronRight className="h-4 w-4 text-primary" />
+      </button>
+
       {/* Menu grid */}
       <div>
         <div className="mb-2.5 flex items-center gap-2">

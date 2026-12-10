@@ -1,7 +1,7 @@
+import BankAccountDialog from "@/components/BankAccountDialog";
 import { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { createTransaction, updateProfile, getBankAccounts, formatCurrency, BankAccount } from "@/lib/database";
@@ -17,24 +17,10 @@ interface WithdrawDialogProps {
   onSuccess: () => void;
 }
 
-const withdrawalOptions = [
-  {
-    tier: "regular",
-    title: "50.000 - 200.000",
-    description: "Pajak 12%",
-    amount: 50_000,
-  },
-  {
-    tier: "large",
-    title: ">201.000",
-    description: "Pajak 8%",
-    amount: 200_001,
-  },
-] as const;
-
 const WithdrawDialog = ({ open, onOpenChange, balance, onSuccess }: WithdrawDialogProps) => {
   const { toast } = useToast();
   const { user, profile } = useAuth();
+  const [bankOpen, setBankOpen] = useState(false);
   const [amount, setAmount] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [accounts, setAccounts] = useState<BankAccount[]>([]);
@@ -54,7 +40,6 @@ const WithdrawDialog = ({ open, onOpenChange, balance, onSuccess }: WithdrawDial
   const amountNum = parseInt(amount, 10) || 0;
   const quote = getWithdrawalQuote(amountNum);
   const { taxFee, netAmount, taxRate } = quote;
-  const activeTier = amountNum >= WITHDRAWAL_MINIMUM ? quote.tier : "regular";
 
   const handleSubmit = async () => {
     if (!amountNum || amountNum < WITHDRAWAL_MINIMUM) {
@@ -143,15 +128,16 @@ const WithdrawDialog = ({ open, onOpenChange, balance, onSuccess }: WithdrawDial
   };
 
   return (
+    <>
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[95vw] max-w-md max-h-[90vh] p-0 overflow-hidden flex flex-col">
+      <DialogContent className="w-[95vw] max-w-md max-h-[90dvh] p-0 gap-0 block overflow-x-hidden overflow-y-auto overscroll-contain">
         <div className="modal-heading">
           <DialogHeader className="relative text-left space-y-1">
             <p className="text-[9px] uppercase tracking-normal font-semibold">Pencairan saldo</p>
             <DialogTitle className="font-heading text-xl font-bold flex items-center gap-2">
               <ArrowUpFromLine className="w-5 h-5 text-primary" /> Tarik dana
             </DialogTitle>
-            <p>Pilih rentang penarikan, lalu masukkan nominal yang diinginkan.</p>
+            <p>Masukkan nominal. Jenis penarikan dan pajak mengikuti otomatis.</p>
           </DialogHeader>
 
           <div className="relative mt-4 rounded-2xl bg-card border border-border px-4 py-3">
@@ -160,36 +146,8 @@ const WithdrawDialog = ({ open, onOpenChange, balance, onSuccess }: WithdrawDial
           </div>
         </div>
 
-        <ScrollArea className="modal-section flex-1 min-h-0">
+        <div className="modal-section">
           <div className="modal-flat-panel space-y-5">
-            <div>
-              <p className="text-[11px] font-semibold text-foreground mb-2">Pilih jenis penarikan</p>
-              <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Jenis penarikan">
-                {withdrawalOptions.map((option) => {
-                  const active = activeTier === option.tier;
-                  return (
-                    <button
-                      type="button"
-                      role="radio"
-                      aria-checked={active}
-                      key={option.tier}
-                      onClick={() => setAmount(String(option.amount))}
-                      className={cn(
-                        "relative min-h-24 rounded-2xl border p-3 text-left transition-colors",
-                        active ? "border-primary bg-secondary" : "border-border bg-card hover:border-primary/40",
-                      )}
-                    >
-                      <span className={cn("mb-2 flex h-6 w-6 items-center justify-center rounded-full border", active ? "border-primary bg-primary text-primary-foreground" : "border-border text-transparent")}>
-                        <Check className="h-3.5 w-3.5" />
-                      </span>
-                      <span className="block text-[11px] font-heading font-bold leading-snug text-foreground">{option.title}</span>
-                      <span className="mt-1 block text-[11px] font-semibold text-primary">{option.description}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
             <div className="rounded-2xl border border-border bg-muted/40 p-4">
               <label htmlFor="withdraw-amount" className="text-[11px] font-semibold text-foreground">Nominal penarikan</label>
               <div className="mt-2 flex h-14 items-center gap-2 rounded-xl border border-border bg-card px-4 focus-within:border-primary">
@@ -209,8 +167,14 @@ const WithdrawDialog = ({ open, onOpenChange, balance, onSuccess }: WithdrawDial
               <p className="mt-2 text-[10px] text-muted-foreground">Minimum Rp50.000. Pajak dihitung otomatis berdasarkan nominal.</p>
             </div>
 
+            <div className="rounded-2xl border border-primary/20 bg-secondary p-4" aria-live="polite">
+              <p className="text-[11px] text-muted-foreground">Jenis penarikan otomatis</p>
+              <p className="mt-1 text-sm font-semibold text-primary">{amountNum >= WITHDRAWAL_MINIMUM ? `${quote.tier === "regular" ? "50.000 - 200.000" : "Di atas 200.000"} · Pajak ${taxRate * 100}%` : "Masukkan minimal Rp50.000"}</p>
+              <p className="mt-2 text-[10px] text-muted-foreground">50.000 - 200.000: pajak 12%. Di atas 200.000: pajak 8%.</p>
+            </div>
+
             <div>
-              <p className="text-[11px] font-semibold text-foreground mb-2">Rekening tujuan</p>
+              <div className="mb-2 flex items-center justify-between gap-2"><p className="text-[11px] font-semibold text-foreground">Rekening tujuan</p><Button type="button" variant="outline" size="sm" onClick={() => setBankOpen(true)}>Tambah rekening</Button></div>
               {accounts.length > 0 ? (
                 <div className="space-y-2">
                   {accounts.map((acc) => {
@@ -240,7 +204,7 @@ const WithdrawDialog = ({ open, onOpenChange, balance, onSuccess }: WithdrawDial
               ) : (
                 <div className="flex items-start gap-2 rounded-2xl bg-destructive/10 border border-destructive/20 p-3">
                   <AlertCircle className="w-4 h-4 text-destructive mt-0.5 shrink-0" />
-                  <p className="text-[11px] text-muted-foreground">Belum ada rekening. Tambahkan di Pusat pribadi, lalu pilih Akun Bank.</p>
+                  <p className="text-[11px] text-muted-foreground">Belum ada rekening. Tekan Tambah rekening untuk mengisi tujuan penarikan.</p>
                 </div>
               )}
             </div>
@@ -251,7 +215,7 @@ const WithdrawDialog = ({ open, onOpenChange, balance, onSuccess }: WithdrawDial
             </div>
           </div>
           <div className="h-4" />
-        </ScrollArea>
+        </div>
 
         <div className="modal-footer space-y-3">
           {amountNum > 0 && (
@@ -271,6 +235,10 @@ const WithdrawDialog = ({ open, onOpenChange, balance, onSuccess }: WithdrawDial
         </div>
       </DialogContent>
     </Dialog>
+    <BankAccountDialog open={bankOpen} onOpenChange={setBankOpen} onSuccess={() => {
+      if (user) void getBankAccounts(user.id).then(saved => { setAccounts(saved); setSelectedAccount(saved[saved.length - 1] ?? null); });
+    }} />
+    </>
   );
 };
 

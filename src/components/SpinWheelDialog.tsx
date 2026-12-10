@@ -80,7 +80,7 @@ const SpinWheelDialog = ({ open, onOpenChange, onSuccess }: Props) => {
   return (
     <Dialog open={open} onOpenChange={value => { if (!busy.current) onOpenChange(value); }}>
       <DialogContent className="max-w-md p-0 gap-0 overflow-y-auto">
-        <SheetHero icon={RotateCw} kicker="Putaran hadiah" title="Roda Hadiah" subtitle="1 putaran untuk tiap teman undangan yang membeli produk.">
+        <SheetHero icon={RotateCw} kicker="Putaran hadiah" title="Roda Hadiah" subtitle="Gunakan tiket dari undangan atau pemberian admin. 1 tiket = 1 putaran.">
           <div className="flex items-center justify-between rounded-2xl bg-primary-foreground/10 px-4 py-3">
             <span className="flex items-center gap-2 text-[12px]"><Ticket className="h-4 w-4" /> Tiket kamu</span>
             <span className="font-heading text-[22px] text-[hsl(var(--highlight))]">{ticketCount}</span>

@@ -4,7 +4,7 @@ import { Home, Bot, Gem, Users, UserRound } from "@/lib/icons";
 import { useAuth } from "@/hooks/useAuth";
 import { useTheme } from "@/hooks/useTheme";
 import { Moon, Sun } from "@/lib/icons";
-import brandLogo from "@/assets/logo.png";
+import brandLogo from "@/assets/bwoo-wordmark.png.asset.json";
 import { cn } from "@/lib/utils";
 import AnnouncementModal from "@/components/AnnouncementModal";
 
@@ -34,7 +34,7 @@ const Layout = ({ children, wide = false }: { children: React.ReactNode; wide?: 
       <header className="sticky top-0 z-30 px-3 pt-3">
         <div className={`mx-auto ${w} glass px-3 h-16 flex items-center gap-3`}>
           <button onClick={() => navigate("/profile")} className="w-11 h-11 rounded-2xl bg-card shadow-card flex items-center justify-center text-primary shrink-0" aria-label="Akun">
-            <img src={brandLogo} alt="BWOO" className="w-7 h-7 object-contain" />
+            <img src={brandLogo.url} alt="BWOO" className="h-7 w-28 object-contain" />
           </button>
           <div className="flex-1 min-w-0">
             <p className="font-heading text-[15px] text-foreground truncate">Hai, {profile?.name || "Tamu"}</p>

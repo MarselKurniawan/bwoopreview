@@ -1,6 +1,6 @@
 import { Link, NavLink } from "react-router-dom";
 import { ArrowLeft, Headphones, ShieldCheck, FileText } from "@/lib/icons";
-import appLogo from "@/assets/logo.png";
+import appLogo from "@/assets/bwoo-wordmark.png.asset.json";
 
 interface LegalLayoutProps {
   title: string;
@@ -21,7 +21,7 @@ const LegalLayout = ({ title, updated = "11 Juni 2026", children }: LegalLayoutP
       <div className="pointer-events-none absolute -bottom-32 left-0 h-72 w-72 rounded-full bg-primary-glow/25 blur-3xl" />
       <header className="relative mx-auto flex max-w-5xl items-center justify-between px-5 py-5">
         <Link to="/" className="flex items-center gap-2 font-heading">
-          <img src={appLogo} alt="" className="h-8 w-8 rounded-lg bg-primary-foreground p-0.5" />BWOO
+          <img src={appLogo.url} alt="" className="h-7 w-28 object-contain" />BWOO
         </Link>
         <Link to="/" className="inline-flex items-center gap-1 rounded-full border border-primary-foreground/25 px-4 py-1.5 text-xs hover:bg-primary-foreground/10">
           <ArrowLeft className="h-3.5 w-3.5" /> Beranda

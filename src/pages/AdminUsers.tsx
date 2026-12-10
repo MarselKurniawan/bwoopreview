@@ -28,7 +28,7 @@ import { supabase } from "@/integrations/supabase/client";
 import {
   Users, ArrowUpRight, ArrowDownRight, Search, Eye, Edit, Plus, Minus,
   Trash2, UserCog, TrendingUp, Wallet, Crown, Share2, ChevronLeft, Package,
-  ShieldCheck, ShieldOff, KeyRound,
+  ShieldCheck, ShieldOff, KeyRound, Ticket,
 } from "@/lib/icons";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
@@ -36,6 +36,7 @@ import { Link } from "react-router-dom";
 
 import { useVipTitles } from "@/hooks/useVipTitles";
 import { isCreditTransaction } from '@/lib/transactionDirection';
+import { isValidTicketQuantity } from '@/lib/spinTickets';
 
 const AdminUsers = () => {
   const { toast } = useToast();
@@ -63,6 +64,12 @@ const AdminUsers = () => {
   const [balanceAction, setBalanceAction] = useState<"add" | "subtract">("add");
   const [balanceSaving, setBalanceSaving] = useState(false);
   const [balanceRequestId, setBalanceRequestId] = useState('');
+
+  const [ticketDialogOpen, setTicketDialogOpen] = useState(false);
+  const [ticketQuantity, setTicketQuantity] = useState("");
+  const [ticketRequestId, setTicketRequestId] = useState("");
+  const [ticketSaving, setTicketSaving] = useState(false);
+  const [availableTickets, setAvailableTickets] = useState<number | null>(null);
 
   // Password reset dialog
   const [pwDialogOpen, setPwDialogOpen] = useState(false);
@@ -234,6 +241,37 @@ const AdminUsers = () => {
       const friendly = userFriendlyError(error, 'Ubah Saldo');
       toast({ title: friendly.title, description: friendly.description, variant: 'destructive' });
     } finally { setBalanceSaving(false); }
+  };
+
+  const openTicketDialog = async (member: Profile) => {
+    setSelectedUser(member);
+    setTicketQuantity("");
+    setTicketRequestId(crypto.randomUUID());
+    setAvailableTickets(null);
+    setTicketDialogOpen(true);
+    const { count, error } = await supabase.from('spin_tickets').select('id', { count: 'exact', head: true }).eq('user_id', member.user_id).eq('is_used', false);
+    if (error) toast({ title: 'Tiket gagal dimuat', description: 'Coba buka kembali pengaturan tiket.', variant: 'destructive' });
+    else setAvailableTickets(count ?? 0);
+  };
+
+  const handleGrantTickets = async () => {
+    const quantity = Number(ticketQuantity);
+    if (!selectedUser || ticketSaving) return;
+    if (!isValidTicketQuantity(quantity)) {
+      toast({ title: 'Jumlah tiket tidak valid', description: 'Masukkan angka bulat 1 sampai 1.000.', variant: 'destructive' });
+      return;
+    }
+    setTicketSaving(true);
+    try {
+      const { data, error } = await supabase.rpc('admin_grant_spin_tickets', { _user_id: selectedUser.user_id, _quantity: quantity, _request_id: ticketRequestId });
+      if (error) throw error;
+      const result = data as { granted: number; available: number };
+      toast({ title: 'Tiket berhasil diberikan', description: `${selectedUser.name}: +${result.granted} tiket. Tersedia ${result.available} putaran.` });
+      setTicketDialogOpen(false);
+    } catch (error) {
+      const friendly = userFriendlyError(error, 'Pemberian tiket');
+      toast({ title: friendly.title, description: friendly.description, variant: 'destructive' });
+    } finally { setTicketSaving(false); }
   };
 
   const openUserDetail = async (user: Profile) => {
@@ -434,6 +472,9 @@ const AdminUsers = () => {
                   >
                     {adminUserIds.has(user.user_id) ? <ShieldOff className="w-3 h-3 sm:w-4 sm:h-4" /> : <ShieldCheck className="w-3 h-3 sm:w-4 sm:h-4" />}
                   </Button>
+                  <Button variant="outline" size="sm" className="text-xs px-2" onClick={() => void openTicketDialog(user)}>
+                    <Ticket className="mr-1 h-4 w-4" /> Beri tiket
+                  </Button>
                   <Button variant="outline" size="sm" className="px-2" onClick={() => openPwDialog(user)} title="Reset Password">
                     <KeyRound className="w-3 h-3 sm:w-4 sm:h-4" />
                   </Button>
@@ -492,6 +533,27 @@ const AdminUsers = () => {
           <DialogFooter className="flex-col sm:flex-row gap-2">
             <Button variant="outline" onClick={() => setEditUserOpen(false)} className="w-full sm:w-auto">Batal</Button>
             <Button onClick={handleSaveUser} className="w-full sm:w-auto">Simpan</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={ticketDialogOpen} onOpenChange={value => { if (!ticketSaving) setTicketDialogOpen(value); }}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Beri tiket roda hadiah</DialogTitle>
+            <DialogDescription>Untuk: {selectedUser?.name} ({selectedUser?.email})</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <p className="rounded-xl bg-secondary p-3 text-sm" aria-live="polite">Tiket tersedia: {availableTickets === null ? 'Memuat…' : availableTickets}</p>
+            <div className="space-y-2">
+              <Label htmlFor="admin-ticket-quantity">Jumlah tiket</Label>
+              <Input id="admin-ticket-quantity" type="number" inputMode="numeric" min={1} max={1000} step={1} value={ticketQuantity} onChange={e => setTicketQuantity(e.target.value)} placeholder="Masukkan jumlah tiket" />
+              <p className="text-xs text-muted-foreground">1 tiket = 1 putaran. Maksimal 1.000 tiket per pengiriman. Saldo uang tidak berubah.</p>
+            </div>
+          </div>
+          <DialogFooter className="gap-2">
+            <Button variant="outline" disabled={ticketSaving} onClick={() => setTicketDialogOpen(false)}>Batal</Button>
+            <Button disabled={ticketSaving || !ticketQuantity} onClick={() => void handleGrantTickets()}>{ticketSaving ? 'Mengirim…' : 'Kirim tiket'}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

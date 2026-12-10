@@ -733,6 +733,10 @@ export type Database = {
         Returns: Json
       }
       admin_gateway_summary: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_grant_spin_tickets: {
+        Args: { _quantity: number; _request_id: string; _user_id: string }
+        Returns: Json
+      }
       admin_transaction_page: {
         Args: { p_filter?: string; p_page?: number; p_page_size?: number }
         Returns: Json

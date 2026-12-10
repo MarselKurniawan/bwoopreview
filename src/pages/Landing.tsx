@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowUpRight, Recycle, Users, ShieldCheck, Moon, Sun, Globe } from "@/lib/icons";
 import { useTheme } from "@/hooks/useTheme";
 import { useAuth } from "@/hooks/useAuth";
-import brandLogo from "@/assets/logo.png";
+import brandLogo from "@/assets/bwoo-wordmark.png.asset.json";
 import hq from "@/assets/terracycle-hq.jpeg";
 import office from "@/assets/company-office.jpg";
 import building from "@/assets/company-building.jpg";
@@ -31,7 +31,7 @@ const Landing = () => {
         <div className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-primary/40 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-40 left-10 h-96 w-96 rounded-full bg-primary-glow/30 blur-3xl" />
         <header className="relative mx-auto flex max-w-6xl items-center justify-between px-5 py-5 md:px-10">
-          <Link to="/" className="flex items-center gap-2 font-heading text-lg"><img src={brandLogo} alt="" className="h-9 w-9 rounded-lg bg-primary-foreground object-contain p-0.5" />BWOO</Link>
+          <Link to="/" className="flex items-center gap-2 font-heading text-lg"><img src={brandLogo.url} alt="" className="h-7 w-28 object-contain" />BWOO</Link>
           <nav className="flex items-center gap-2 md:gap-5" aria-label="Navigasi utama">
             <Link to="/about" className="hidden text-sm opacity-80 hover:opacity-100 sm:block">Tentang kami</Link>
             <Link to="/contact" className="hidden text-sm opacity-80 hover:opacity-100 sm:block">Layanan</Link>
@@ -110,7 +110,7 @@ const Landing = () => {
 
       <footer className="bg-gradient-night text-primary-foreground">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-8 text-sm">
-          <span className="flex items-center gap-2"><img src={brandLogo} alt="" className="h-7 w-7 rounded bg-primary-foreground p-0.5" />BWOO · Daur ulang untuk masa depan</span>
+          <span className="flex items-center gap-2"><img src={brandLogo.url} alt="" className="h-7 w-28 object-contain" />BWOO · Daur ulang untuk masa depan</span>
           <div className="flex flex-wrap gap-5 opacity-80"><Link to="/contact">Layanan</Link><Link to="/privacy-policy">Privasi</Link><Link to="/terms-of-service">Ketentuan</Link></div>
         </div>
       </footer>

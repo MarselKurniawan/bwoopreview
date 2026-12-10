@@ -8,6 +8,13 @@
       "when": 1796878755693,
       "tag": "0000_atomic_daily_rebates",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796883989920,
+      "tag": "0001_admin_grant_spin_tickets",
+      "breakpoints": true
     }
   ]
 }
