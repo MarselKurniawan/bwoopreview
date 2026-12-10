@@ -12,4 +12,4 @@
 - [x] Normalize phone input, add refreshable registration verification, and reduce auth typography.
 - [x] Mirror Home and Profile through one shared nine-item menu.
 - [x] Exercise revised screens and reward rules, then save changes.
-- [ ] Update ten payment secrets — waiting for secure user entry; previous form was cancelled.
+- [ ] Update 10 rahasia pembayaran (Inipay, MitePay, PayLabs) — ditunda atas permintaan pengguna; buka form aman kapan pun diminta.
