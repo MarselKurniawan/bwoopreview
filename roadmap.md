@@ -25,3 +25,5 @@
 - [x] Tambahkan confetti setelah hadiah roda dan voucher berhasil diperoleh.
 - [x] Rancang ulang halaman Mitra tanpa mengubah aturan rabat.
 - [x] Uji alur utama, gulir modal, tampilan mobile/desktop, dan dua tema.
+- [x] Ganti confetti dengan ledakan dan serpihan jatuh yang lebih meriah.
+- [x] Tampilkan kolom nominal Isi Saldo meskipun pembayaran sedang maintenance.

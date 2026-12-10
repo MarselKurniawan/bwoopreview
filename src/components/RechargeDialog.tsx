@@ -210,16 +210,18 @@ const RechargeDialog = ({ open, onOpenChange, onSuccess }: RechargeDialogProps) 
               {payment.expired_at && <p className="text-center text-[10px] text-muted-foreground">Berlaku sampai <span className="font-semibold text-foreground">{new Date(payment.expired_at).toLocaleString("id-ID", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "short" })}</span></p>}
               <div className="flex items-start gap-2 rounded-xl bg-secondary p-3"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><p className="whitespace-pre-line text-[10px] leading-relaxed text-muted-foreground">{payment.instruction || "Scan QRIS lalu bayar dengan nominal yang tertera. Saldo masuk otomatis setelah pembayaran terverifikasi."}</p></div>
             </div>
-          ) : loadingSettings ? (
-            <div className="flex min-h-72 items-center justify-center gap-2 text-xs text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Memuat metode pembayaran...</div>
-          ) : !available ? (
-            <div className="flex min-h-72 flex-col items-center justify-center rounded-[1.5rem] border border-border bg-card p-6 text-center">
-              <span className="flex h-16 w-16 items-center justify-center rounded-full bg-secondary"><Wrench className="h-7 w-7 text-primary" /></span>
-              <h3 className="mt-5 text-base">Pembayaran sedang maintenance</h3>
-              <p className="mt-2 max-w-xs text-[11px] leading-relaxed text-muted-foreground">Metode pembayaran sementara tidak tersedia. Mohon tunggu beberapa saat.</p>
-            </div>
           ) : (
             <div className="space-y-6">
+              {loadingSettings ? (
+                <div className="flex items-center gap-3 rounded-xl border border-border bg-card p-3 text-[11px] text-muted-foreground" role="status">
+                  <Loader2 className="h-4 w-4 shrink-0 animate-spin text-primary" /> Memeriksa status pembayaran...
+                </div>
+              ) : !available ? (
+                <div className="flex items-start gap-3 rounded-xl border border-warning/30 bg-warning/10 p-4" role="status">
+                  <Wrench className="mt-0.5 h-5 w-5 shrink-0 text-warning" />
+                  <div><p className="text-xs font-semibold">Pembayaran sedang maintenance</p><p className="mt-1 text-[10px] leading-relaxed text-muted-foreground">Kamu tetap bisa mengisi nominal. Tombol lanjut aktif kembali saat pembayaran tersedia.</p></div>
+                </div>
+              ) : null}
               <section className="rounded-[1.5rem] bg-secondary/70 p-5">
                 <label htmlFor="recharge-amount" className="text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">Nominal deposit</label>
                 <div className="mt-3 flex items-center gap-3 border-b border-primary/20 pb-3 focus-within:border-primary">
@@ -265,12 +267,13 @@ const RechargeDialog = ({ open, onOpenChange, onSuccess }: RechargeDialogProps) 
               <Button variant="outline" size="icon" aria-label="Kembali ke nominal" onClick={() => setPayment(null)} className="h-12 w-12 shrink-0 rounded-xl"><ArrowLeft className="h-4 w-4" /></Button>
               <Button onClick={() => void handleCheckStatus()} disabled={checking} className="h-12 flex-1 rounded-xl text-xs"><RefreshCw className={cn("mr-2 h-4 w-4", checking && "animate-spin")} />{checking ? "Mengecek..." : "Saya sudah bayar"}</Button>
             </div>
-          ) : !available ? (
-            <Button disabled className="h-12 w-full rounded-xl text-xs">Sedang maintenance</Button>
           ) : (
             <>
               {amount && <div className="mb-3 flex items-center justify-between text-[11px]"><span className="text-muted-foreground">Total deposit</span><span className="break-all font-heading text-lg text-primary">{formatCurrency(parseInt(amount) || 0)}</span></div>}
-              <Button onClick={() => void handleSubmit()} disabled={isLoading || !amount} className="h-12 w-full rounded-xl text-sm">{isLoading ? "Memproses..." : "Lanjut ke QRIS"}<ArrowRight className="ml-2 h-4 w-4" /></Button>
+              <Button onClick={() => void handleSubmit()} disabled={isLoading || !amount || loadingSettings || !available} className="h-12 w-full rounded-xl text-sm">
+                {loadingSettings ? "Memuat pembayaran..." : !available ? "Pembayaran sedang maintenance" : isLoading ? "Memproses..." : "Lanjut ke QRIS"}
+                {!loadingSettings && available && <ArrowRight className="ml-2 h-4 w-4" />}
+              </Button>
             </>
           )}
         </footer>
