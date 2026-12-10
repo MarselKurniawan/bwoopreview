@@ -16,7 +16,10 @@ import InvestDialog from "@/components/InvestDialog";
 import DailyCheckinDialog from "@/components/DailyCheckinDialog";
 import SpinWheelDialog from "@/components/SpinWheelDialog";
 import CouponDialog from "@/components/CouponDialog";
-import ProductCard from "@/components/ProductCard";
+import DownloadAppDialog from "@/components/DownloadAppDialog";
+import { Newspaper, Calendar } from "@/lib/icons";
+import { supabase } from "@/integrations/supabase/client";
+type NewsItem = { id: string; title: string; summary: string; body: string; image_url: string | null; published_at: string };
 import ProductDetailDialog from "@/components/ProductDetailDialog";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
@@ -138,6 +141,13 @@ const Home = () => {
 
   const productList = products.filter(p => p.is_active).slice(0, 8);
 
+  const [downloadOpen, setDownloadOpen] = useState(false);
+  const [news, setNews] = useState<NewsItem[]>([]);
+  const [newsOpen, setNewsOpen] = useState<NewsItem | null>(null);
+  useEffect(() => {
+    supabase.from("news_articles").select("id,title,summary,body,image_url,published_at").eq("is_active", true).order("published_at", { ascending: false }).order("id").then(({ data }) => setNews((data ?? []) as NewsItem[]));
+  }, []);
+
   const quickActions = [
     { icon: CalendarCheck, label: "Check-in Harian", action: () => setCheckinOpen(true) },
     { icon: RotateCw, label: "Roda Hadiah", action: () => setSpinOpen(true) },
@@ -145,10 +155,7 @@ const Home = () => {
     { icon: Share2, label: "Undang Teman", action: () => navigate("/team") },
     { icon: Wallet, label: "Deposit", action: () => setRechargeOpen(true) },
     { icon: ArrowUpFromLine, label: "Tarik Dana", action: () => setWithdrawOpen(true) },
-    { icon: Download, label: "Unduh App", action: () => {
-      window.location.href = `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/product-images/app/Tera.apk`;
-      toast({ title: "Mengunduh aplikasi...", description: "File Tera.apk sedang diunduh" });
-    } },
+    { icon: Download, label: "Unduh App", action: () => setDownloadOpen(true) },
     { icon: WhatsAppIcon, label: "Layanan", action: () => window.open("https://wa.me/6281234567890", "_blank") },
     { icon: BookOpen, label: "Tentang Kami", action: () => navigate("/profile?action=company") },
   ];
@@ -215,35 +222,58 @@ const Home = () => {
         <h2 className="font-heading text-[16px] text-foreground">Akses cepat</h2>
         <span className="h-[3px] w-10 rounded-full bg-primary" />
       </div>
-      <div className="grid grid-cols-3 gap-2">
-        {quickActions.map((a, i) => (
-          <button key={a.label} onClick={a.action} className="relative rounded-2xl bg-card shadow-card px-2 pt-4 pb-3 flex flex-col items-center gap-1.5 hover:-translate-y-0.5 transition-transform">
-            <span className={`absolute top-2 left-2 text-[9px] font-heading px-1.5 py-0.5 rounded-md ${numTint[i % 3]}`}>{String(i + 1).padStart(2, "0")}</span>
-            <div className="w-10 h-10 rounded-full bg-secondary text-primary flex items-center justify-center"><a.icon className="w-4 h-4" /></div>
-            <span className="text-[11px] text-foreground text-center leading-tight">{a.label}</span>
+      <div className="grid grid-cols-2 gap-2.5">
+        {quickActions.map((a) => (
+          <button key={a.label} onClick={a.action} className="rounded-2xl bg-card shadow-card p-3 flex items-center gap-3 text-left hover:-translate-y-0.5 transition-transform">
+            <div className="w-10 h-10 shrink-0 rounded-xl bg-secondary text-primary flex items-center justify-center"><a.icon className="w-5 h-5" /></div>
+            <span className="flex-1 min-w-0 text-[13px] text-foreground leading-tight">{a.label}</span>
+            <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
           </button>
         ))}
       </div>
 
-      {/* CATALOG */}
+      {/* NEWS */}
       <div className="mt-6 flex items-center justify-between mb-2.5">
-        <h2 className="font-heading text-[16px] text-foreground">Katalog</h2>
-        <Link to="/product" className="px-3 py-1.5 rounded-xl bg-secondary text-[11px] font-heading text-primary flex items-center gap-0.5">
-          Semua <ChevronRight className="w-3 h-3" />
-        </Link>
+        <div className="flex items-center gap-2">
+          <h2 className="font-heading text-[16px] text-foreground">Berita & pembaruan</h2>
+          <span className="h-[3px] w-10 rounded-full bg-primary" />
+        </div>
       </div>
-      {productList.length === 0 ? (
+      {news.length === 0 ? (
         <div className="glass p-6 text-center">
-          <ShoppingBag className="w-8 h-8 text-primary/50 mx-auto mb-2" />
-          <p className="text-[12px] text-foreground">Belum ada produk</p>
+          <Newspaper className="w-8 h-8 text-primary/50 mx-auto mb-2" />
+          <p className="text-[12px] text-foreground">Belum ada berita</p>
         </div>
       ) : (
-        <div className="space-y-3">
-          {productList.map((p) => (
-            <ProductCard key={p.id} product={p} onViewDetail={handleViewDetail} onInvest={handleInvest} />
+        <div className="space-y-2.5">
+          {news.map((n, i) => (
+            <button key={n.id} onClick={() => setNewsOpen(n)} className="w-full rounded-2xl bg-card shadow-card p-2.5 flex items-center gap-3 text-left">
+              <div className="w-24 h-[72px] shrink-0 rounded-xl overflow-hidden bg-secondary flex items-center justify-center">
+                {n.image_url ? <img src={n.image_url} alt="" className="w-full h-full object-cover" loading="lazy" /> : <Newspaper className="w-7 h-7 text-primary/60" />}
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="flex items-start gap-2">
+                  <span className="text-[11px] font-heading px-1.5 py-0.5 rounded-md bg-secondary text-primary shrink-0">{String(i + 1).padStart(2, "0")}</span>
+                  <p className="text-[13px] text-foreground leading-snug line-clamp-2">{n.title}</p>
+                </div>
+                <p className="mt-1.5 text-[11px] text-muted-foreground flex items-center gap-1"><Calendar className="w-3 h-3" />{new Date(n.published_at).toLocaleString("id-ID", { dateStyle: "short", timeStyle: "medium" })}</p>
+              </div>
+              <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
+            </button>
           ))}
         </div>
       )}
+
+      <Dialog open={!!newsOpen} onOpenChange={(o) => !o && setNewsOpen(null)}>
+        <DialogContent>
+          <div className="modal-heading"><DialogTitle>{newsOpen?.title}</DialogTitle></div>
+          <div className="modal-section space-y-3">
+            {newsOpen?.image_url && <img src={newsOpen.image_url} alt="" className="w-full rounded-lg" />}
+            <p className="text-[13px] text-foreground whitespace-pre-line">{newsOpen?.body || newsOpen?.summary}</p>
+          </div>
+        </DialogContent>
+      </Dialog>
+      <DownloadAppDialog open={downloadOpen} onOpenChange={setDownloadOpen} />
 
       {/* Dialogs */}
       <RechargeDialog open={rechargeOpen} onOpenChange={setRechargeOpen} onSuccess={loadData} />

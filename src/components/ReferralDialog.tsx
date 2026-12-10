@@ -25,12 +25,12 @@ const ReferralDialog = ({ open, onOpenChange, referralCode }: ReferralDialogProp
   };
 
   const shareWhatsApp = () => {
-    const message = `🚀 Bergabung dengan TERRACYCLE Produk Investasi!\n\nGunakan kode undangan: ${referralCode}\n\nDaftar: ${referralLink}`;
+    const message = `🚀 Bergabung dengan BWOO Produk Investasi!\n\nGunakan kode undangan: ${referralCode}\n\nDaftar: ${referralLink}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank');
   };
 
   const shareTelegram = () => {
-    const message = `🚀 Bergabung dengan TERRACYCLE!\n\nKode undangan: ${referralCode}\n\nDaftar: ${referralLink}`;
+    const message = `🚀 Bergabung dengan BWOO!\n\nKode undangan: ${referralCode}\n\nDaftar: ${referralLink}`;
     window.open(`https://t.me/share/url?url=${encodeURIComponent(referralLink)}&text=${encodeURIComponent(message)}`, '_blank');
   };
 

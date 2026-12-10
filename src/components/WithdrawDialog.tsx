@@ -20,14 +20,14 @@ interface WithdrawDialogProps {
 const withdrawalOptions = [
   {
     tier: "regular",
-    title: "WD Rp50.000–Rp200.000",
+    title: "50.000 - 200.000",
     description: "Pajak 12%",
     amount: 50_000,
   },
   {
     tier: "large",
-    title: "WD di atas Rp200.000",
-    description: "Pajak 10%",
+    title: ">201.000",
+    description: "Pajak 8%",
     amount: 200_001,
   },
 ] as const;

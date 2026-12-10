@@ -7,7 +7,7 @@ const DeleteAccount = () => {
       <div className="not-prose rounded-xl border border-blue-100 bg-blue-50/60 p-4 flex items-start gap-3 mb-2">
         <ShieldAlert className="w-5 h-5 text-primary shrink-0 mt-0.5" />
         <p className="text-[13px] text-foreground leading-relaxed m-0">
-          Halaman ini menjelaskan cara mengajukan penghapusan akun Terracycle Anda beserta data yang terkait di dalamnya.
+          Halaman ini menjelaskan cara mengajukan penghapusan akun BWOO Anda beserta data yang terkait di dalamnya.
         </p>
       </div>
 
@@ -28,7 +28,7 @@ const DeleteAccount = () => {
         <li>Data rekening bank / e-wallet yang tersimpan.</li>
         <li>Riwayat deposit, penarikan, dan investasi.</li>
         <li>Kode referral dan seluruh relasi tim.</li>
-        <li>Akses masuk ke aplikasi Terracycle.</li>
+        <li>Akses masuk ke aplikasi BWOO.</li>
       </ul>
 
       <h2>3. Hal yang Perlu Diperhatikan</h2>

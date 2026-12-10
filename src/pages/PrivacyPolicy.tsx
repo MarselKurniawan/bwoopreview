@@ -3,7 +3,7 @@ import LegalLayout from "@/components/LegalLayout";
 const PrivacyPolicy = () => (
   <LegalLayout title="Kebijakan Privasi">
     <p>
-      Kebijakan Privasi ini menjelaskan bagaimana Terracycle mengumpulkan, menggunakan, dan
+      Kebijakan Privasi ini menjelaskan bagaimana BWOO mengumpulkan, menggunakan, dan
       melindungi informasi pribadi Anda saat menggunakan layanan kami.
     </p>
 
@@ -28,7 +28,7 @@ const PrivacyPolicy = () => (
     <p>
       Seluruh data pribadi dienkripsi dan disimpan di server yang aman. Akses dibatasi hanya
       untuk staf yang berwenang dengan otentikasi berlapis. Password disimpan dalam bentuk
-      hash dan tidak dapat dibaca oleh siapapun, termasuk tim internal Terracycle.
+      hash dan tidak dapat dibaca oleh siapapun, termasuk tim internal BWOO.
     </p>
 
     <h2>4. Pembagian Data dengan Pihak Ketiga</h2>
@@ -54,7 +54,7 @@ const PrivacyPolicy = () => (
 
     <h2>7. Perubahan Kebijakan</h2>
     <p>
-      Terracycle dapat memperbarui kebijakan ini sewaktu-waktu. Perubahan signifikan akan
+      BWOO dapat memperbarui kebijakan ini sewaktu-waktu. Perubahan signifikan akan
       diinformasikan melalui notifikasi di aplikasi.
     </p>
 

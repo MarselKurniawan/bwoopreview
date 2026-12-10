@@ -5,7 +5,7 @@ import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 const Contact = () => (
   <LegalLayout title="Hubungi Kami">
     <p>
-      Tim Customer Service Terracycle siap membantu Anda 24 jam setiap hari. Silakan hubungi kami melalui salah satu
+      Tim Customer Service BWOO siap membantu Anda 24 jam setiap hari. Silakan hubungi kami melalui salah satu
       saluran resmi di bawah ini.
     </p>
 
@@ -56,10 +56,10 @@ const Contact = () => (
     <h2>Peringatan Keamanan</h2>
     <ul>
       <li>
-        Staf Terracycle <strong>tidak pernah</strong> meminta password, OTP, atau PIN.
+        Staf BWOO <strong>tidak pernah</strong> meminta password, OTP, atau PIN.
       </li>
       <li>Selalu pastikan Anda menghubungi nomor & email resmi yang tertera di halaman ini.</li>
-      <li>Waspadai akun palsu yang mengatasnamakan Terracycle di media sosial.</li>
+      <li>Waspadai akun palsu yang mengatasnamakan BWOO di media sosial.</li>
     </ul>
   </LegalLayout>
 );

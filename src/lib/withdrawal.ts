@@ -17,7 +17,7 @@ export const getWithdrawalTier = (amount: number): WithdrawalTier =>
 export const getWithdrawalQuote = (amount: number): WithdrawalQuote => {
   const grossAmount = Number.isFinite(amount) ? Math.max(0, Math.floor(amount)) : 0;
   const tier = getWithdrawalTier(grossAmount);
-  const taxRate = tier === "large" ? 0.1 : 0.12;
+  const taxRate = tier === "large" ? 0.08 : 0.12;
   const taxFee = Math.floor(grossAmount * taxRate);
 
   return {

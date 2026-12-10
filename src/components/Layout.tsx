@@ -34,7 +34,7 @@ const Layout = ({ children, wide = false }: { children: React.ReactNode; wide?: 
       <header className="sticky top-0 z-30 px-3 pt-3">
         <div className={`mx-auto ${w} glass px-3 h-16 flex items-center gap-3`}>
           <button onClick={() => navigate("/profile")} className="w-11 h-11 rounded-2xl bg-card shadow-card flex items-center justify-center text-primary shrink-0" aria-label="Akun">
-            <img src={brandLogo} alt="Terracycle" className="w-7 h-7 object-contain" />
+            <img src={brandLogo} alt="BWOO" className="w-7 h-7 object-contain" />
           </button>
           <div className="flex-1 min-w-0">
             <p className="font-heading text-[15px] text-foreground truncate">Hai, {profile?.name || "Tamu"}</p>
@@ -61,7 +61,7 @@ const Layout = ({ children, wide = false }: { children: React.ReactNode; wide?: 
               return (
                 <Link key={item.to} to={item.to} className={cn("flex flex-col items-center gap-0.5 py-1 transition-colors", active ? "text-primary" : "text-muted-foreground hover:text-foreground")}>
                   <item.icon className="w-5 h-5" strokeWidth={active ? 2.3 : 1.7} />
-                  <span className="text-[10px] font-heading">{item.label}</span>
+                  <span className="text-[10px] font-semibold font-['Plus_Jakarta_Sans',sans-serif]">{item.label}</span>
                   <span className={cn("h-[3px] rounded-full mt-0.5 transition-all", active ? "w-8 bg-primary" : "w-0 bg-transparent")} />
                 </Link>
               );

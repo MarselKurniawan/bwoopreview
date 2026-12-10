@@ -48,7 +48,7 @@ const Team = () => {
   };
 
   const shareWhatsApp = () => {
-    const message = `Bergabung dengan Terracycle!\n\nKode undangan: ${referralCode}\nDaftar: ${referralLink}`;
+    const message = `Bergabung dengan BWOO!\n\nKode undangan: ${referralCode}\nDaftar: ${referralLink}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank');
   };
 
@@ -66,7 +66,7 @@ const Team = () => {
 
   return (
     <div className="min-h-screen px-4 pb-8 pt-5">
-      <header className="pb-6"><p className="text-xs text-primary">KOMUNITAS TERRACYCLE</p><h1 className="mt-2 text-3xl">Mitra saya</h1><p className="mt-2 text-sm leading-relaxed text-muted-foreground">Undangan, perkembangan tim, dan pendapatan dalam satu tempat.</p></header>
+      <header className="pb-6"><p className="text-xs text-primary">KOMUNITAS BWOO</p><h1 className="mt-2 text-3xl">Mitra saya</h1><p className="mt-2 text-sm leading-relaxed text-muted-foreground">Undangan, perkembangan tim, dan pendapatan dalam satu tempat.</p></header>
       <section className="border-y border-border py-5">
         <div className="flex items-center justify-between gap-3"><div className="flex items-center gap-3"><Medal className="h-8 w-8 text-primary" /><div><p className="text-xs text-muted-foreground">Tingkatan mitra</p><h2 className="mt-1 text-lg">{currentVipTitle}</h2></div></div><span className="rounded-lg bg-secondary px-3 py-2 text-xs text-primary">VIP {currentVipLevel}</span></div>
         <div className="mt-6 grid grid-cols-2 gap-4"><div><p className="text-xs text-muted-foreground">Total komisi</p><p className="mt-2 break-words text-xl font-heading text-primary">{formatCurrency(profile?.team_income || 0)}</p></div><div className="border-l border-border pl-4"><p className="text-xs text-muted-foreground">Rabat harian</p><p className="mt-2 break-words text-xl font-heading">{formatCurrency(profile?.rabat_income || 0)}</p></div></div>

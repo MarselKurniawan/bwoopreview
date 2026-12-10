@@ -11,7 +11,7 @@ import building from "@/assets/company-building.jpg";
 const stats = [
   { v: "20+", l: "Negara jangkauan program" },
   { v: "200+", l: "Jenis limbah sulit didaur ulang" },
-  { v: "2001", l: "Tahun TerraCycle berdiri" },
+  { v: "2001", l: "Tahun BWOO berdiri" },
 ];
 
 const steps = [
@@ -31,7 +31,7 @@ const Landing = () => {
         <div className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-primary/40 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-40 left-10 h-96 w-96 rounded-full bg-primary-glow/30 blur-3xl" />
         <header className="relative mx-auto flex max-w-6xl items-center justify-between px-5 py-5 md:px-10">
-          <Link to="/" className="flex items-center gap-2 font-heading text-lg"><img src={brandLogo} alt="" className="h-9 w-9 rounded-lg bg-primary-foreground object-contain p-0.5" />TerraCycle</Link>
+          <Link to="/" className="flex items-center gap-2 font-heading text-lg"><img src={brandLogo} alt="" className="h-9 w-9 rounded-lg bg-primary-foreground object-contain p-0.5" />BWOO</Link>
           <nav className="flex items-center gap-2 md:gap-5" aria-label="Navigasi utama">
             <Link to="/about" className="hidden text-sm opacity-80 hover:opacity-100 sm:block">Tentang kami</Link>
             <Link to="/contact" className="hidden text-sm opacity-80 hover:opacity-100 sm:block">Layanan</Link>
@@ -43,15 +43,15 @@ const Landing = () => {
           <div>
             <span className="inline-flex items-center gap-2 rounded-full border border-primary-foreground/20 bg-primary-foreground/10 px-3 py-1 text-xs"><Recycle className="h-4 w-4" />Eliminating the idea of waste</span>
             <h1 className="mt-6 text-4xl leading-[1.05] md:text-6xl">Limbah hari ini,<br /><span className="text-primary-glow">bahan baku</span> esok hari.</h1>
-            <p className="mt-5 max-w-md text-base opacity-80">TerraCycle mengolah sampah yang dianggap tak bisa didaur ulang menjadi material baru — bersama komunitas, brand, dan mitra di seluruh dunia.</p>
+            <p className="mt-5 max-w-md text-base opacity-80">BWOO mengolah sampah yang dianggap tak bisa didaur ulang menjadi material baru — bersama komunitas, brand, dan mitra di seluruh dunia.</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild size="lg" className="rounded-full normal-case tracking-normal"><Link to={cta}>Bergabung sekarang<ArrowUpRight /></Link></Button>
               <Button asChild size="lg" variant="outline" className="rounded-full border-primary-foreground/30 bg-transparent text-primary-foreground normal-case tracking-normal hover:bg-primary-foreground/10 hover:text-primary-foreground"><Link to="/about">Kenali kami</Link></Button>
             </div>
           </div>
           <div className="relative h-80 md:h-[440px]">
-            <img src={hq} alt="Kantor pusat TerraCycle" className="absolute right-0 top-0 h-[78%] w-[78%] rounded-[2rem] object-cover shadow-2xl" />
-            <img src={office} alt="Kantor TerraCycle" className="absolute bottom-0 left-0 h-[48%] w-[52%] rounded-[1.5rem] border-4 border-primary-foreground/80 object-cover shadow-2xl" />
+            <img src={hq} alt="Kantor pusat BWOO" className="absolute right-0 top-0 h-[78%] w-[78%] rounded-[2rem] object-cover shadow-2xl" />
+            <img src={office} alt="Kantor BWOO" className="absolute bottom-0 left-0 h-[48%] w-[52%] rounded-[1.5rem] border-4 border-primary-foreground/80 object-cover shadow-2xl" />
             <div className="absolute bottom-6 right-4 rounded-2xl bg-card px-4 py-3 text-foreground shadow-card"><p className="text-2xl text-primary">100%</p><p className="text-xs text-muted-foreground">Fokus ekonomi sirkular</p></div>
           </div>
         </div>
@@ -66,7 +66,7 @@ const Landing = () => {
 
       {/* VALUES */}
       <section className="mx-auto max-w-6xl px-5 py-20 md:px-10">
-        <p className="text-xs tracking-widest text-primary">KENAPA TERRACYCLE</p>
+        <p className="text-xs tracking-widest text-primary">KENAPA BWOO</p>
         <h2 className="mt-3 max-w-xl text-3xl leading-tight md:text-4xl">Daur ulang untuk yang tadinya mustahil.</h2>
         <div className="mt-10 grid gap-5 md:grid-cols-3">
           {[{ icon: Recycle, t: "Nilai baru untuk limbah", d: "Kemasan, puntung rokok, hingga sachet diolah jadi bahan baku." }, { icon: Users, t: "Gerakan komunitas", d: "Jutaan orang ikut mengumpulkan limbah lewat program kolektif." }, { icon: Globe, t: "Jangkauan global", d: "Bermitra dengan brand dan pemerintah di berbagai negara." }].map(v => (
@@ -84,7 +84,7 @@ const Landing = () => {
           <div>
             <p className="text-xs tracking-widest opacity-80">CARA KERJA</p>
             <h2 className="mt-3 text-3xl leading-tight md:text-4xl">Tiga langkah menuju ekonomi sirkular.</h2>
-            <img src={building} alt="Gedung TerraCycle" className="mt-8 hidden h-56 w-full rounded-3xl object-cover md:block" />
+            <img src={building} alt="Gedung BWOO" className="mt-8 hidden h-56 w-full rounded-3xl object-cover md:block" />
           </div>
           <ol className="space-y-4">
             {steps.map((s, i) => (
@@ -110,7 +110,7 @@ const Landing = () => {
 
       <footer className="bg-gradient-night text-primary-foreground">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-8 text-sm">
-          <span className="flex items-center gap-2"><img src={brandLogo} alt="" className="h-7 w-7 rounded bg-primary-foreground p-0.5" />TerraCycle · Daur ulang untuk masa depan</span>
+          <span className="flex items-center gap-2"><img src={brandLogo} alt="" className="h-7 w-7 rounded bg-primary-foreground p-0.5" />BWOO · Daur ulang untuk masa depan</span>
           <div className="flex flex-wrap gap-5 opacity-80"><Link to="/contact">Layanan</Link><Link to="/privacy-policy">Privasi</Link><Link to="/terms-of-service">Ketentuan</Link></div>
         </div>
       </footer>

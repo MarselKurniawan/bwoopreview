@@ -198,7 +198,7 @@ const Profile = () => {
         className="flex w-full items-center justify-center gap-2 rounded-2xl bg-card py-3 text-[13px] text-destructive shadow-card">
         <LogOut className="h-4 w-4" /> Keluar
       </button>
-      <p className="pt-1 text-center text-[10px] text-muted-foreground">Terracycle · v2.0</p>
+      <p className="pt-1 text-center text-[10px] text-muted-foreground">BWOO · v2.0</p>
 
       {/* Dialogs */}
       <ProfileDialog open={profileDialogOpen} onOpenChange={setProfileDialogOpen} mode={dialogMode} onSuccess={refreshProfile} />

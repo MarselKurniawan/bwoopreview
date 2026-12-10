@@ -43,7 +43,7 @@ const AnnouncementModal = ({ open, onClose }: AnnouncementModalProps) => {
     <Dialog open={open} onOpenChange={(value) => { if (!value) onClose(); }}>
       <DialogContent className="max-w-sm p-0 gap-0 overflow-hidden">
         <header className="modal-heading">
-          <p className="text-xs text-primary">TERRACYCLE</p>
+          <p className="text-xs text-primary">BWOO</p>
           <DialogTitle className="mt-2">Pengumuman resmi</DialogTitle>
         </header>
         <div className="modal-section space-y-4 overflow-y-auto">

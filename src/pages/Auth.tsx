@@ -81,7 +81,7 @@ const Auth = () => {
         toast({ title: friendly.title, description: friendly.description, variant: "destructive" });
         return;
       }
-      toast({ title: "Login Berhasil", description: "Selamat datang kembali di Terracycle." });
+      toast({ title: "Login Berhasil", description: "Selamat datang kembali di BWOO." });
       navigate("/home");
     } finally {
       setIsLoading(false);
@@ -149,20 +149,20 @@ const Auth = () => {
     ? "Ikuti langkah berikut untuk mengatur ulang password."
     : view === "login"
       ? "Masuk untuk memantau produk dan pendapatan Anda."
-      : "Bergabung dengan Terracycle dan mulai perjalanan baru.";
+      : "Bergabung dengan BWOO dan mulai perjalanan baru.";
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-background">
-      <img src={authHero} alt="Robot Terracycle" className="absolute inset-0 h-full w-full object-cover object-center" />
+      <img src={authHero} alt="Robot BWOO" className="absolute inset-0 h-full w-full object-cover object-center" />
       <div className="absolute inset-0 bg-gradient-to-b from-primary/75 via-background/35 to-background" />
       <div className="absolute inset-x-0 top-0 h-[420px] bg-gradient-to-r from-background/75 via-background/20 to-transparent" />
 
       <div className="relative mx-auto flex min-h-screen w-full max-w-md flex-col px-4 py-5 sm:justify-center">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3 rounded-2xl border border-card/60 bg-card/80 px-3 py-2 shadow-card backdrop-blur-md">
-            <img src={brandLogo} alt="Terracycle" className="h-9 w-9 object-contain" />
+            <img src={brandLogo} alt="BWOO" className="h-9 w-9 object-contain" />
             <div>
-              <p className="font-heading text-[15px] tracking-[0.08em] text-foreground">TERRACYCLE</p>
+              <p className="font-heading text-[15px] tracking-[0.08em] text-foreground">BWOO</p>
               <p className="text-[8px] tracking-[0.18em] text-primary">INNOVATE · AUTOMATE · GROW</p>
             </div>
           </div>

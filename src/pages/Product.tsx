@@ -2,6 +2,7 @@ import LiveClock from "@/components/LiveClock";
 import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Search, ChevronRight, Lock, SlidersHorizontal, Check, Zap, ArrowDownWideNarrow, ArrowUpWideNarrow, PackageOpen } from "@/lib/icons";
+import { Watch, BatteryCharging, Earbuds, Speaker } from "@/lib/icons";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -26,7 +27,7 @@ const ProductPage = () => {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [investOpen, setInvestOpen] = useState(false);
   const [detailOpen, setDetailOpen] = useState(false);
-  const [activeCategory, setActiveCategory] = useState<string>("harian");
+  const [activeCategory, setActiveCategory] = useState<string>("smartwatch");
   const [priceSort, setPriceSort] = useState<"none" | "asc" | "desc">("none");
   const [validitySort, setValiditySort] = useState<"none" | "asc" | "desc">("none");
   const [vipFilter, setVipFilter] = useState<"all" | "available" | "locked">("all");
@@ -47,9 +48,7 @@ const ProductPage = () => {
   const getValidity = (p: Product) => p.promo_validity ?? p.validity;
   const isKontrak = (p: Product) => p.category === "vip" || (p.vip_level ?? 0) > 0;
 
-  let filteredProducts = activeCategory === "kontrak"
-    ? products.filter(isKontrak)
-    : products.filter((p) => !isKontrak(p));
+  let filteredProducts = products.filter((p) => (p.category ?? "").toLowerCase().replace(/[\s_-]/g, "") === activeCategory);
 
   if (query.trim()) { const q = query.trim().toLowerCase(); filteredProducts = filteredProducts.filter(p => p.name.toLowerCase().includes(q) || String(getPrice(p)).includes(q)); }
   if (vipLevelFilter !== "all") filteredProducts = filteredProducts.filter(p => p.vip_level === vipLevelFilter);
@@ -79,8 +78,10 @@ const ProductPage = () => {
   };
 
   const tabs = [
-    { id: "harian", label: "Harian", icon: Zap },
-    { id: "kontrak", label: "Kontrak", icon: Lock },
+    { id: "smartwatch", label: "Smart Watch", icon: Watch },
+    { id: "powerbank", label: "Powerbank", icon: BatteryCharging },
+    { id: "earbuds", label: "Earbuds", icon: Earbuds },
+    { id: "speaker", label: "Speaker", icon: Speaker },
   ];
 
   const activeFiltersCount =
