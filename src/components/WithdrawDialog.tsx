@@ -1,13 +1,13 @@
 import BankAccountDialog from "@/components/BankAccountDialog";
 import { useEffect, useState } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { createTransaction, updateProfile, getBankAccounts, formatCurrency, BankAccount } from "@/lib/database";
 import { supabase } from "@/integrations/supabase/client";
 import { cn, userFriendlyError } from "@/lib/utils";
-import { ArrowUpFromLine, Wallet, Landmark, Check, Clock, AlertCircle } from "@/lib/icons";
+import { AlertCircle, ArrowUpFromLine, Check, Clock, Landmark, Plus, Wallet } from "@/lib/icons";
 import { getWithdrawalQuote, WITHDRAWAL_MINIMUM } from "@/lib/withdrawal";
 
 interface WithdrawDialogProps {
@@ -34,7 +34,7 @@ const WithdrawDialog = ({ open, onOpenChange, balance, onSuccess }: WithdrawDial
         if (savedAccounts.length > 0 && !selectedAccount) setSelectedAccount(savedAccounts[0]);
       }
     };
-    loadAccounts();
+    void loadAccounts();
   }, [open, user]);
 
   const amountNum = parseInt(amount, 10) || 0;
@@ -59,34 +59,16 @@ const WithdrawDialog = ({ open, onOpenChange, balance, onSuccess }: WithdrawDial
     try {
       const startOfToday = new Date();
       startOfToday.setHours(0, 0, 0, 0);
-      const { count: todayWd } = await supabase
-        .from("transactions")
-        .select("id", { count: "exact", head: true })
-        .eq("user_id", user.id)
-        .eq("type", "withdraw")
-        .in("status", ["pending", "success"])
-        .gte("created_at", startOfToday.toISOString());
+      const { count: todayWd } = await supabase.from("transactions").select("id", { count: "exact", head: true })
+        .eq("user_id", user.id).eq("type", "withdraw").in("status", ["pending", "success"]).gte("created_at", startOfToday.toISOString());
       if ((todayWd ?? 0) >= 1) {
-        toast({
-          title: "Sudah Tarik Hari Ini",
-          description: "Penarikan hanya bisa 1 kali per hari. Coba lagi besok.",
-          variant: "destructive",
-        });
+        toast({ title: "Sudah Tarik Hari Ini", description: "Penarikan hanya bisa 1 kali per hari. Coba lagi besok.", variant: "destructive" });
         return;
       }
-
-      const { count } = await supabase
-        .from("investments")
-        .select("id", { count: "exact", head: true })
-        .eq("user_id", user.id)
-        .eq("status", "active")
-        .gt("days_remaining", 0);
+      const { count } = await supabase.from("investments").select("id", { count: "exact", head: true })
+        .eq("user_id", user.id).eq("status", "active").gt("days_remaining", 0);
       if (!count || count < 1) {
-        toast({
-          title: "Produk Aktif Diperlukan",
-          description: "Penarikan bisa dilakukan jika Anda memiliki minimal 1 produk yang masih aktif.",
-          variant: "destructive",
-        });
+        toast({ title: "Produk Aktif Diperlukan", description: "Penarikan bisa dilakukan jika Anda memiliki minimal 1 produk yang masih aktif.", variant: "destructive" });
         return;
       }
 
@@ -119,8 +101,8 @@ const WithdrawDialog = ({ open, onOpenChange, balance, onSuccess }: WithdrawDial
       setAmount("");
       onOpenChange(false);
       onSuccess();
-    } catch (e) {
-      const friendly = userFriendlyError(e, "Penarikan");
+    } catch (error) {
+      const friendly = userFriendlyError(error, "Penarikan");
       toast({ title: friendly.title, description: friendly.description, variant: "destructive" });
     } finally {
       setIsLoading(false);
@@ -129,115 +111,98 @@ const WithdrawDialog = ({ open, onOpenChange, balance, onSuccess }: WithdrawDial
 
   return (
     <>
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[95vw] max-w-md max-h-[90dvh] p-0 gap-0 block overflow-x-hidden overflow-y-auto overscroll-contain">
-        <div className="modal-heading">
-          <DialogHeader className="relative text-left space-y-1">
-            <p className="text-[9px] uppercase tracking-normal font-semibold">Pencairan saldo</p>
-            <DialogTitle className="font-heading text-xl font-bold flex items-center gap-2">
-              <ArrowUpFromLine className="w-5 h-5 text-primary" /> Tarik dana
-            </DialogTitle>
-            <p>Masukkan nominal. Jenis penarikan dan pajak mengikuti otomatis.</p>
-          </DialogHeader>
-
-          <div className="relative mt-4 rounded-2xl bg-card border border-border px-4 py-3">
-            <p className="text-[10px] text-muted-foreground">Saldo tersedia</p>
-            <p className="text-foreground text-xl font-heading font-bold break-all leading-tight">{formatCurrency(balance)}</p>
-          </div>
-        </div>
-
-        <div className="modal-section">
-          <div className="modal-flat-panel space-y-5">
-            <div className="rounded-2xl border border-border bg-muted/40 p-4">
-              <label htmlFor="withdraw-amount" className="text-[11px] font-semibold text-foreground">Nominal penarikan</label>
-              <div className="mt-2 flex h-14 items-center gap-2 rounded-xl border border-border bg-card px-4 focus-within:border-primary">
-                <span className="text-primary text-base font-heading font-bold">Rp</span>
-                <input
-                  id="withdraw-amount"
-                  type="number"
-                  min={WITHDRAWAL_MINIMUM}
-                  step={1000}
-                  inputMode="numeric"
-                  value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
-                  placeholder="0"
-                  className="h-full flex-1 min-w-0 border-0 bg-transparent text-foreground text-2xl font-heading font-bold outline-none placeholder:text-muted-foreground/40"
-                />
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent className="flex h-[min(90dvh,760px)] w-[95vw] max-w-md flex-col gap-0 overflow-hidden p-0">
+          <header className="shrink-0 border-b border-border px-5 pb-5 pt-2">
+            <div className="flex items-start justify-between gap-4 pr-10">
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">Pencairan saldo</p>
+                <DialogTitle className="mt-2 text-2xl">Ke mana dana dikirim?</DialogTitle>
+                <DialogDescription className="mt-1 text-xs">Pilih tujuan, kemudian masukkan nominal.</DialogDescription>
               </div>
-              <p className="mt-2 text-[10px] text-muted-foreground">Minimum Rp50.000. Pajak dihitung otomatis berdasarkan nominal.</p>
+              <ArrowUpFromLine className="mt-1 h-7 w-7 shrink-0 text-primary" />
             </div>
-
-            <div className="rounded-2xl border border-primary/20 bg-secondary p-4" aria-live="polite">
-              <p className="text-[11px] text-muted-foreground">Jenis penarikan otomatis</p>
-              <p className="mt-1 text-sm font-semibold text-primary">{amountNum >= WITHDRAWAL_MINIMUM ? `${quote.tier === "regular" ? "50.000 - 200.000" : "Di atas 200.000"} · Pajak ${taxRate * 100}%` : "Masukkan minimal Rp50.000"}</p>
-              <p className="mt-2 text-[10px] text-muted-foreground">50.000 - 200.000: pajak 12%. Di atas 200.000: pajak 8%.</p>
+            <div className="mt-4 flex items-center justify-between rounded-xl bg-secondary px-4 py-3">
+              <span className="text-[11px] text-muted-foreground">Saldo tersedia</span>
+              <span className="break-all font-heading text-lg text-primary">{formatCurrency(balance)}</span>
             </div>
+          </header>
 
-            <div>
-              <div className="mb-2 flex items-center justify-between gap-2"><p className="text-[11px] font-semibold text-foreground">Rekening tujuan</p><Button type="button" variant="outline" size="sm" onClick={() => setBankOpen(true)}>Tambah rekening</Button></div>
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5">
+            <section>
+              <div className="mb-3 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2"><span className="font-heading text-xs text-primary">01</span><h3 className="text-xs">Rekening tujuan</h3></div>
+                <Button type="button" variant="ghost" size="sm" className="h-8 px-2 text-[11px] text-primary" onClick={() => setBankOpen(true)}><Plus className="mr-1 h-3.5 w-3.5" /> Tambah baru</Button>
+              </div>
               {accounts.length > 0 ? (
-                <div className="space-y-2">
-                  {accounts.map((acc) => {
-                    const active = selectedAccount?.id === acc.id;
+                <div className="grid grid-cols-1 gap-2">
+                  {accounts.map((account) => {
+                    const active = selectedAccount?.id === account.id;
                     return (
-                      <button
-                        type="button"
-                        key={acc.id}
-                        onClick={() => setSelectedAccount(acc)}
-                        className={cn(
-                          "w-full flex items-center gap-3 rounded-2xl border px-3 py-3 text-left transition-colors",
-                          active ? "border-primary bg-secondary" : "border-border bg-card hover:border-primary/40",
-                        )}
-                      >
-                        <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center shrink-0", active ? "bg-primary text-primary-foreground" : "bg-muted text-primary")}>
-                          {acc.account_type === "bank" ? <Landmark className="w-4 h-4" /> : <Wallet className="w-4 h-4" />}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-[12px] font-heading font-bold text-foreground truncate">{acc.provider.split("|").pop()}</p>
-                          <p className="text-[10px] text-muted-foreground break-all">{acc.account_number} · {acc.account_name}</p>
-                        </div>
-                        {active && <Check className="w-4 h-4 text-primary shrink-0" />}
+                      <button type="button" key={account.id} onClick={() => setSelectedAccount(account)} className={cn(
+                        "flex items-center gap-3 rounded-xl border px-3 py-3 text-left transition-colors",
+                        active ? "border-primary bg-secondary" : "border-border bg-card hover:border-primary/40",
+                      )}>
+                        <span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-lg", active ? "bg-primary text-primary-foreground" : "bg-muted text-primary")}>
+                          {account.account_type === "bank" ? <Landmark className="h-4 w-4" /> : <Wallet className="h-4 w-4" />}
+                        </span>
+                        <span className="min-w-0 flex-1"><span className="block truncate text-xs font-semibold">{account.provider.split("|").pop()}</span><span className="mt-1 block break-all text-[10px] text-muted-foreground">{account.account_number} · {account.account_name}</span></span>
+                        <span className={cn("flex h-5 w-5 shrink-0 items-center justify-center rounded-full border", active ? "border-primary bg-primary text-primary-foreground" : "border-border")}>{active && <Check className="h-3 w-3" />}</span>
                       </button>
                     );
                   })}
                 </div>
               ) : (
-                <div className="flex items-start gap-2 rounded-2xl bg-destructive/10 border border-destructive/20 p-3">
-                  <AlertCircle className="w-4 h-4 text-destructive mt-0.5 shrink-0" />
-                  <p className="text-[11px] text-muted-foreground">Belum ada rekening. Tekan Tambah rekening untuk mengisi tujuan penarikan.</p>
-                </div>
+                <button type="button" onClick={() => setBankOpen(true)} className="flex w-full items-center gap-3 rounded-xl border border-dashed border-primary/40 bg-secondary/60 p-4 text-left">
+                  <AlertCircle className="h-5 w-5 shrink-0 text-primary" />
+                  <span><span className="block text-xs font-semibold">Belum ada rekening</span><span className="mt-1 block text-[10px] text-muted-foreground">Ketuk untuk menambah bank atau e-wallet.</span></span>
+                </button>
               )}
-            </div>
+            </section>
 
-            <div className="flex items-start gap-2 rounded-2xl bg-secondary border border-border p-3">
-              <Clock className="w-4 h-4 text-primary mt-0.5 shrink-0" />
-              <p className="text-[10px] text-muted-foreground leading-relaxed">Wajib memiliki produk aktif. Penarikan dibatasi 1 kali per hari dan diproses dalam 1–24 jam.</p>
+            <section className="mt-7">
+              <div className="mb-3 flex items-center gap-2"><span className="font-heading text-xs text-primary">02</span><h3 className="text-xs">Nominal penarikan</h3></div>
+              <div className="rounded-[1.5rem] bg-[image:var(--gradient-night)] p-5 text-primary-foreground">
+                <label htmlFor="withdraw-amount" className="text-[10px] text-primary-foreground/60">Saya ingin menarik</label>
+                <div className="mt-2 flex items-center gap-3 border-b border-primary-foreground/20 pb-3 focus-within:border-primary-glow">
+                  <span className="font-heading text-lg text-primary-glow">Rp</span>
+                  <input id="withdraw-amount" type="number" min={WITHDRAWAL_MINIMUM} step={1000} inputMode="numeric" value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="0" className="h-12 min-w-0 flex-1 !rounded-none !border-0 !bg-transparent font-heading text-3xl text-primary-foreground outline-none placeholder:text-primary-foreground/30 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />
+                </div>
+                <p className="mt-3 text-[10px] text-primary-foreground/60">Minimal Rp50.000 · maksimal sesuai saldo tersedia</p>
+              </div>
+            </section>
+
+            <section className="mt-5" aria-live="polite">
+              <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-card px-4 py-3">
+                <div><p className="text-[10px] text-muted-foreground">Jenis otomatis</p><p className="mt-1 text-xs font-semibold">{amountNum >= WITHDRAWAL_MINIMUM ? (quote.tier === "regular" ? "50.000 – 200.000" : "Di atas 200.000") : "Menunggu nominal"}</p></div>
+                <div className="text-right"><p className="text-[10px] text-muted-foreground">Pajak</p><p className="mt-1 font-heading text-xl text-primary">{amountNum >= WITHDRAWAL_MINIMUM ? `${taxRate * 100}%` : "—"}</p></div>
+              </div>
+              <p className="mt-2 px-1 text-[10px] leading-relaxed text-muted-foreground">Pajak 12% untuk Rp50.000–Rp200.000 dan 8% untuk nominal di atas Rp200.000. Tidak perlu memilih jenis.</p>
+            </section>
+
+            <div className="mt-5 flex items-start gap-2 rounded-xl bg-muted/60 p-3">
+              <Clock className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+              <p className="text-[10px] leading-relaxed text-muted-foreground">Wajib memiliki produk aktif. Penarikan dibatasi 1 kali per hari dan diproses dalam 1–24 jam.</p>
             </div>
           </div>
-          <div className="h-4" />
-        </div>
 
-        <div className="modal-footer space-y-3">
-          {amountNum > 0 && (
-            <div className="rounded-2xl bg-secondary border border-border p-3 space-y-2 text-[11px]">
-              <div className="flex justify-between gap-3"><span className="text-muted-foreground">Jumlah penarikan</span><span className="font-semibold break-all">{formatCurrency(amountNum)}</span></div>
-              <div className="flex justify-between gap-3"><span className="text-muted-foreground">Pajak {taxRate * 100}%</span><span className="font-semibold text-destructive break-all">-{formatCurrency(taxFee)}</span></div>
-              <div className="flex justify-between gap-3 border-t border-border pt-2"><span className="font-semibold">Diterima</span><span className="font-heading text-base font-bold text-primary break-all">{formatCurrency(netAmount)}</span></div>
-            </div>
-          )}
-          <Button
-            onClick={handleSubmit}
-            disabled={isLoading || !amount || !selectedAccount}
-            className="w-full h-12 rounded-xl text-sm font-bold"
-          >
-            {isLoading ? "Memproses..." : "Ajukan Penarikan"}
-          </Button>
-        </div>
-      </DialogContent>
-    </Dialog>
-    <BankAccountDialog open={bankOpen} onOpenChange={setBankOpen} onSuccess={() => {
-      if (user) void getBankAccounts(user.id).then(saved => { setAccounts(saved); setSelectedAccount(saved[saved.length - 1] ?? null); });
-    }} />
+          <footer className="modal-footer">
+            {amountNum > 0 && (
+              <div className="mb-3 space-y-1.5 text-[11px]">
+                <div className="flex justify-between gap-3"><span className="text-muted-foreground">Penarikan</span><span className="break-all font-semibold">{formatCurrency(amountNum)}</span></div>
+                <div className="flex justify-between gap-3"><span className="text-muted-foreground">Pajak {taxRate * 100}%</span><span className="break-all text-destructive">−{formatCurrency(taxFee)}</span></div>
+                <div className="flex items-end justify-between gap-3 border-t border-border pt-2"><span className="font-semibold">Dana diterima</span><span className="break-all font-heading text-lg text-primary">{formatCurrency(netAmount)}</span></div>
+              </div>
+            )}
+            <Button onClick={() => void handleSubmit()} disabled={isLoading || !amount || !selectedAccount} className="h-12 w-full rounded-xl text-sm">
+              {isLoading ? "Memproses..." : "Ajukan penarikan"}
+            </Button>
+          </footer>
+        </DialogContent>
+      </Dialog>
+      <BankAccountDialog open={bankOpen} onOpenChange={setBankOpen} onSuccess={() => {
+        if (user) void getBankAccounts(user.id).then((saved) => { setAccounts(saved); setSelectedAccount(saved[saved.length - 1] ?? null); });
+      }} />
     </>
   );
 };

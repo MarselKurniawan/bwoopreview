@@ -20,3 +20,8 @@
 
 - [x] Pasang logo kiriman pengguna di aplikasi dan ikon situs.
 - [x] Pulihkan akses tambah rekening di Profil dan penarikan, lalu uji penyimpanannya.
+- [x] Rancang ulang formulir rekening/e-wallet serta susunan Isi Saldo dan Tarik Dana.
+- [x] Rancang ulang Check-in, Roda Hadiah, Kode Voucher, Unduh App, dan Layanan.
+- [x] Tambahkan confetti setelah hadiah roda dan voucher berhasil diperoleh.
+- [x] Rancang ulang halaman Mitra tanpa mengubah aturan rabat.
+- [x] Uji alur utama, gulir modal, tampilan mobile/desktop, dan dua tema.

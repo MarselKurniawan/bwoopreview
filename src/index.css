@@ -230,3 +230,21 @@
   .catalog-tab[data-tone="amber"][aria-pressed="true"] { color: #211700; }
   .verification-challenge { background-color: hsl(var(--secondary)); background-image: repeating-linear-gradient(18deg, transparent 0 6px, hsl(var(--primary) / .16) 7px 8px); user-select: none; }
 }
+
+/* Reward celebration: decorative only, never blocks the result or its actions. */
+.confetti-burst { position: absolute; inset: 0; z-index: 25; overflow: hidden; pointer-events: none; border-radius: inherit; }
+.confetti-flash { position: absolute; left: 50%; top: 43%; width: 12rem; height: 12rem; transform: translate(-50%, -50%); border-radius: 999px; background: radial-gradient(circle, hsl(var(--primary-glow) / .32), transparent 68%); animation: celebration-flash 900ms ease-out both; }
+.confetti-piece { position: absolute; left: var(--confetti-left); top: var(--confetti-top); width: 7px; height: 12px; border-radius: 2px; opacity: 0; animation: celebration-confetti 1.8s cubic-bezier(.15,.7,.25,1) var(--confetti-delay) both; }
+@keyframes celebration-confetti {
+  0% { transform: translate(-50%, -50%) scale(.2) rotate(0deg); opacity: 0; }
+  12% { opacity: 1; }
+  100% { transform: translate(var(--confetti-x), var(--confetti-y)) rotate(var(--confetti-r)); opacity: 0; }
+}
+@keyframes celebration-flash {
+  0% { transform: translate(-50%, -50%) scale(.3); opacity: 0; }
+  35% { opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(1.8); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .confetti-piece, .confetti-flash { display: none; }
+}

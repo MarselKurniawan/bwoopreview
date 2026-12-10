@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
@@ -7,7 +7,7 @@ import { formatCurrency } from "@/lib/database";
 import { supabase } from "@/integrations/supabase/client";
 import { cn, userFriendlyError } from "@/lib/utils";
 import QRCode from "qrcode";
-import { Wallet, ShieldCheck, Copy, RefreshCw, ArrowLeft, Loader2, Wrench, QrCode, ExternalLink } from "@/lib/icons";
+import { ArrowLeft, ArrowRight, Copy, ExternalLink, Loader2, QrCode, RefreshCw, ShieldCheck, Wallet, Wrench } from "@/lib/icons";
 
 interface RechargeDialogProps {
   open: boolean;
@@ -47,32 +47,25 @@ const RechargeDialog = ({ open, onOpenChange, onSuccess }: RechargeDialogProps) 
   const [qrDataUrl, setQrDataUrl] = useState("");
   const [checking, setChecking] = useState(false);
   const [zoomQris, setZoomQris] = useState(false);
-
   const presetAmounts = [100000, 250000, 500000, 1000000, 2500000, 5000000];
   const available = !!settings?.active;
 
   const loadSettings = useCallback(async () => {
     setLoadingSettings(true);
-    const { data } = await supabase
-      .from("qris_settings")
-      .select("image_url, merchant_name, note, active")
-      .eq("id", true)
-      .maybeSingle();
+    const { data } = await supabase.from("qris_settings").select("image_url, merchant_name, note, active").eq("id", true).maybeSingle();
     setSettings((data as unknown as QrisSettings) ?? null);
     setLoadingSettings(false);
   }, []);
 
   useEffect(() => {
-    if (open) {
-      loadSettings();
-    } else {
+    if (open) void loadSettings();
+    else {
       setPayment(null);
       setQrDataUrl("");
       setAmount("");
     }
   }, [open, loadSettings]);
 
-  // Render the QRIS payload returned by the gateway into a scannable image.
   useEffect(() => {
     if (!payment?.qr_string) {
       setQrDataUrl("");
@@ -80,15 +73,9 @@ const RechargeDialog = ({ open, onOpenChange, onSuccess }: RechargeDialogProps) 
     }
     let cancelled = false;
     QRCode.toDataURL(payment.qr_string, { margin: 1, width: 720, errorCorrectionLevel: "M" })
-      .then((url) => {
-        if (!cancelled) setQrDataUrl(url);
-      })
-      .catch(() => {
-        if (!cancelled) setQrDataUrl("");
-      });
-    return () => {
-      cancelled = true;
-    };
+      .then((url) => { if (!cancelled) setQrDataUrl(url); })
+      .catch(() => { if (!cancelled) setQrDataUrl(""); });
+    return () => { cancelled = true; };
   }, [payment?.qr_string]);
 
   const handleSubmit = async () => {
@@ -98,19 +85,15 @@ const RechargeDialog = ({ open, onOpenChange, onSuccess }: RechargeDialogProps) 
       return;
     }
     if (!user) return;
-
     setIsLoading(true);
     try {
-      const { data, error } = await supabase.functions.invoke("mitepay-create-payment", {
-        body: { amount: amountNum, payment_method: "qris" },
-      });
+      const { data, error } = await supabase.functions.invoke("mitepay-create-payment", { body: { amount: amountNum, payment_method: "qris" } });
       if (error) throw new Error(error.message);
       if ((data as any)?.error) throw new Error((data as any).error);
-
       setPayment(data as PaymentResult);
       onSuccess();
-    } catch (e) {
-      const friendly = userFriendlyError(e, "Membuat Deposit");
+    } catch (error) {
+      const friendly = userFriendlyError(error, "Membuat Deposit");
       toast({ title: friendly.title, description: friendly.description, variant: "destructive" });
     } finally {
       setIsLoading(false);
@@ -120,10 +103,10 @@ const RechargeDialog = ({ open, onOpenChange, onSuccess }: RechargeDialogProps) 
   const resolveStatus = useCallback(async (txId: string): Promise<string> => {
     try {
       const { data } = await supabase.functions.invoke("mitepay-check-status", { body: { tx_id: txId } });
-      const s = String((data as any)?.status || "").toLowerCase();
-      if (s) return s;
+      const status = String((data as any)?.status || "").toLowerCase();
+      if (status) return status;
     } catch {
-      /* ignore, fall through to db read */
+      /* Fall through to the transaction record. */
     }
     const { data } = await supabase.from("transactions").select("status").eq("id", txId).maybeSingle();
     return String(data?.status || "pending").toLowerCase();
@@ -143,20 +126,16 @@ const RechargeDialog = ({ open, onOpenChange, onSuccess }: RechargeDialogProps) 
         onSuccess();
         onOpenChange(false);
       } else {
-        toast({
-          title: "Masih Menunggu Pembayaran",
-          description: "Kalau sudah bayar, saldo masuk otomatis begitu pembayaran terverifikasi.",
-        });
+        toast({ title: "Masih Menunggu Pembayaran", description: "Kalau sudah bayar, saldo masuk otomatis begitu pembayaran terverifikasi." });
       }
-    } catch (e) {
-      const friendly = userFriendlyError(e, "Cek Status Pembayaran");
+    } catch (error) {
+      const friendly = userFriendlyError(error, "Cek Status Pembayaran");
       toast({ title: friendly.title, description: friendly.description, variant: "destructive" });
     } finally {
       setChecking(false);
     }
   };
 
-  // Au while the QRIS is on screen so saldo masuk tanpa perlu ACC admin.
   useEffect(() => {
     if (!open || !payment) return;
     let stopped = false;
@@ -176,10 +155,7 @@ const RechargeDialog = ({ open, onOpenChange, onSuccess }: RechargeDialogProps) 
       }
     };
     const id = setInterval(tick, 8000);
-    return () => {
-      stopped = true;
-      clearInterval(id);
-    };
+    return () => { stopped = true; clearInterval(id); };
   }, [open, payment, resolveStatus, onSuccess, onOpenChange, toast]);
 
   const copyText = async (text: string, label: string) => {
@@ -189,273 +165,121 @@ const RechargeDialog = ({ open, onOpenChange, onSuccess }: RechargeDialogProps) 
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[95vw] max-w-md h-[min(86dvh,740px)] max-h-[90dvh] p-0 overflow-hidden flex flex-col">
-        {/* Hero header */}
-        <div className="modal-heading">
-
-          <DialogHeader className="relative text-left space-y-1">
-            <p className="text-[9px] uppercase tracking-normal text-foreground font-semibold">Isi Saldo</p>
-            <DialogTitle className="text-foreground font-heading text-xl font-bold flex items-center gap-2">
-              <Wallet className="w-5 h-5" /> {payment ? "Scan & Bayar" : "Deposit QRIS"}
-            </DialogTitle>
-            <p className="text-[11px] text-foreground">QRIS · semua e-wallet & m-banking</p>
-          </DialogHeader>
-
-          <div className="relative mt-3 rounded-lg bg-card border border-border backdrop-blur px-3 py-2.5">
-            <p className="text-[10px] text-foreground">Jumlah Deposit</p>
-            <div className="flex items-baseline gap-1">
-              <span className="text-foreground text-sm font-semibold">Rp</span>
-              {payment ? (
-                <span className="text-foreground text-2xl font-heading font-bold break-all">
-                  {payment.amount.toLocaleString("id-ID")}
-                </span>
-              ) : (
-                <input
-                  type="number"
-                  aria-label="Jumlah deposit"
-                  value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
-                  placeholder="0"
-                  className="flex-1 bg-transparent border-0 outline-none text-foreground text-2xl font-heading font-bold placeholder:text-foreground min-w-0"
-                />
-              )}
+      <DialogContent className="flex h-[min(90dvh,780px)] w-[95vw] max-w-md flex-col gap-0 overflow-hidden p-0">
+        <header className="shrink-0 border-b border-border px-5 pb-4 pt-2">
+          <div className="flex items-start justify-between gap-4 pr-10">
+            <div>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">Dompet BWOO</p>
+              <DialogTitle className="mt-2 text-2xl">{payment ? "Selesaikan pembayaran" : "Isi saldo"}</DialogTitle>
+              <DialogDescription className="mt-1 text-xs">{payment ? "Scan QRIS dengan aplikasi pembayaranmu." : "Tentukan nominal, lalu bayar melalui QRIS."}</DialogDescription>
             </div>
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-secondary text-primary">{payment ? <QrCode className="h-5 w-5" /> : <Wallet className="h-5 w-5" />}</span>
           </div>
-        </div>
+          <div className="mt-4 flex items-center gap-2 text-[10px]">
+            <span className={cn("flex items-center gap-1.5 rounded-full px-3 py-1.5", !payment ? "bg-primary text-primary-foreground" : "bg-secondary text-primary")}>01 Nominal</span>
+            <span className="h-px flex-1 bg-border" />
+            <span className={cn("flex items-center gap-1.5 rounded-full px-3 py-1.5", payment ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground")}>02 Bayar</span>
+          </div>
+        </header>
 
-        <div className="modal-section flex-1 min-h-0 overflow-y-auto overscroll-contain">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5">
           {payment ? (
-            <div className="modal-flat-panel space-y-4">
-              <div className="flex items-center justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="text-[10px] text-muted-foreground uppercase tracking-normal font-semibold">
-                    ID Transaksi
-                  </p>
-                  <p className="text-[12px] font-heading font-bold text-foreground break-all">
-                    {payment.transaction_id}
-                  </p>
+            <div className="space-y-4">
+              <div className="rounded-[1.5rem] bg-[image:var(--gradient-night)] p-5 text-primary-foreground">
+                <div className="flex items-start justify-between gap-3">
+                  <div><p className="text-[10px] text-primary-foreground/60">Bayar tepat sebesar</p><p className="mt-2 break-all font-heading text-3xl">{formatCurrency(payment.total_bayar)}</p></div>
+                  <Button variant="secondary" size="icon" aria-label="Salin nominal pembayaran" onClick={() => void copyText(String(payment.total_bayar), "Nominal")} className="h-9 w-9 shrink-0 rounded-xl"><Copy className="h-4 w-4" /></Button>
                 </div>
-                <span className="text-[9px] font-bold px-2 py-1 rounded-lg bg-secondary text-primary shrink-0">
-                  QRIS
-                </span>
+                <div className="mt-4 flex items-center justify-between border-t border-primary-foreground/15 pt-3 text-[10px]"><span className="text-primary-foreground/60">Saldo masuk {formatCurrency(payment.amount)}</span><span>QRIS</span></div>
+                {!!payment.total_fee && <p className="mt-2 text-[9px] text-primary-foreground/50">Termasuk biaya layanan {formatCurrency(payment.total_fee)}.</p>}
               </div>
 
-              <div className="rounded-lg bg-secondary border border-border p-2.5 space-y-1">
-                <div className="flex items-center justify-between text-[11px]">
-                  <span className="text-muted-foreground">Bayar tepat sebesar</span>
-                  <span className="font-heading font-bold text-primary break-all">
-                    {formatCurrency(payment.total_bayar)}
-                  </span>
-                </div>
-                {!!payment.total_fee && (
-                  <p className="text-[10px] text-muted-foreground">
-                    Termasuk biaya layanan{" "}
-                    <span className="font-semibold text-foreground">{formatCurrency(payment.total_fee)}</span>. Saldo
-                    yang masuk tetap {formatCurrency(payment.amount)}.
-                  </p>
-                )}
-                <Button
-                  variant="outline"
-                  onClick={() => copyText(String(payment.total_bayar), "Nominal")}
-                  className="h-7 rounded-lg text-[10px] font-bold border-border text-primary"
-                >
-                  <Copy className="w-3 h-3 mr-1" /> Salin nominal
-                </Button>
-              </div>
-
-              <div className="rounded-lg border border-border bg-secondary p-3 flex flex-col items-center gap-2">
+              <div className="rounded-[1.5rem] border border-border bg-card p-4 text-center shadow-card">
+                <div className="mb-3 flex items-center justify-between text-left"><div><p className="text-[9px] uppercase tracking-wider text-muted-foreground">ID transaksi</p><p className="mt-1 break-all text-[10px] font-semibold">{payment.transaction_id}</p></div><QrCode className="h-5 w-5 shrink-0 text-primary" /></div>
                 {qrDataUrl ? (
-                  <>
-                    <Button variant="ghost"
-                      type="button"
-                      onClick={() => setZoomQris(true)}
-                      className="w-full rounded-lg bg-card p-2 transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary"
-                      aria-label="Perbesar kode QRIS"
-                    >
-                      <img
-                        src={qrDataUrl}
-                        alt={`Kode QRIS untuk deposit ${payment.transaction_id}`}
-                        className="w-full max-w-[340px] aspect-square object-contain mx-auto"
-                      />
-                    </Button>
-                    <p className="text-[10px] text-muted-foreground text-center">
-                      {payment.merchant_name || "QRIS"} · ketuk QRIS untuk memperbesar
-                    </p>
-                  </>
+                  <Button variant="ghost" type="button" onClick={() => setZoomQris(true)} className="h-auto w-full rounded-xl bg-card p-2 hover:bg-secondary" aria-label="Perbesar kode QRIS">
+                    <img src={qrDataUrl} alt={`Kode QRIS untuk deposit ${payment.transaction_id}`} className="mx-auto aspect-square w-full max-w-[290px] object-contain" />
+                  </Button>
                 ) : (
-                  <div className="py-6 flex items-center gap-2 text-[11px] text-muted-foreground">
-                    <Loader2 className="w-4 h-4 animate-spin" /> Menyiapkan kode QRIS...
-                  </div>
+                  <div className="flex min-h-60 items-center justify-center gap-2 text-xs text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Menyiapkan kode QRIS...</div>
                 )}
-                {payment.checkout_url && (
-                  <a
-                    href={payment.checkout_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[10px] font-bold text-primary underline inline-flex items-center gap-1"
-                  >
-                    Buka halaman pembayaran <ExternalLink className="w-3 h-3" />
-                  </a>
-                )}
+                <p className="mt-2 text-[10px] text-muted-foreground">{payment.merchant_name || "QRIS"} · ketuk kode untuk memperbesar</p>
+                {payment.checkout_url && <a href={payment.checkout_url} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-1 text-[11px] font-semibold text-primary">Buka halaman pembayaran <ExternalLink className="h-3 w-3" /></a>}
               </div>
 
-              {payment.expired_at && (
-                <p className="text-[10px] text-muted-foreground text-center">
-                  Berlaku sampai{" "}
-                  <span className="font-semibold text-foreground">
-                    {new Date(payment.expired_at).toLocaleString("id-ID", {
-                      hour: "2-digit",
-                      minute: "2-digit",
-                      day: "2-digit",
-                      month: "short",
-                    })}
-                  </span>
-                </p>
-              )}
-
-              <div className="flex items-start gap-2 rounded-lg bg-secondary border border-border p-2.5">
-                <ShieldCheck className="w-3.5 h-3.5 text-primary mt-0.5 shrink-0" />
-                <p className="text-[10px] text-primary leading-snug whitespace-pre-line">
-                  {payment.instruction ||
-                    "Scan QRIS lalu bayar dengan nominal yang tertera. Saldo masuk otomatis setelah pembayaran terverifikasi."}
-                </p>
-              </div>
+              {payment.expired_at && <p className="text-center text-[10px] text-muted-foreground">Berlaku sampai <span className="font-semibold text-foreground">{new Date(payment.expired_at).toLocaleString("id-ID", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "short" })}</span></p>}
+              <div className="flex items-start gap-2 rounded-xl bg-secondary p-3"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><p className="whitespace-pre-line text-[10px] leading-relaxed text-muted-foreground">{payment.instruction || "Scan QRIS lalu bayar dengan nominal yang tertera. Saldo masuk otomatis setelah pembayaran terverifikasi."}</p></div>
             </div>
           ) : loadingSettings ? (
-            <div className="rounded-lg bg-card border border-border p-6 flex items-center justify-center gap-2 text-[11px] text-muted-foreground">
-              <Loader2 className="w-4 h-4 animate-spin" /> Memuat metode pembayaran...
-            </div>
+            <div className="flex min-h-72 items-center justify-center gap-2 text-xs text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Memuat metode pembayaran...</div>
           ) : !available ? (
-            <div className="rounded-lg bg-card border border-border shadow-card p-6 text-center space-y-3">
-              <div className="w-14 h-14 mx-auto rounded-lg bg-warning/10 border border-border flex items-center justify-center">
-                <Wrench className="w-6 h-6 text-warning" />
-              </div>
-              <div className="space-y-1.5">
-                <p className="text-sm font-heading font-bold text-foreground">Pilihan pembayaran sedang maintenance</p>
-                <p className="text-[11px] text-muted-foreground leading-relaxed">
-                  Metode pembayaran sementara tidak tersedia karena pemeliharaan sistem. Mohon tunggu beberapa saat.
-                </p>
-              </div>
+            <div className="flex min-h-72 flex-col items-center justify-center rounded-[1.5rem] border border-border bg-card p-6 text-center">
+              <span className="flex h-16 w-16 items-center justify-center rounded-full bg-secondary"><Wrench className="h-7 w-7 text-primary" /></span>
+              <h3 className="mt-5 text-base">Pembayaran sedang maintenance</h3>
+              <p className="mt-2 max-w-xs text-[11px] leading-relaxed text-muted-foreground">Metode pembayaran sementara tidak tersedia. Mohon tunggu beberapa saat.</p>
             </div>
           ) : (
-            <div className="modal-flat-panel space-y-5">
-              <div>
-                <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-normal mb-2">
-                  Pilih cepat
-                </p>
-                <div className="grid grid-cols-3 gap-1.5">
-                  {presetAmounts.map((p) => {
-                    const active = amount === p.toString();
+            <div className="space-y-6">
+              <section className="rounded-[1.5rem] bg-secondary/70 p-5">
+                <label htmlFor="recharge-amount" className="text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">Nominal deposit</label>
+                <div className="mt-3 flex items-center gap-3 border-b border-primary/20 pb-3 focus-within:border-primary">
+                  <span className="font-heading text-xl text-primary">Rp</span>
+                  <input id="recharge-amount" type="number" aria-label="Jumlah deposit" value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="0" className="h-12 min-w-0 flex-1 !rounded-none !border-0 !bg-transparent font-heading text-3xl text-foreground outline-none placeholder:text-muted-foreground/40 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />
+                </div>
+                <p className="mt-3 text-[10px] text-muted-foreground">Minimum {formatCurrency(50000)}</p>
+              </section>
+
+              <section>
+                <div className="mb-3 flex items-center justify-between"><h3 className="text-xs">Pilih nominal cepat</h3><span className="text-[9px] text-muted-foreground">6 pilihan</span></div>
+                <div className="grid grid-cols-2 gap-2">
+                  {presetAmounts.map((preset) => {
+                    const active = amount === preset.toString();
                     return (
-                      <Button variant="ghost"
-                        key={p}
-                        onClick={() => setAmount(p.toString())}
-                        className={cn(
-                          "h-9 rounded-lg text-[10px] font-bold transition border",
-                          active
-                            ? "bg-secondary   text-foreground border-transparent shadow-none shadow-card"
-                            : "bg-secondary text-primary border-border hover:border-primary/40",
-                        )}
-                      >
-                        {formatCurrency(p)}
-                      </Button>
+                      <button key={preset} type="button" aria-pressed={active} onClick={() => setAmount(preset.toString())} className={cn(
+                        "flex h-11 items-center justify-between rounded-xl border px-3 text-[11px] font-semibold transition-colors",
+                        active ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-foreground hover:border-primary/40",
+                      )}>
+                        {formatCurrency(preset)}{active && <span className="h-2 w-2 rounded-full bg-primary-foreground" />}
+                      </button>
                     );
                   })}
                 </div>
-              </div>
+              </section>
 
-              <div>
-                <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-normal mb-2">
-                  Metode pembayaran
-                </p>
-                <div className="w-full flex items-center gap-3 rounded-lg border border-primary bg-secondary   px-3 py-2.5">
-                  <div className="w-9 h-9 rounded-lg bg-card border border-border flex items-center justify-center shrink-0">
-                    <QrCode className="w-4 h-4 text-primary" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-[12px] font-heading font-bold text-foreground truncate">QRIS</p>
-                    <p className="text-[10px] text-muted-foreground">
-                      Min {formatCurrency(50000)} · semua e-wallet & bank
-                    </p>
-                  </div>
+              <section>
+                <h3 className="mb-3 text-xs">Metode pembayaran</h3>
+                <div className="flex items-center gap-3 rounded-xl border border-primary/30 bg-card p-4">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary"><QrCode className="h-5 w-5" /></span>
+                  <div className="min-w-0 flex-1"><p className="text-sm font-semibold">QRIS</p><p className="mt-1 text-[10px] text-muted-foreground">Semua e-wallet dan mobile banking</p></div>
+                  <span className="rounded-full bg-secondary px-2 py-1 text-[9px] text-primary">Otomatis</span>
                 </div>
-              </div>
-
-              <div className="flex items-start gap-2 rounded-lg bg-secondary border border-border p-2.5">
-                <ShieldCheck className="w-3.5 h-3.5 text-primary mt-0.5 shrink-0" />
-                <p className="text-[10px] text-primary leading-snug">
-                  QRIS dibuat khusus untuk transaksi kamu, saldo masuk otomatis setelah pembayaran terverifikasi.
-                </p>
-              </div>
+              </section>
+              <div className="flex items-start gap-2 text-[10px] leading-relaxed text-muted-foreground"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" /> QRIS dibuat khusus untuk transaksi ini. Saldo masuk otomatis setelah pembayaran terverifikasi.</div>
             </div>
           )}
-          <div className="h-4" />
         </div>
 
-        {/* Footer */}
-        <div className="modal-footer">
+        <footer className="modal-footer">
           {payment ? (
             <div className="flex gap-2">
-              <Button
-                variant="outline"
-                onClick={() => setPayment(null)}
-                className="h-11 rounded-lg border-border text-primary text-xs font-bold px-4"
-              >
-                <ArrowLeft className="w-3.5 h-3.5" />
-              </Button>
-              <Button
-                onClick={handleCheckStatus}
-                disabled={checking}
-                className="flex-1 h-11 rounded-lg bg-secondary   text-foreground text-xs font-bold shadow-none shadow-card hover:opacity-95"
-              >
-                <RefreshCw className={cn("w-3.5 h-3.5 mr-1.5", checking && "animate-spin")} />
-                {checking ? "Mengecek..." : "Saya sudah bayar · Cek status"}
-              </Button>
+              <Button variant="outline" size="icon" aria-label="Kembali ke nominal" onClick={() => setPayment(null)} className="h-12 w-12 shrink-0 rounded-xl"><ArrowLeft className="h-4 w-4" /></Button>
+              <Button onClick={() => void handleCheckStatus()} disabled={checking} className="h-12 flex-1 rounded-xl text-xs"><RefreshCw className={cn("mr-2 h-4 w-4", checking && "animate-spin")} />{checking ? "Mengecek..." : "Saya sudah bayar"}</Button>
             </div>
           ) : !available ? (
-            <Button disabled className="w-full h-11 rounded-lg bg-muted text-muted-foreground text-xs font-bold">
-              Sedang Maintenance
-            </Button>
+            <Button disabled className="h-12 w-full rounded-xl text-xs">Sedang maintenance</Button>
           ) : (
             <>
-              {amount && (
-                <div className="flex items-center justify-between text-[11px] mb-2">
-                  <span className="text-muted-foreground">Total deposit</span>
-                  <span className="font-heading font-bold text-primary break-all">
-                    {formatCurrency(parseInt(amount) || 0)}
-                  </span>
-                </div>
-              )}
-              <Button
-                onClick={handleSubmit}
-                disabled={isLoading || !amount}
-                className="w-full h-11 rounded-lg bg-secondary   text-foreground text-xs font-bold shadow-none shadow-card hover:opacity-95"
-              >
-                {isLoading ? "Memproses..." : "Tampilkan QRIS"}
-              </Button>
+              {amount && <div className="mb-3 flex items-center justify-between text-[11px]"><span className="text-muted-foreground">Total deposit</span><span className="break-all font-heading text-lg text-primary">{formatCurrency(parseInt(amount) || 0)}</span></div>}
+              <Button onClick={() => void handleSubmit()} disabled={isLoading || !amount} className="h-12 w-full rounded-xl text-sm">{isLoading ? "Memproses..." : "Lanjut ke QRIS"}<ArrowRight className="ml-2 h-4 w-4" /></Button>
             </>
           )}
-        </div>
+        </footer>
       </DialogContent>
 
       <Dialog open={zoomQris} onOpenChange={setZoomQris}>
         <DialogContent className="w-[96vw] max-w-lg p-4">
-          <DialogHeader>
-            <DialogTitle className="text-sm font-bold">Kode QRIS {payment?.merchant_name || ""}</DialogTitle>
-          </DialogHeader>
-          {payment && qrDataUrl && (
-            <div className="space-y-3">
-              <img
-                src={qrDataUrl}
-                alt={`Kode QRIS diperbesar untuk deposit ${payment.transaction_id}`}
-                className="w-full object-contain bg-card rounded-lg p-2"
-              />
-              <p className="text-center text-xs">
-                Bayar persis{" "}
-                <span className="font-heading font-bold text-primary">{formatCurrency(payment.total_bayar)}</span>
-              </p>
-            </div>
-          )}
+          <DialogHeader><DialogTitle className="text-sm font-bold">Kode QRIS {payment?.merchant_name || ""}</DialogTitle></DialogHeader>
+          {payment && qrDataUrl && <div className="space-y-3"><img src={qrDataUrl} alt={`Kode QRIS diperbesar untuk deposit ${payment.transaction_id}`} className="w-full rounded-lg bg-card object-contain p-2" /><p className="text-center text-xs">Bayar persis <span className="font-heading font-bold text-primary">{formatCurrency(payment.total_bayar)}</span></p></div>}
         </DialogContent>
       </Dialog>
     </Dialog>

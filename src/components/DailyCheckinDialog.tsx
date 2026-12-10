@@ -1,12 +1,11 @@
-import { useState, useEffect } from "react";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
-import SheetHero from "@/components/SheetHero";
+import { useEffect, useState } from "react";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { formatCurrency } from "@/lib/database";
-import { CalendarCheck, Coins, Lock, Check, Flame, Zap } from "@/lib/icons";
+import { CalendarCheck, Check, Coins, Flame, Lock, Sparkles } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
 interface CheckinRecord {
@@ -22,18 +21,12 @@ interface DailyCheckinDialogProps {
 }
 
 const DAY_LABELS = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
-
-const getTodayDayNumber = (): number => {
-  const jsDay = new Date().getDay();
-  return jsDay === 0 ? 7 : jsDay;
-};
-
-const getStartOfWeek = (): Date => {
+const getTodayDayNumber = () => new Date().getDay() === 0 ? 7 : new Date().getDay();
+const getStartOfWeek = () => {
   const now = new Date();
   const dayOfWeek = now.getDay();
-  const diff = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
   const monday = new Date(now);
-  monday.setDate(now.getDate() + diff);
+  monday.setDate(now.getDate() + (dayOfWeek === 0 ? -6 : 1 - dayOfWeek));
   monday.setHours(0, 0, 0, 0);
   return monday;
 };
@@ -46,132 +39,119 @@ const DailyCheckinDialog = ({ open, onOpenChange, onSuccess }: DailyCheckinDialo
   const [showReward, setShowReward] = useState(false);
   const [rewardAmount, setRewardAmount] = useState(0);
   const [isChecking, setIsChecking] = useState(false);
-
   const todayDayNumber = getTodayDayNumber();
 
   useEffect(() => {
-    if (open && user) loadCheckins();
+    if (open && user) void loadCheckins();
   }, [open, user]);
 
   const loadCheckins = async () => {
     if (!user) return;
-    const startOfWeek = getStartOfWeek();
     const { data } = await supabase
       .from("daily_checkins")
       .select("day_number, reward_amount, checked_in_at")
       .eq("user_id", user.id)
-      .gte("checked_in_at", startOfWeek.toISOString())
+      .gte("checked_in_at", getStartOfWeek().toISOString())
       .order("checked_in_at", { ascending: true });
-
     const records = (data || []) as CheckinRecord[];
     setCheckins(records);
-
     const today = new Date().toDateString();
-    const checkedToday = records.some(
-      (r) => new Date(r.checked_in_at).toDateString() === today
-    );
-    setCanCheckin(!checkedToday);
+    setCanCheckin(!records.some((record) => new Date(record.checked_in_at).toDateString() === today));
     setShowReward(false);
   };
 
   const handleCheckin = async () => {
     if (!user || !profile || !canCheckin || isChecking) return;
     setIsChecking(true);
-
     try {
       const reward = Math.floor(Math.random() * 900) + 100;
       setRewardAmount(reward);
-
-      await supabase.from("daily_checkins").insert({
-        user_id: user.id,
-        day_number: todayDayNumber,
-        reward_amount: reward,
-      });
-
-      await supabase
-        .from("profiles")
-        .update({ balance: profile.balance + reward })
-        .eq("user_id", user.id);
-
+      await supabase.from("daily_checkins").insert({ user_id: user.id, day_number: todayDayNumber, reward_amount: reward });
+      await supabase.from("profiles").update({ balance: profile.balance + reward }).eq("user_id", user.id);
       setCanCheckin(false);
       setShowReward(true);
       await refreshProfile();
       onSuccess?.();
-
-      toast({
-        title: "Absen berhasil",
-        description: `+${formatCurrency(reward)} masuk ke saldo`,
-      });
+      toast({ title: "Absen berhasil", description: `+${formatCurrency(reward)} masuk ke saldo` });
     } catch (error) {
       console.error("Checkin error:", error);
-      toast({
-        title: "Gagal Absen",
-        description: "Terjadi kesalahan, coba lagi nanti.",
-        variant: "destructive",
-      });
+      toast({ title: "Gagal Absen", description: "Terjadi kesalahan, coba lagi nanti.", variant: "destructive" });
     } finally {
       setIsChecking(false);
     }
   };
 
   const checkedDaysMap = new Map<number, CheckinRecord>();
-  checkins.forEach((c) => checkedDaysMap.set(c.day_number, c));
-  const streak = checkins.length;
-  const weekTotal = checkins.reduce((s, c) => s + Number(c.reward_amount || 0), 0);
+  checkins.forEach((checkin) => checkedDaysMap.set(checkin.day_number, checkin));
+  const weekTotal = checkins.reduce((sum, checkin) => sum + Number(checkin.reward_amount || 0), 0);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md p-0 gap-0 overflow-hidden">
-        <SheetHero icon={CalendarCheck} kicker="Bonus harian" title="Check-in" subtitle="Datang tiap hari, kumpulkan saldo bonus.">
-          <div className="grid grid-cols-2 gap-2">
-            <div className="rounded-2xl bg-primary-foreground/10 px-4 py-3">
-              <p className="flex items-center gap-1 text-[11px] opacity-80"><Flame className="h-3.5 w-3.5" /> Beruntun</p>
-              <p className="font-heading text-[22px] text-[hsl(var(--highlight))]">{streak} <span className="text-[12px] text-primary-foreground/80">hari</span></p>
+      <DialogContent className="max-w-md gap-0 overflow-hidden p-0">
+        <header className="relative overflow-hidden bg-[image:var(--gradient-night)] px-5 pb-7 pt-4 text-primary-foreground">
+          <div className="absolute -right-8 -top-12 h-36 w-36 rounded-full border-[22px] border-primary-foreground/10" />
+          <div className="relative flex items-start justify-between gap-4 pr-8">
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.18em] text-primary-glow">Rutinitas mingguan</p>
+              <DialogTitle className="mt-2 text-3xl text-primary-foreground">Satu ketuk.<br />Bonus tiap hari.</DialogTitle>
+              <DialogDescription className="mt-2 text-xs text-primary-foreground/70">Jaga ritme check-in selama sepekan.</DialogDescription>
             </div>
-            <div className="rounded-2xl bg-primary-foreground/10 px-4 py-3">
-              <p className="flex items-center gap-1 text-[11px] opacity-80"><Coins className="h-3.5 w-3.5" /> Minggu ini</p>
-              <p className="font-heading text-[18px] break-all">{formatCurrency(weekTotal)}</p>
-            </div>
+            <CalendarCheck className="mt-2 h-9 w-9 shrink-0 text-primary-glow" />
           </div>
-        </SheetHero>
-        <div className="space-y-4 p-5">
-          <div className="flex items-end justify-between gap-1.5">
-            {DAY_LABELS.map((label, i) => {
-              const dayNum = i + 1;
-              const isChecked = checkedDaysMap.has(dayNum);
-              const isToday = dayNum === todayDayNumber;
-              const isFuture = dayNum > todayDayNumber;
+          <div className="relative mt-6 flex items-end justify-between border-t border-primary-foreground/15 pt-4">
+            <div><p className="text-[10px] text-primary-foreground/60">Bonus terkumpul</p><p className="mt-1 break-all font-heading text-xl">{formatCurrency(weekTotal)}</p></div>
+            <div className="flex items-center gap-2 rounded-full bg-primary-foreground/10 px-3 py-2 text-xs"><Flame className="h-4 w-4 text-primary-glow" /> {checkins.length} hari beruntun</div>
+          </div>
+        </header>
+
+        <div className="max-h-[55dvh] overflow-y-auto overscroll-contain p-5">
+          {showReward && (
+            <div className="mb-5 flex items-center gap-4 rounded-2xl border border-primary/20 bg-secondary p-4" role="status">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"><Sparkles className="h-6 w-6" /></span>
+              <div><p className="text-[10px] uppercase tracking-wider text-muted-foreground">Bonus hari ini</p><p className="mt-1 break-all font-heading text-xl text-primary">+{formatCurrency(rewardAmount)}</p></div>
+            </div>
+          )}
+
+          <div className="mb-3 flex items-center justify-between">
+            <h3 className="text-sm">Kalender pekan ini</h3>
+            <span className="text-[10px] text-muted-foreground">Senin — Minggu</span>
+          </div>
+          <div className="grid grid-cols-4 gap-2">
+            {DAY_LABELS.map((label, index) => {
+              const dayNumber = index + 1;
+              const isChecked = checkedDaysMap.has(dayNumber);
+              const isToday = dayNumber === todayDayNumber;
+              const isFuture = dayNumber > todayDayNumber;
               const isMissed = !isChecked && !isToday && !isFuture;
               return (
-                <div key={dayNum} className="flex flex-1 flex-col items-center gap-1.5">
-                  <div className={cn("flex w-full items-center justify-center rounded-full transition-all",
-                    isToday ? "h-16" : "h-12",
-                    isChecked && "bg-hero text-primary-foreground shadow-glow",
-                    isToday && !isChecked && "bg-card text-primary ring-2 ring-primary",
-                    isMissed && "bg-destructive/10 text-destructive",
-                    isFuture && "bg-secondary text-muted-foreground")}>
-                    {isChecked ? <Check className="h-4 w-4" /> : isMissed ? <Lock className="h-3.5 w-3.5" /> : isToday ? <Zap className="h-5 w-5" /> : <span className="text-[11px] font-heading">{dayNum}</span>}
+                <div key={dayNumber} className={cn(
+                  "relative min-h-24 rounded-2xl border p-2 text-center",
+                  isChecked && "border-primary bg-secondary",
+                  isToday && !isChecked && "border-primary bg-card shadow-card",
+                  isMissed && "border-border bg-muted/50 opacity-60",
+                  isFuture && "border-dashed border-border bg-card",
+                  isToday && "row-span-2",
+                )}>
+                  <p className={cn("text-[10px] font-semibold", isToday ? "text-primary" : "text-muted-foreground")}>{label}</p>
+                  <div className={cn("mx-auto mt-3 flex h-8 w-8 items-center justify-center rounded-full", isChecked ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground")}>
+                    {isChecked ? <Check className="h-4 w-4" /> : isMissed ? <Lock className="h-3 w-3" /> : <span className="text-[11px] font-heading">{dayNumber}</span>}
                   </div>
-                  <span className={cn("text-[10px] font-heading", isToday ? "text-primary" : "text-muted-foreground")}>{label}</span>
+                  <p className="mt-2 text-[9px] text-muted-foreground">{isChecked ? "Selesai" : isToday ? "Hari ini" : isFuture ? "Nanti" : "Terlewat"}</p>
                 </div>
               );
             })}
           </div>
-          {showReward ? (
-            <div className="rounded-3xl bg-hero p-5 text-center text-primary-foreground shadow-glow">
-              <p className="text-[11px] uppercase tracking-[0.18em] opacity-80">Hadiah hari ini</p>
-              <p className="mt-1 font-heading text-[28px] break-all">+{formatCurrency(rewardAmount)}</p>
-              <p className="text-[12px] opacity-80">Sudah masuk ke saldo</p>
-            </div>
-          ) : (
-            <p className="rounded-2xl bg-secondary px-4 py-3 text-center text-[12px] text-muted-foreground">
-              {canCheckin ? "Bonus acak Rp 100 – Rp 1.000 menunggumu hari ini." : "Check-in hari ini selesai. Kembali besok ya!"}
-            </p>
-          )}
-          <Button onClick={handleCheckin} disabled={!canCheckin || isChecking} className="h-12 w-full rounded-2xl text-[14px]">
-            {isChecking ? "Memproses..." : canCheckin ? "Check-in sekarang" : "Sudah check-in"}
-          </Button>
+
+          <div className="mt-5 flex items-center gap-3 rounded-xl bg-muted/60 px-3 py-3 text-[11px] text-muted-foreground">
+            <Coins className="h-4 w-4 shrink-0 text-primary" />
+            {canCheckin ? "Bonus acak Rp100–Rp1.000 menunggumu hari ini." : "Check-in hari ini selesai. Kembali lagi besok."}
+          </div>
         </div>
+        <footer className="modal-footer">
+          <Button onClick={() => void handleCheckin()} disabled={!canCheckin || isChecking} className="h-12 w-full rounded-xl text-sm">
+            {isChecking ? "Menyimpan check-in..." : canCheckin ? "Check-in hari ini" : "Sampai jumpa besok"}
+          </Button>
+        </footer>
       </DialogContent>
     </Dialog>
   );

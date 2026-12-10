@@ -1,12 +1,12 @@
-import { useState, useEffect } from "react";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
-import SheetHero from "@/components/SheetHero";
+import { useEffect, useState } from "react";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { useCoupon, formatCurrency } from "@/lib/database";
-import { Ticket, Gift, Sparkles } from "@/lib/icons";
+import { ArrowRight, Gift, Sparkles, Ticket } from "@/lib/icons";
+import ConfettiBurst from "@/components/ConfettiBurst";
 
 interface CouponDialogProps {
   open: boolean;
@@ -29,7 +29,7 @@ const CouponDialog = ({ open, onOpenChange, onSuccess, prefillCode }: CouponDial
 
   const handleSubmit = async () => {
     if (!couponCode.trim()) {
-      toast({ title: "Kode Kosong", description: "Masukkan kode redeem", variant: "destructive" });
+      toast({ title: "Kode Kosong", description: "Masukkan kode voucher yang kamu terima.", variant: "destructive" });
       return;
     }
     if (!user) return;
@@ -53,36 +53,64 @@ const CouponDialog = ({ open, onOpenChange, onSuccess, prefillCode }: CouponDial
   };
 
   return (
-    <Dialog open={open} onOpenChange={(o) => !o && handleClose()}>
-      <DialogContent className="max-w-md p-0 gap-0 overflow-hidden">
-        <SheetHero icon={Ticket} kicker="Hadiah member" title="Kode Kupon" subtitle="Tukar kode angka dari admin jadi saldo." />
-        <div className="p-5">
-          {showReward && reward ? (
-            <div className="space-y-4 rounded-3xl bg-hero p-6 text-center text-primary-foreground shadow-glow">
-              <Gift className="mx-auto h-14 w-14 animate-bounce" />
-              <p className="text-[12px] uppercase tracking-[0.18em] opacity-80">Selamat, kamu dapat</p>
-              <p className="font-heading text-[32px] leading-none break-all">{formatCurrency(reward)}</p>
-              <Button variant="secondary" className="h-12 w-full rounded-2xl" onClick={handleClose}>Masukkan ke saldo</Button>
+    <Dialog open={open} onOpenChange={(value) => !value && handleClose()}>
+      <DialogContent className="max-w-md gap-0 overflow-hidden p-0">
+        <ConfettiBurst active={showReward && Boolean(reward)} />
+        {showReward && reward ? (
+          <div className="relative flex min-h-[520px] flex-col items-center justify-center overflow-hidden bg-[image:var(--gradient-night)] px-7 py-10 text-center text-primary-foreground" role="status">
+            <div className="absolute left-1/2 top-28 h-52 w-52 -translate-x-1/2 rounded-full border border-primary-foreground/15" />
+            <div className="absolute left-1/2 top-36 h-36 w-36 -translate-x-1/2 rounded-full border border-primary-foreground/15" />
+            <span className="relative flex h-24 w-24 items-center justify-center rounded-full bg-primary-foreground text-primary shadow-glow">
+              <Gift className="h-11 w-11" />
+            </span>
+            <p className="relative mt-7 text-[11px] uppercase tracking-[0.22em] text-primary-glow">Voucher berhasil ditukar</p>
+            <DialogTitle className="relative mt-3 text-3xl text-primary-foreground">Selamat!</DialogTitle>
+            <DialogDescription className="relative mt-2 text-sm text-primary-foreground/70">Bonus spesial sudah masuk ke saldomu.</DialogDescription>
+            <p className="relative mt-7 break-all font-heading text-4xl">{formatCurrency(reward)}</p>
+            <Button variant="secondary" className="relative mt-9 h-12 w-full rounded-xl" onClick={handleClose}>
+              Lihat saldo saya <ArrowRight className="ml-2 h-4 w-4" />
+            </Button>
+          </div>
+        ) : (
+          <>
+            <header className="border-b border-border px-5 pb-5 pt-2">
+              <div className="flex items-center gap-3 pr-10">
+                <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-secondary text-primary"><Ticket className="h-6 w-6" /></span>
+                <div><p className="text-[10px] uppercase tracking-[0.16em] text-primary">Bonus member</p><DialogTitle className="mt-1 text-2xl">Punya kode voucher?</DialogTitle></div>
+              </div>
+              <DialogDescription className="mt-3 text-xs leading-relaxed">Masukkan deretan angka dari admin. Saldo bonus langsung dikreditkan setelah kode valid.</DialogDescription>
+            </header>
+
+            <div className="p-5">
+              <div className="relative overflow-hidden rounded-[1.75rem] bg-secondary px-5 py-7">
+                <span className="absolute -left-4 top-1/2 h-8 w-8 -translate-y-1/2 rounded-full bg-card" />
+                <span className="absolute -right-4 top-1/2 h-8 w-8 -translate-y-1/2 rounded-full bg-card" />
+                <div className="border-y border-dashed border-primary/30 py-6">
+                  <label htmlFor="coupon-code" className="block text-center text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">Kode angka kamu</label>
+                  <Input
+                    id="coupon-code"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    placeholder="•••• ••••"
+                    value={couponCode}
+                    onChange={(event) => setCouponCode(event.target.value.replace(/\D/g, ""))}
+                    className="mt-4 h-16 border-0 bg-card text-center font-heading text-3xl tracking-[0.25em] shadow-card"
+                  />
+                </div>
+                <p className="mt-5 text-center text-[10px] text-muted-foreground">Hanya angka · tanpa spasi · sekali pakai sesuai ketentuan</p>
+              </div>
+              <div className="mt-5 flex items-start gap-3 px-1 text-[11px] leading-relaxed text-muted-foreground">
+                <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                Kode dibagikan admin melalui kanal resmi sebagai bonus loyalitas member.
+              </div>
             </div>
-          ) : (
-            <div className="space-y-4">
-              <div className="relative rounded-3xl border-2 border-dashed border-primary/40 bg-secondary p-5">
-                <span className="absolute -left-3 top-1/2 h-6 w-6 -translate-y-1/2 rounded-full bg-card" />
-                <span className="absolute -right-3 top-1/2 h-6 w-6 -translate-y-1/2 rounded-full bg-card" />
-                <p className="mb-3 text-center text-[12px] font-heading text-primary">Masukkan kode angka</p>
-                <Input inputMode="numeric" pattern="[0-9]*" placeholder="0000 0000" aria-label="Kode kupon"
-                  value={couponCode} onChange={(e) => setCouponCode(e.target.value.replace(/\D/g, ""))}
-                  className="h-16 rounded-2xl border-0 bg-card text-center font-heading text-2xl tracking-[0.3em] shadow-card" />
-              </div>
-              <div className="flex items-start gap-2 text-[12px] text-muted-foreground">
-                <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-primary" /> Kode dibagikan admin di grup resmi sebagai bonus loyalitas.
-              </div>
-              <Button className="h-12 w-full rounded-2xl text-[14px]" onClick={handleSubmit} disabled={isLoading || !couponCode.trim()}>
-                {isLoading ? "Memproses..." : "Tukar kode"}
+            <footer className="modal-footer">
+              <Button className="h-12 w-full rounded-xl text-sm" onClick={() => void handleSubmit()} disabled={isLoading || !couponCode.trim()}>
+                {isLoading ? "Memeriksa kode..." : "Tukar jadi saldo"}<ArrowRight className="ml-2 h-4 w-4" />
               </Button>
-            </div>
-          )}
-        </div>
+            </footer>
+          </>
+        )}
       </DialogContent>
     </Dialog>
   );
