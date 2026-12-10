@@ -22,12 +22,8 @@ export const COMMISSION_RATES = {
   C: 0, // retired
 };
 
-// Rabat rates by level (on daily profit)
-export const RABAT_RATES = {
-  A: 8, // 8%
-  B: 2, // 2%
-  C: 1, // 1%
-};
+// Rabat rates by level (on daily profit) come from the shared policy module.
+export { REBATE_RATES as RABAT_RATES } from './rebateRates';
 
 // Default VIP thresholds (fallback if DB fetch fails)
 export let VIP_THRESHOLDS = [

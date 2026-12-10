@@ -168,7 +168,7 @@ const Home = () => {
           <Gift className="w-10 h-10 text-destructive shrink-0" />
           <div>
             <p className="font-heading text-[16px]">Undang teman, raih bonus</p>
-            <p className="text-[12px] opacity-75">Dapatkan komisi setiap teman yang kamu undang aktif berinvestasi.</p>
+            <p className="text-[12px] opacity-75">Dapatkan rabat harian setiap teman yang kamu undang aktif berinvestasi.</p>
           </div>
         </div>
         <button onClick={() => navigate("/team")} className="mt-4 h-11 px-5 rounded-2xl bg-primary-glow text-foreground font-heading text-[13px] inline-flex items-center gap-2">
