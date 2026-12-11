@@ -4,9 +4,9 @@ import { ArrowUpRight, Recycle, Users, ShieldCheck, Moon, Sun, Globe } from "@/l
 import { useTheme } from "@/hooks/useTheme";
 import { useAuth } from "@/hooks/useAuth";
 import brandLogo from "@/assets/bwoo-wordmark.png.asset.json";
-import hq from "@/assets/terracycle-hq.jpeg";
-import office from "@/assets/company-office.jpg";
-import building from "@/assets/company-building.jpg";
+import boothPhoto from "@/assets/bwoo-exhibition-booth.png.asset.json";
+import teamPhoto from "@/assets/bwoo-exhibition-team.png.asset.json";
+import displayPhoto from "@/assets/bwoo-product-display.png.asset.json";
 
 const stats = [
   { v: "20+", l: "Negara jangkauan program" },
@@ -50,8 +50,8 @@ const Landing = () => {
             </div>
           </div>
           <div className="relative h-80 md:h-[440px]">
-            <img src={hq} alt="Kantor pusat BWOO" className="absolute right-0 top-0 h-[78%] w-[78%] rounded-[2rem] object-cover shadow-2xl" />
-            <img src={office} alt="Kantor BWOO" className="absolute bottom-0 left-0 h-[48%] w-[52%] rounded-[1.5rem] border-4 border-primary-foreground/80 object-cover shadow-2xl" />
+            <img src={boothPhoto.url} alt="Stan BWOO di pameran aksesori ponsel" className="absolute right-0 top-0 h-[78%] w-[78%] rounded-[2rem] object-cover shadow-2xl" />
+            <img src={teamPhoto.url} alt="Tim BWOO di pameran" className="absolute bottom-0 left-0 h-[48%] w-[52%] rounded-[1.5rem] border-4 border-primary-foreground/80 object-cover shadow-2xl" />
             <div className="absolute bottom-6 right-4 rounded-2xl bg-card px-4 py-3 text-foreground shadow-card"><p className="text-2xl text-primary">100%</p><p className="text-xs text-muted-foreground">Fokus ekonomi sirkular</p></div>
           </div>
         </div>
@@ -84,7 +84,7 @@ const Landing = () => {
           <div>
             <p className="text-xs tracking-widest opacity-80">CARA KERJA</p>
             <h2 className="mt-3 text-3xl leading-tight md:text-4xl">Tiga langkah menuju ekonomi sirkular.</h2>
-            <img src={building} alt="Gedung BWOO" className="mt-8 hidden h-56 w-full rounded-3xl object-cover md:block" />
+            <img src={displayPhoto.url} alt="Etalase produk BWOO" className="mt-8 h-56 w-full rounded-3xl object-cover" />
           </div>
           <ol className="space-y-4">
             {steps.map((s, i) => (
