@@ -27,3 +27,8 @@
 - [x] Uji alur utama, gulir modal, tampilan mobile/desktop, dan dua tema.
 - [x] Ganti confetti dengan ledakan dan serpihan jatuh yang lebih meriah.
 - [x] Tampilkan kolom nominal Isi Saldo meskipun pembayaran sedang maintenance.
+
+- [x] Pasang materi perusahaan dan tiga foto BWOO pada Tentang Kami.
+- [x] Kecilkan akses cepat, ganti kartu saldo tanpa menghapus Isi Saldo/Tarik, dan warnai navigasi.
+- [x] Kecilkan teks login/daftar dan rombak Aset/Produk tanpa riwayat transaksi Aset.
+- [x] Pulihkan pilihan pajak penarikan, validasi rentang, dan uji semua revisi.

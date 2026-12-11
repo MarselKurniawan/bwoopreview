@@ -8,7 +8,7 @@ import { createTransaction, updateProfile, getBankAccounts, formatCurrency, Bank
 import { supabase } from "@/integrations/supabase/client";
 import { cn, userFriendlyError } from "@/lib/utils";
 import { AlertCircle, ArrowUpFromLine, Check, Clock, Landmark, Plus, Wallet } from "@/lib/icons";
-import { getWithdrawalQuote, WITHDRAWAL_MINIMUM } from "@/lib/withdrawal";
+import { getWithdrawalQuote, isWithdrawalTierValid, WithdrawalTier, WITHDRAWAL_MINIMUM } from "@/lib/withdrawal";
 
 interface WithdrawDialogProps {
   open: boolean;
@@ -22,6 +22,7 @@ const WithdrawDialog = ({ open, onOpenChange, balance, onSuccess }: WithdrawDial
   const { user, profile } = useAuth();
   const [bankOpen, setBankOpen] = useState(false);
   const [amount, setAmount] = useState("");
+  const [selectedTier, setSelectedTier] = useState<WithdrawalTier | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [accounts, setAccounts] = useState<BankAccount[]>([]);
   const [selectedAccount, setSelectedAccount] = useState<BankAccount | null>(null);
@@ -38,12 +39,16 @@ const WithdrawDialog = ({ open, onOpenChange, balance, onSuccess }: WithdrawDial
   }, [open, user]);
 
   const amountNum = parseInt(amount, 10) || 0;
-  const quote = getWithdrawalQuote(amountNum);
+  const quote = getWithdrawalQuote(amountNum, selectedTier ?? undefined);
   const { taxFee, netAmount, taxRate } = quote;
 
   const handleSubmit = async () => {
     if (!amountNum || amountNum < WITHDRAWAL_MINIMUM) {
       toast({ title: "Nominal Terlalu Kecil", description: "Minimum penarikan Rp50.000.", variant: "destructive" });
+      return;
+    }
+    if (!isWithdrawalTierValid(amountNum, selectedTier)) {
+      toast({ title: "Pilihan Pajak Belum Sesuai", description: "Pilih pajak 12% untuk Rp50.000–Rp200.000 atau 8% untuk nominal di atas Rp200.000.", variant: "destructive" });
       return;
     }
     if (amountNum > balance) {
@@ -99,6 +104,7 @@ const WithdrawDialog = ({ open, onOpenChange, balance, onSuccess }: WithdrawDial
       await updateProfile(user.id, { balance: profile.balance - amountNum });
       toast({ title: "Permintaan Dikirim", description: `Anda menerima ${formatCurrency(netAmount)} setelah pajak ${taxRate * 100}%.` });
       setAmount("");
+      setSelectedTier(null);
       onOpenChange(false);
       onSuccess();
     } catch (error) {
@@ -166,19 +172,23 @@ const WithdrawDialog = ({ open, onOpenChange, balance, onSuccess }: WithdrawDial
                 <label htmlFor="withdraw-amount" className="text-[10px] text-primary-foreground/60">Saya ingin menarik</label>
                 <div className="mt-2 flex items-center gap-3 border-b border-primary-foreground/20 pb-3 focus-within:border-primary-glow">
                   <span className="font-heading text-lg text-primary-glow">Rp</span>
-                  <input id="withdraw-amount" type="number" min={WITHDRAWAL_MINIMUM} step={1000} inputMode="numeric" value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="0" className="h-12 min-w-0 flex-1 !rounded-none !border-0 !bg-transparent font-heading text-3xl text-primary-foreground outline-none placeholder:text-primary-foreground/30 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />
+                  <input id="withdraw-amount" type="number" min={WITHDRAWAL_MINIMUM} step={1000} inputMode="numeric" value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="0" className="h-12 min-w-0 flex-1 !rounded-none !border-0 !bg-transparent font-heading text-3xl !text-primary-foreground outline-none placeholder:text-primary-foreground/30 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />
                 </div>
                 <p className="mt-3 text-[10px] text-primary-foreground/60">Minimal Rp50.000 · maksimal sesuai saldo tersedia</p>
               </div>
             </section>
 
-            <section className="mt-5" aria-live="polite">
-              <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-card px-4 py-3">
-                <div><p className="text-[10px] text-muted-foreground">Jenis otomatis</p><p className="mt-1 text-xs font-semibold">{amountNum >= WITHDRAWAL_MINIMUM ? (quote.tier === "regular" ? "50.000 – 200.000" : "Di atas 200.000") : "Menunggu nominal"}</p></div>
-                <div className="text-right"><p className="text-[10px] text-muted-foreground">Pajak</p><p className="mt-1 font-heading text-xl text-primary">{amountNum >= WITHDRAWAL_MINIMUM ? `${taxRate * 100}%` : "—"}</p></div>
+            <fieldset className="mt-5">
+              <legend className="mb-3 text-xs font-semibold">Pilih jenis penarikan & pajak</legend>
+              <div className="grid grid-cols-2 gap-2">
+                {([{ tier: "regular", label: "50.000 – 200.000", rate: "12%" }, { tier: "large", label: "Di atas 200.000", rate: "8%" }] as const).map(option => <label key={option.tier} className={cn("cursor-pointer rounded-xl border p-3", selectedTier === option.tier ? "border-primary bg-secondary" : "border-border bg-card")}>
+                  <span className="flex items-center justify-between"><span className="text-[10px] text-muted-foreground">Pajak</span><input type="radio" name="withdrawal-tier" value={option.tier} checked={selectedTier === option.tier} onChange={() => setSelectedTier(option.tier)} className="h-4 w-4 accent-primary" aria-label={`${option.label} pajak ${option.rate}`} /></span>
+                  <span className="mt-1 block font-heading text-xl text-primary">{option.rate}</span><span className="mt-1 block text-[10px]">{option.label}</span>
+                </label>)}
               </div>
-              <p className="mt-2 px-1 text-[10px] leading-relaxed text-muted-foreground">Pajak 12% untuk Rp50.000–Rp200.000 dan 8% untuk nominal di atas Rp200.000. Tidak perlu memilih jenis.</p>
-            </section>
+              <p className="mt-2 text-[10px] leading-relaxed text-muted-foreground">Pilih pajak sesuai rentang nominal penarikan.</p>
+              {selectedTier && amountNum >= WITHDRAWAL_MINIMUM && !isWithdrawalTierValid(amountNum, selectedTier) && <p role="alert" className="mt-2 text-[11px] text-destructive">Nominal tidak sesuai pilihan pajak. Ubah nominal atau pilih rentang yang sesuai.</p>}
+            </fieldset>
 
             <div className="mt-5 flex items-start gap-2 rounded-xl bg-muted/60 p-3">
               <Clock className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
@@ -187,14 +197,14 @@ const WithdrawDialog = ({ open, onOpenChange, balance, onSuccess }: WithdrawDial
           </div>
 
           <footer className="modal-footer">
-            {amountNum > 0 && (
+            {amountNum > 0 && selectedTier && (
               <div className="mb-3 space-y-1.5 text-[11px]">
                 <div className="flex justify-between gap-3"><span className="text-muted-foreground">Penarikan</span><span className="break-all font-semibold">{formatCurrency(amountNum)}</span></div>
                 <div className="flex justify-between gap-3"><span className="text-muted-foreground">Pajak {taxRate * 100}%</span><span className="break-all text-destructive">−{formatCurrency(taxFee)}</span></div>
                 <div className="flex items-end justify-between gap-3 border-t border-border pt-2"><span className="font-semibold">Dana diterima</span><span className="break-all font-heading text-lg text-primary">{formatCurrency(netAmount)}</span></div>
               </div>
             )}
-            <Button onClick={() => void handleSubmit()} disabled={isLoading || !amount || !selectedAccount} className="h-12 w-full rounded-xl text-sm">
+            <Button onClick={() => void handleSubmit()} disabled={isLoading || !amount || !selectedAccount || !isWithdrawalTierValid(amountNum, selectedTier)} className="h-12 w-full rounded-xl text-sm">
               {isLoading ? "Memproses..." : "Ajukan penarikan"}
             </Button>
           </footer>

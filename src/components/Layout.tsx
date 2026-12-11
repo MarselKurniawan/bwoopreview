@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Home, Bot, Gem, Users, UserRound } from "@/lib/icons";
+import { Home, LayoutGrid, Gem, Users, UserRound } from "@/lib/icons";
 import { useAuth } from "@/hooks/useAuth";
 import { useTheme } from "@/hooks/useTheme";
 import { Moon, Sun } from "@/lib/icons";
@@ -19,11 +19,11 @@ const Layout = ({ children, wide = false }: { children: React.ReactNode; wide?: 
 
   const { profile } = useAuth();
   const items = [
-    { to: "/home", icon: Home, label: "Beranda" },
-    { to: "/product", icon: Bot, label: "Produk" },
-    { to: "/account", icon: Gem, label: "Aset" },
-    { to: "/team", icon: Users, label: "Mitra" },
-    { to: "/profile", icon: UserRound, label: "Akun" },
+    { to: "/home", icon: Home, label: "Beranda", tone: "home" },
+    { to: "/product", icon: LayoutGrid, label: "Produk", tone: "product" },
+    { to: "/account", icon: Gem, label: "Aset", tone: "asset" },
+    { to: "/team", icon: Users, label: "Mitra", tone: "team" },
+    { to: "/profile", icon: UserRound, label: "Akun", tone: "profile" },
   ];
 
   const { theme, toggleTheme } = useTheme();
@@ -59,10 +59,10 @@ const Layout = ({ children, wide = false }: { children: React.ReactNode; wide?: 
             {items.map((item) => {
               const active = pathname === item.to;
               return (
-                <Link key={item.to} to={item.to} className={cn("flex flex-col items-center gap-0.5 py-1 transition-colors", active ? "text-primary" : "text-muted-foreground hover:text-foreground")}>
-                  <item.icon className="w-5 h-5" strokeWidth={active ? 2.3 : 1.7} />
+                <Link key={item.to} to={item.to} data-tone={item.tone} aria-current={active ? "page" : undefined} className="color-nav flex flex-col items-center gap-1 rounded-xl py-1.5 transition-colors">
+                  <span className="nav-symbol flex h-8 w-10 items-center justify-center rounded-xl"><item.icon className="h-5 w-5" /></span>
                   <span className="text-[10px] font-semibold font-['Plus_Jakarta_Sans',sans-serif]">{item.label}</span>
-                  <span className={cn("h-[3px] rounded-full mt-0.5 transition-all", active ? "w-8 bg-primary" : "w-0 bg-transparent")} />
+                  <span className={cn("h-[3px] rounded-full mt-0.5 transition-all", active ? "nav-marker w-5" : "w-0 bg-transparent")} />
                 </Link>
               );
             })}

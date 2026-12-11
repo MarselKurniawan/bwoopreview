@@ -1,20 +1,17 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import ClaimRewardDialog from "@/components/ClaimRewardDialog";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { userFriendlyError } from "@/lib/utils";
-import { isCreditTransaction } from "@/lib/transactionDirection";
 import {
   canClaimToday,
   formatCurrency,
   getInvestments,
   getNextClaimDelayMs,
-  getTransactions,
   Investment,
   processReferralRabat,
-  Transaction,
 } from "@/lib/database";
 import {
   ArrowDownRight,
@@ -35,7 +32,6 @@ import {
 const Account = () => {
   const { user, profile, refreshProfile } = useAuth();
   const { toast } = useToast();
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [investments, setInvestments] = useState<Investment[]>([]);
   const [claimDialogOpen, setClaimDialogOpen] = useState(false);
   const [selectedInvestment, setSelectedInvestment] = useState<Investment | null>(null);
@@ -44,8 +40,7 @@ const Account = () => {
   const refreshData = useCallback(async () => {
     if (!user) return;
     setRefreshing(true);
-    const [txData, invData] = await Promise.all([getTransactions(user.id), getInvestments(user.id)]);
-    setTransactions(txData);
+    const invData = await getInvestments(user.id);
     setInvestments(invData);
     await refreshProfile();
     setRefreshing(false);
@@ -61,32 +56,6 @@ const Account = () => {
     (investment) => (investment as any).profit_mode !== "locked" && canClaimToday(investment.last_claimed_at, investment.created_at),
   );
   const totalClaimable = claimableInvestments.reduce((sum, investment) => sum + investment.daily_income, 0);
-
-  const getTransactionIcon = (type: string) => {
-    switch (type) {
-      case "recharge": return <ArrowUpRight className="h-4 w-4" />;
-      case "withdraw": return <ArrowDownRight className="h-4 w-4" />;
-      case "income": return <TrendingUp className="h-4 w-4" />;
-      case "commission":
-      case "rabat": return <Users className="h-4 w-4" />;
-      case "invest": return <Recycle className="h-4 w-4" />;
-      default: return <Wallet className="h-4 w-4" />;
-    }
-  };
-
-  const getTransactionLabel = (type: string) => {
-    const labels: Record<string, string> = {
-      recharge: "Isi Ulang",
-      withdraw: "Penarikan",
-      invest: "Pembelian Produk",
-      income: "Pendapatan Harian",
-      commission: "Komisi Tim",
-      rabat: "Rabat Harian",
-      admin_credit: "Penambahan Saldo Admin",
-      admin_debit: "Pengurangan Saldo Admin",
-    };
-    return labels[type] || type;
-  };
 
   const handleOpenClaimDialog = (investment: Investment) => {
     setSelectedInvestment(investment);
@@ -122,38 +91,13 @@ const Account = () => {
 
   return (
     <div className="space-y-5 px-4 pb-8 pt-5">
-      <section className="flex items-start justify-between gap-4">
-        <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-primary">Portofolio</p>
-          <h1 className="mt-1 font-heading text-[30px] leading-tight text-foreground">Aset saya</h1>
-          <p className="mt-1 text-[13px] text-muted-foreground">Semua produk dan catatan dana dalam satu tempat.</p>
-        </div>
-        <Button variant="outline" size="icon" onClick={refreshData} disabled={refreshing} className="h-11 w-11 shrink-0 rounded-2xl bg-card" aria-label="Muat ulang aset">
-          <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
-        </Button>
+      <section className="rounded-2xl bg-gradient-night p-5 text-primary-foreground">
+        <div className="flex items-center justify-between"><div><p className="text-[10px] uppercase tracking-[0.2em] opacity-65">Portofolio BWOO</p><h1 className="mt-1 font-heading text-2xl">Aset saya</h1></div><Button variant="ghost" size="icon" onClick={refreshData} disabled={refreshing} className="h-10 w-10 rounded-xl bg-primary-foreground/10 text-primary-foreground hover:bg-primary-foreground/20 hover:text-primary-foreground" aria-label="Muat ulang aset"><RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} /></Button></div>
+        <div className="mt-6 border-t border-primary-foreground/20 pt-4"><p className="text-[11px] opacity-65">Nilai produk aktif</p><p className="mt-1 break-all font-heading text-3xl">{formatCurrency(activePrincipal)}</p></div>
+        <div className="mt-4 flex items-center gap-2 text-[11px]"><Package className="h-4 w-4 text-primary-glow" />{activeInvestments.length} produk berjalan</div>
       </section>
-
-      <section className="overflow-hidden rounded-[2rem] border border-border bg-card shadow-card">
-        <div className="relative p-5">
-          <div className="absolute right-5 top-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-secondary text-primary"><Wallet className="h-6 w-6" /></div>
-          <p className="text-[11px] text-muted-foreground">Nilai produk aktif</p>
-          <p className="mt-2 max-w-[75%] break-all font-heading text-[30px] leading-tight text-foreground">{formatCurrency(activePrincipal)}</p>
-          <div className="mt-3 inline-flex items-center gap-2 rounded-full bg-secondary px-3 py-1.5 text-[10px] font-semibold text-primary">
-            <Package className="h-3.5 w-3.5" />{activeInvestments.length} produk berjalan
-          </div>
-        </div>
-        <div className="grid grid-cols-3 border-t border-border bg-secondary/40">
-          {[
-            { label: "Pendapatan", value: profile?.total_income || 0 },
-            { label: "Isi ulang", value: profile?.total_recharge || 0 },
-            { label: "Penarikan", value: profile?.total_withdraw || 0 },
-          ].map((item, index) => (
-            <div key={item.label} className={`min-w-0 p-3 ${index > 0 ? "border-l border-border" : ""}`}>
-              <p className="text-[9px] uppercase tracking-wide text-muted-foreground">{item.label}</p>
-              <p className="mt-1 break-all font-heading text-[12px] leading-tight text-foreground">{formatCurrency(item.value)}</p>
-            </div>
-          ))}
-        </div>
+      <section className="grid grid-cols-2 gap-2">
+        {[{label: "Saldo tersedia", value: profile?.balance || 0, icon: Wallet}, {label: "Pendapatan total", value: profile?.total_income || 0, icon: TrendingUp}].map(({label, value, icon: Icon}) => <div key={label} className="rounded-xl border border-border bg-card p-3"><Icon className="mb-3 h-5 w-5 text-primary" /><p className="text-[10px] text-muted-foreground">{label}</p><p className="mt-1 break-all font-heading text-base">{formatCurrency(value)}</p></div>)}
       </section>
 
       {claimableInvestments.length > 0 && (
@@ -189,9 +133,9 @@ const Account = () => {
               const canClaim = !isLocked && canClaimToday(investment.last_claimed_at, investment.created_at);
               const accruedTotal = investment.daily_income * Math.max(0, investment.validity - investment.days_remaining);
               return (
-                <article key={investment.id} className="overflow-hidden rounded-[1.75rem] border border-border bg-card shadow-card">
+                <article key={investment.id} className="relative overflow-hidden rounded-2xl border-l-4 border-primary bg-card shadow-card">
                   <div className="flex items-center gap-3 p-4">
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-secondary font-heading text-lg text-primary">{String(index + 1).padStart(2, "0")}</span>
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-secondary text-primary"><Package className="h-6 w-6" /></span>
                     <div className="min-w-0 flex-1">
                       <h3 className="truncate font-heading text-[15px] text-foreground">{investment.product_name}</h3>
                       <p className="mt-1 text-[10px] text-muted-foreground">Berakhir dalam {investment.days_remaining} hari</p>
@@ -199,7 +143,7 @@ const Account = () => {
                     <span className="rounded-full bg-success-light px-2.5 py-1 text-[9px] font-bold text-success">Aktif</span>
                   </div>
 
-                  <div className="grid grid-cols-3 border-y border-border bg-muted/35">
+                  <div className="mx-3 grid grid-cols-3 rounded-xl bg-secondary/40">
                     {[
                       { label: "Modal", value: investment.amount },
                       { label: isLocked ? "Akrual" : "Harian", value: isLocked ? accruedTotal : investment.daily_income },
@@ -228,7 +172,6 @@ const Account = () => {
         )}
       </section>
 
-      <TransactionLog transactions={transactions} getIcon={getTransactionIcon} getLabel={getTransactionLabel} />
 
       <ClaimRewardDialog
         open={claimDialogOpen}
@@ -254,98 +197,6 @@ const ProfitCountdown = ({ lastClaimedAt, createdAt }: { lastClaimedAt: string |
     return () => clearInterval(interval);
   }, [lastClaimedAt, createdAt]);
   return <span className="font-mono font-bold tabular-nums">{formatCountdown(remaining)}</span>;
-};
-
-const PAGE_SIZE = 8;
-
-const TransactionLog = ({
-  transactions,
-  getIcon,
-  getLabel,
-}: {
-  transactions: Transaction[];
-  getIcon: (type: string) => JSX.Element;
-  getLabel: (type: string) => string;
-}) => {
-  const [page, setPage] = useState(1);
-  const [filter, setFilter] = useState<"all" | "in" | "out">("all");
-  const filtered = useMemo(() => {
-    if (filter === "all") return transactions;
-    if (filter === "in") return transactions.filter((transaction) => isCreditTransaction(transaction.type));
-    return transactions.filter((transaction) => !isCreditTransaction(transaction.type));
-  }, [transactions, filter]);
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const currentPage = Math.min(page, totalPages);
-  const pageItems = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
-
-  const statusClass = (status: string) => {
-    if (status === "success") return "bg-success-light text-success";
-    if (status === "rejected") return "bg-destructive/10 text-destructive";
-    return "bg-secondary text-primary";
-  };
-  const statusLabel = (status: string) => ({ success: "Berhasil", pending: "Diproses", rejected: "Ditolak" }[status] || status);
-
-  return (
-    <section className="overflow-hidden rounded-[2rem] border border-border bg-card shadow-card">
-      <div className="p-4 pb-0">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">Aktivitas dana</p>
-        <h2 className="mt-1 font-heading text-xl text-foreground">Riwayat transaksi</h2>
-        <div className="mt-3 grid grid-cols-3 border-b border-border">
-          {([
-            { key: "all", label: "Semua" },
-            { key: "in", label: "Masuk" },
-            { key: "out", label: "Keluar" },
-          ] as const).map((item) => (
-            <button
-              key={item.key}
-              onClick={() => { setFilter(item.key); setPage(1); }}
-              className={`border-b-[3px] py-2.5 text-[11px] font-semibold transition-colors ${filter === item.key ? "border-primary text-primary" : "border-transparent text-muted-foreground"}`}
-            >{item.label}</button>
-          ))}
-        </div>
-      </div>
-
-      <div className="p-3">
-        {pageItems.length === 0 ? (
-          <div className="py-10 text-center">
-            <Wallet className="mx-auto h-8 w-8 text-muted-foreground/50" />
-            <p className="mt-3 text-xs font-semibold text-foreground">Belum ada transaksi</p>
-            <p className="mt-1 text-[10px] text-muted-foreground">Aktivitas dana Anda akan tampil di sini.</p>
-          </div>
-        ) : (
-          <div className="divide-y divide-border">
-            {pageItems.map((transaction) => {
-              const isPositive = isCreditTransaction(transaction.type);
-              const date = new Date(transaction.created_at);
-              return (
-                <div key={transaction.id} className="flex items-center gap-3 py-3 first:pt-1 last:pb-1">
-                  <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${isPositive ? "bg-success-light text-success" : "bg-destructive/10 text-destructive"}`}>{getIcon(transaction.type)}</span>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-[12px] font-semibold text-foreground">{getLabel(transaction.type)}</p>
-                    <p className="mt-0.5 text-[9px] text-muted-foreground">{date.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" })} · {date.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}</p>
-                  </div>
-                  <div className="shrink-0 text-right">
-                    <p className={`break-all font-heading text-[12px] ${isPositive ? "text-success" : "text-destructive"}`}>{isPositive ? "+" : "-"}{formatCurrency(transaction.amount)}</p>
-                    <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[8px] font-bold ${statusClass(transaction.status)}`}>{statusLabel(transaction.status)}</span>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-
-        {totalPages > 1 && (
-          <div className="mt-2 flex items-center justify-between border-t border-border pt-3">
-            <p className="text-[10px] text-muted-foreground">Halaman {currentPage} dari {totalPages}</p>
-            <div className="flex gap-2">
-              <Button variant="outline" size="icon" className="h-8 w-8 rounded-lg" disabled={currentPage <= 1} onClick={() => setPage(currentPage - 1)} aria-label="Halaman sebelumnya"><ChevronLeft className="h-4 w-4" /></Button>
-              <Button variant="outline" size="icon" className="h-8 w-8 rounded-lg" disabled={currentPage >= totalPages} onClick={() => setPage(currentPage + 1)} aria-label="Halaman berikutnya"><ChevronRight className="h-4 w-4" /></Button>
-            </div>
-          </div>
-        )}
-      </div>
-    </section>
-  );
 };
 
 export default Account;

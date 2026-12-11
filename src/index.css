@@ -15,6 +15,7 @@
 @layer base {
   :root {
     --background: 210 100% 97%;
+    --photo-scrim: 222 60% 10%;
     --foreground: 220 60% 14%;
     --card: 0 0% 100%;
     --card-foreground: 220 60% 14%;
@@ -241,4 +242,21 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .confetti-flash { display: none; }
+}
+
+@layer components {
+  .color-nav { --nav-color: 217 90% 45%; color: hsl(var(--nav-color)); }
+  .color-nav[data-tone="product"] { --nav-color: 160 75% 30%; }
+  .color-nav[data-tone="asset"] { --nav-color: 32 95% 35%; }
+  .color-nav[data-tone="team"] { --nav-color: 258 75% 53%; }
+  .color-nav[data-tone="profile"] { --nav-color: 335 75% 43%; }
+  .dark .color-nav { --nav-color: 213 100% 72%; }
+  .dark .color-nav[data-tone="product"] { --nav-color: 160 70% 65%; }
+  .dark .color-nav[data-tone="asset"] { --nav-color: 38 95% 66%; }
+  .dark .color-nav[data-tone="team"] { --nav-color: 258 95% 80%; }
+  .dark .color-nav[data-tone="profile"] { --nav-color: 335 90% 76%; }
+  .color-nav .nav-symbol { background: hsl(var(--nav-color) / .1); }
+  .color-nav[aria-current="page"] { background: hsl(var(--nav-color) / .09); }
+  .color-nav[aria-current="page"] .nav-symbol { background: hsl(var(--nav-color) / .18); }
+  .color-nav .nav-marker { background: hsl(var(--nav-color)); }
 }

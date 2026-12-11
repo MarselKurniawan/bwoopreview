@@ -13,4 +13,4 @@
 
 - Share CompanyStory between the public About page and account dialog so both use one brand presentation without invented office photos.
 - Grant admin spin tickets through the role-checked, request-idempotent admin_grant_spin_tickets RPC; do not grant from client inserts.
-- Keep the withdrawal amount, automatic tier, summary and submit action in one native modal scroll surface so short screens cannot hide fields.
+- Keep withdrawal fields scrollable and validate the explicitly selected tax tier against its amount range using the shared withdrawal helper, so a lower rate cannot be used outside its range.

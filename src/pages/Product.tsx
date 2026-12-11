@@ -2,7 +2,7 @@ import LiveClock from "@/components/LiveClock";
 import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Search, ChevronRight, Lock, SlidersHorizontal, Check, Zap, ArrowDownWideNarrow, ArrowUpWideNarrow, PackageOpen } from "@/lib/icons";
-import { Watch, BatteryCharging, Earbuds, Speaker } from "@/lib/icons";
+import { DeviceMobileCamera, BatteryVerticalFull, Headphones, SpeakerHifi } from "@phosphor-icons/react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -78,10 +78,10 @@ const ProductPage = () => {
   };
 
   const tabs = [
-    { id: "smartwatch", label: "Smart Watch", icon: Watch, tone: "sky" },
-    { id: "powerbank", label: "Powerbank", icon: BatteryCharging, tone: "emerald" },
-    { id: "earbuds", label: "Earbuds", icon: Earbuds, tone: "amber" },
-    { id: "speaker", label: "Speaker", icon: Speaker, tone: "violet" },
+    { id: "smartwatch", label: "Smart Watch", icon: DeviceMobileCamera, tone: "sky" },
+    { id: "powerbank", label: "Powerbank", icon: BatteryVerticalFull, tone: "emerald" },
+    { id: "earbuds", label: "Earbuds", icon: Headphones, tone: "amber" },
+    { id: "speaker", label: "Speaker", icon: SpeakerHifi, tone: "violet" },
   ];
 
   const activeFiltersCount =
@@ -90,42 +90,19 @@ const ProductPage = () => {
 
   return (
     <div className="pb-8">
-      {/* HERO strip */}
-      <div className="px-4 pt-4">
-        <h1 className="font-heading text-[28px] leading-tight text-foreground">Produk</h1>
-        <p className="text-[13px] text-muted-foreground">Jelajahi pilihan produk investasi.</p>
-        <LiveClock className="mt-2 !bg-card text-primary shadow-card" />
+      <section className="mx-4 mt-4 overflow-hidden rounded-2xl bg-gradient-night p-5 text-primary-foreground">
+        <div className="flex flex-col items-start gap-2"><span className="text-[10px] uppercase tracking-[0.2em] opacity-70">BWOO Collection</span><LiveClock className="!bg-primary-foreground/10 !text-primary-foreground" /></div>
+        <h1 className="mt-5 font-heading text-2xl">Temukan pilihanmu.</h1><p className="mt-2 text-xs opacity-70">Perangkat pintar, daya, dan audio.</p>
+        <button onClick={() => setRechargeOpen(true)} className="mt-4 inline-flex items-center gap-2 rounded-lg bg-primary-glow/20 px-3 py-2 text-[11px] text-primary-foreground">Tambah saldo <ChevronRight className="h-3.5 w-3.5" /></button>
+      </section>
+      <div className="mx-4 mt-4">
+        <label className="flex h-11 items-center gap-2 rounded-xl border border-border bg-card px-3"><Search className="h-4 w-4 shrink-0 text-primary" /><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Cari model atau harga produk" className="min-w-0 flex-1 bg-transparent text-xs text-foreground outline-none placeholder:text-muted-foreground" aria-label="Cari model atau harga produk" /></label>
       </div>
-
-      {/* Search */}
-      <div className="px-4 mt-3">
-        <label className="flex h-14 items-center gap-2 rounded-full border border-border bg-card p-1.5 pr-4 shadow-card focus-within:border-primary/50">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-secondary text-primary">
-            <Search className="h-5 w-5" />
-          </span>
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari model atau harga produk" className="flex-1 bg-transparent text-[13px] text-foreground outline-none placeholder:text-muted-foreground" aria-label="Cari model atau harga produk" />
-        </label>
+      <div className="mx-4 mt-4 grid grid-cols-2 gap-2">
+        {tabs.map(t => <button key={t.id} onClick={() => setActiveCategory(t.id)} aria-pressed={activeCategory === t.id} data-tone={t.tone} className="catalog-tab flex min-h-16 items-center gap-3 rounded-xl border px-3 py-2 text-left text-xs font-semibold transition-colors"><span className="flex h-9 w-9 items-center justify-center rounded-lg bg-card/10"><t.icon weight="fill" className="h-7 w-7" /></span><span>{t.label}</span></button>)}
       </div>
-
-      {/* Catalog header + chips */}
-      <div className="px-4 mt-4 flex items-center justify-between">
-        <h2 className="font-heading text-[18px] text-foreground">Katalog</h2>
-        <button onClick={() => setRechargeOpen(true)} className="h-9 px-3 rounded-xl bg-secondary text-primary text-[12px] font-heading flex items-center gap-1">Tambah saldo <ChevronRight className="h-3.5 w-3.5" /></button>
-      </div>
-      <div className="px-4 pt-2 pb-1">
-        <div className="flex items-center gap-2">
-          <div className="flex-1 flex gap-2 overflow-x-auto no-scrollbar py-1">
-            {tabs.map(t => {
-              const active = activeCategory === t.id;
-              return (
-                <button key={t.id} onClick={() => setActiveCategory(t.id)} aria-pressed={active} data-tone={t.tone}
-                  className={cn("catalog-tab shrink-0 flex items-center gap-1.5 h-11 px-5 rounded-full border text-[12px] font-heading transition-all")}>
-                  <t.icon className="w-4 h-4" /> {t.label}
-                </button>
-              );
-            })}
-          </div>
-
+      <div className="px-4 mt-5 flex items-center justify-between">
+        <div><h2 className="font-heading text-lg">Katalog produk</h2><p className="text-[10px] text-muted-foreground">{filteredProducts.length} pilihan dalam kategori ini</p></div>
           <DropdownMenu>
             <DropdownMenuTrigger aria-label="Filter dan urutkan produk" className="relative w-11 h-11 shrink-0 rounded-full border border-border bg-card shadow-card flex items-center justify-center text-foreground hover:border-primary/40 outline-none">
               <SlidersHorizontal className="w-4 h-4" />
@@ -158,10 +135,7 @@ const ProductPage = () => {
               <DropdownMenuItem onClick={() => setVipFilter("locked")}>Terkunci</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-        </div>
-
       </div>
-
 
       {/* Product list */}
       <div className="px-4 mt-3 space-y-2.5">

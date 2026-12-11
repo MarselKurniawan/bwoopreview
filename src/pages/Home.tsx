@@ -176,22 +176,16 @@ const Home = () => {
         </button>
       </section>
 
-      {/* BALANCE HERO */}
-      <section className="mt-3 rounded-3xl bg-hero p-5 text-primary-foreground shadow-elegant relative overflow-hidden">
-        <div className="absolute -right-10 -top-16 w-48 h-48 rounded-full bg-primary-foreground/10" />
-        <div className="absolute right-6 bottom-4 w-20 h-20 rounded-full bg-primary-foreground/5" />
-        <div className="relative flex items-start justify-between gap-2">
-          <p className="text-[12px] opacity-80">Saldo aktif</p>
-          <span className="px-3 py-1 rounded-full bg-primary-foreground/15 text-[10px] font-heading">VIP {profile?.vip_level ?? 0}</span>
+      {/* BALANCE CARD */}
+      <section className="mt-3 overflow-hidden rounded-2xl border border-primary/20 bg-card shadow-card">
+        <div className="flex items-center gap-3 p-4">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary"><Wallet className="h-6 w-6" /></span>
+          <div className="min-w-0 flex-1"><p className="text-[10px] text-muted-foreground">Saldo aktif</p><p className="mt-1 break-all font-heading text-2xl text-foreground">{formatCurrency(balance)}</p></div>
+          <span className="rounded-lg bg-success-light px-2 py-1 text-[10px] text-success">VIP {profile?.vip_level ?? 0}</span>
         </div>
-        <p className="relative font-heading text-[30px] leading-tight mt-1 break-all">{formatCurrency(balance)}</p>
-        <div className="relative flex gap-2 mt-4">
-          <button onClick={() => setRechargeOpen(true)} className="h-11 px-5 rounded-2xl bg-primary-foreground text-primary font-heading text-[13px] flex items-center gap-1.5">
-            <TrendingUp className="w-4 h-4" /> Isi saldo
-          </button>
-          <button onClick={() => setWithdrawOpen(true)} className="h-11 px-5 rounded-2xl bg-primary-foreground/15 font-heading text-[13px] flex items-center gap-1.5">
-            <Zap className="w-4 h-4" /> Tarik
-          </button>
+        <div className="grid grid-cols-2 gap-2 border-t border-border bg-secondary/40 p-3">
+          <button onClick={() => setRechargeOpen(true)} className="flex h-11 items-center justify-center gap-2 rounded-xl bg-primary text-xs font-semibold text-primary-foreground"><TrendingUp className="h-4 w-4" /> Isi saldo</button>
+          <button onClick={() => setWithdrawOpen(true)} className="flex h-11 items-center justify-center gap-2 rounded-xl border border-primary/20 bg-card text-xs font-semibold text-primary"><ArrowUpFromLine className="h-4 w-4" /> Tarik</button>
         </div>
       </section>
 
