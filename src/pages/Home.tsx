@@ -176,17 +176,10 @@ const Home = () => {
         </button>
       </section>
 
-      {/* BALANCE CARD */}
-      <section className="mt-3 overflow-hidden rounded-2xl border border-primary/20 bg-card shadow-card">
-        <div className="flex items-center gap-3 p-4">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary"><Wallet className="h-6 w-6" /></span>
-          <div className="min-w-0 flex-1"><p className="text-[10px] text-muted-foreground">Saldo aktif</p><p className="mt-1 break-all font-heading text-2xl text-foreground">{formatCurrency(balance)}</p></div>
-          <span className="rounded-lg bg-success-light px-2 py-1 text-[10px] text-success">VIP {profile?.vip_level ?? 0}</span>
-        </div>
-        <div className="grid grid-cols-2 gap-2 border-t border-border bg-secondary/40 p-3">
-          <button onClick={() => setRechargeOpen(true)} className="flex h-11 items-center justify-center gap-2 rounded-xl bg-primary text-xs font-semibold text-primary-foreground"><TrendingUp className="h-4 w-4" /> Isi saldo</button>
-          <button onClick={() => setWithdrawOpen(true)} className="flex h-11 items-center justify-center gap-2 rounded-xl border border-primary/20 bg-card text-xs font-semibold text-primary"><ArrowUpFromLine className="h-4 w-4" /> Tarik</button>
-        </div>
+      {/* FUND ACTIONS */}
+      <section aria-label="Aksi dana" className="mt-3 grid grid-cols-2 gap-2">
+        <button onClick={() => setRechargeOpen(true)} className="flex h-12 items-center justify-center gap-2 rounded-xl bg-primary text-xs font-semibold text-primary-foreground shadow-card"><TrendingUp className="h-4 w-4" /> Isi saldo</button>
+        <button onClick={() => setWithdrawOpen(true)} className="flex h-12 items-center justify-center gap-2 rounded-xl border border-primary/20 bg-card text-xs font-semibold text-primary shadow-card"><ArrowUpFromLine className="h-4 w-4" /> Tarik Dana</button>
       </section>
 
       {/* CLAIM BANNER */}

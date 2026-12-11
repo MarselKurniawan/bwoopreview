@@ -39,12 +39,12 @@ const Layout = ({ children, wide = false }: { children: React.ReactNode; wide?: 
           <div className="flex-1 min-w-0">
             <p className="font-heading text-[15px] text-foreground truncate">Hai, {profile?.name || "Tamu"}</p>
           </div>
-          <div className="hidden min-[360px]:flex items-center gap-2 rounded-2xl border border-border bg-card px-3 py-2">
+          {pathname !== "/home" && <div className="hidden min-[360px]:flex items-center gap-2 rounded-2xl border border-border bg-card px-3 py-2">
             <div className="leading-tight">
               <p className="flex items-center gap-1 text-[9px] text-muted-foreground"><span className="h-1.5 w-1.5 rounded-full bg-success" />Saldo aktif</p>
               <p className="font-heading text-[12px] text-primary">Rp {Number(profile?.balance ?? 0).toLocaleString("id-ID")}</p>
             </div>
-          </div>
+          </div>}
           <button onClick={toggleTheme} className="w-10 h-10 rounded-xl border border-border bg-card text-foreground flex items-center justify-center" aria-label="Ganti tema">
             {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           </button>

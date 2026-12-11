@@ -32,3 +32,5 @@
 - [x] Kecilkan akses cepat, ganti kartu saldo tanpa menghapus Isi Saldo/Tarik, dan warnai navigasi.
 - [x] Kecilkan teks login/daftar dan rombak Aset/Produk tanpa riwayat transaksi Aset.
 - [x] Pulihkan pilihan pajak penarikan, validasi rentang, dan uji semua revisi.
+- [x] Hapus saldo dan VIP dari Beranda, sisakan tombol Isi Saldo/Tarik Dana.
+- [x] Rombak susunan halaman Aset dan periksa dua tema serta layar kecil.

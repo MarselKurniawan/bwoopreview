@@ -16,16 +16,13 @@ import {
 import {
   ArrowDownRight,
   ArrowUpRight,
-  ChevronLeft,
   ChevronRight,
   Clock,
   Gift,
   Lock,
   Package,
-  Recycle,
   RefreshCw,
   TrendingUp,
-  Users,
   Wallet,
 } from "@/lib/icons";
 
@@ -90,79 +87,86 @@ const Account = () => {
   };
 
   return (
-    <div className="space-y-5 px-4 pb-8 pt-5">
-      <section className="rounded-2xl bg-gradient-night p-5 text-primary-foreground">
-        <div className="flex items-center justify-between"><div><p className="text-[10px] uppercase tracking-[0.2em] opacity-65">Portofolio BWOO</p><h1 className="mt-1 font-heading text-2xl">Aset saya</h1></div><Button variant="ghost" size="icon" onClick={refreshData} disabled={refreshing} className="h-10 w-10 rounded-xl bg-primary-foreground/10 text-primary-foreground hover:bg-primary-foreground/20 hover:text-primary-foreground" aria-label="Muat ulang aset"><RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} /></Button></div>
-        <div className="mt-6 border-t border-primary-foreground/20 pt-4"><p className="text-[11px] opacity-65">Nilai produk aktif</p><p className="mt-1 break-all font-heading text-3xl">{formatCurrency(activePrincipal)}</p></div>
-        <div className="mt-4 flex items-center gap-2 text-[11px]"><Package className="h-4 w-4 text-primary-glow" />{activeInvestments.length} produk berjalan</div>
-      </section>
-      <section className="grid grid-cols-2 gap-2">
-        {[{label: "Saldo tersedia", value: profile?.balance || 0, icon: Wallet}, {label: "Pendapatan total", value: profile?.total_income || 0, icon: TrendingUp}].map(({label, value, icon: Icon}) => <div key={label} className="rounded-xl border border-border bg-card p-3"><Icon className="mb-3 h-5 w-5 text-primary" /><p className="text-[10px] text-muted-foreground">{label}</p><p className="mt-1 break-all font-heading text-base">{formatCurrency(value)}</p></div>)}
+    <div className="px-4 pb-8 pt-6">
+      <header className="mb-5 flex items-center justify-between gap-3">
+        <div>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-primary">Ringkasan keuangan</p>
+          <h1 className="mt-1 font-heading text-2xl text-foreground">Aset saya</h1>
+          <p className="mt-1 text-xs text-muted-foreground">Saldo, pendapatan, dan produk dalam satu tempat.</p>
+        </div>
+        <Button variant="outline" size="icon" onClick={refreshData} disabled={refreshing} className="h-10 w-10 shrink-0 rounded-full bg-card" aria-label="Muat ulang aset"><RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} /></Button>
+      </header>
+
+      <section aria-label="Ringkasan aset" className="overflow-hidden rounded-[1.75rem] border border-primary/20 bg-card shadow-card">
+        <div className="flex items-center gap-2 border-b border-border px-5 py-3">
+          <Wallet className="h-4 w-4 text-primary" />
+          <p className="text-xs font-semibold text-foreground">Dompet BWOO</p>
+          <span className="ml-auto rounded-full bg-success-light px-2 py-1 text-[9px] font-semibold text-success">Saldo tersedia</span>
+        </div>
+        <div className="px-5 py-6">
+          <p className="text-[11px] text-muted-foreground">Saldo yang dapat digunakan</p>
+          <p className="mt-2 break-all font-heading text-3xl text-primary">{formatCurrency(profile?.balance || 0)}</p>
+          <div className="mt-5 flex gap-2">
+            <Button asChild className="h-10 flex-1 rounded-xl text-xs"><Link to="/home?action=recharge"><ArrowDownRight className="mr-1.5 h-4 w-4" />Isi saldo</Link></Button>
+            <Button asChild variant="outline" className="h-10 flex-1 rounded-xl border-primary/25 text-xs text-primary hover:bg-secondary hover:text-primary"><Link to="/home?action=withdraw"><ArrowUpRight className="mr-1.5 h-4 w-4" />Tarik Dana</Link></Button>
+          </div>
+        </div>
+        <div className="grid grid-cols-2 bg-primary text-primary-foreground">
+          <div className="min-w-0 px-4 py-4">
+            <p className="flex items-center gap-1.5 text-[10px] text-primary-foreground/75"><Package className="h-3.5 w-3.5" />Nilai produk aktif</p>
+            <p className="mt-2 break-all font-heading text-base">{formatCurrency(activePrincipal)}</p>
+          </div>
+          <div className="min-w-0 border-l border-primary-foreground/20 px-4 py-4">
+            <p className="flex items-center gap-1.5 text-[10px] text-primary-foreground/75"><TrendingUp className="h-3.5 w-3.5" />Pendapatan total</p>
+            <p className="mt-2 break-all font-heading text-base">{formatCurrency(profile?.total_income || 0)}</p>
+          </div>
+        </div>
       </section>
 
       {claimableInvestments.length > 0 && (
-        <section className="flex items-center gap-3 rounded-2xl bg-primary p-4 text-primary-foreground shadow-elegant">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-foreground/15"><Gift className="h-5 w-5" /></span>
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-bold">{claimableInvestments.length} pendapatan siap diklaim</p>
-            <p className="mt-0.5 text-[11px] text-primary-foreground/75">Total {formatCurrency(totalClaimable)}</p>
-          </div>
+        <section className="mt-4 flex items-center gap-3 rounded-xl border border-success/25 bg-success-light p-3">
+          <Gift className="h-6 w-6 shrink-0 text-success" />
+          <div className="min-w-0 flex-1"><p className="text-xs font-semibold text-success">{claimableInvestments.length} pendapatan siap diklaim</p><p className="mt-1 text-[11px] text-foreground">Total {formatCurrency(totalClaimable)}</p></div>
         </section>
       )}
 
-      <section>
-        <div className="mb-3 flex items-end justify-between gap-3">
-          <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">Kontrak berjalan</p>
-            <h2 className="mt-1 font-heading text-xl text-foreground">Produk saya</h2>
-          </div>
-          <Link to="/product" className="flex items-center gap-1 text-[11px] font-semibold text-primary">Lihat katalog<ChevronRight className="h-3.5 w-3.5" /></Link>
+      <section className="mt-7">
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2"><h2 className="font-heading text-lg text-foreground">Produk saya</h2><span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-secondary px-1.5 text-[10px] font-semibold text-primary">{activeInvestments.length}</span></div>
+          <Link to="/product" className="flex items-center gap-1 text-[11px] font-semibold text-primary">Katalog<ChevronRight className="h-3.5 w-3.5" /></Link>
         </div>
 
         {activeInvestments.length === 0 ? (
-          <div className="rounded-[2rem] border border-dashed border-primary/30 bg-card/75 px-5 py-9 text-center shadow-card">
-            <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-secondary text-primary"><Package className="h-8 w-8" /></span>
-            <h3 className="mt-4 font-heading text-base text-foreground">Belum ada produk aktif</h3>
-            <p className="mx-auto mt-1 max-w-xs text-[11px] leading-relaxed text-muted-foreground">Pilih produk dari katalog untuk mulai membangun portofolio Anda.</p>
-            <Button asChild className="mt-4 rounded-xl"><Link to="/product">Jelajahi produk</Link></Button>
+          <div className="overflow-hidden rounded-2xl border border-border bg-card">
+            <div className="flex items-center gap-4 bg-secondary/60 px-5 py-6">
+              <span className="flex h-14 w-14 shrink-0 rotate-[-8deg] items-center justify-center rounded-2xl bg-card text-primary shadow-card"><Package className="h-7 w-7" /></span>
+              <div><h3 className="font-heading text-sm text-foreground">Belum ada produk aktif</h3><p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">Produk yang kamu miliki akan tampil di sini.</p></div>
+            </div>
+            <div className="flex items-center justify-between gap-3 px-5 py-4"><p className="text-[11px] text-muted-foreground">Temukan pilihan perangkat BWOO.</p><Button asChild size="sm" className="shrink-0 rounded-lg text-[11px]"><Link to="/product">Jelajahi produk<ChevronRight className="ml-1 h-3 w-3" /></Link></Button></div>
           </div>
         ) : (
-          <div className="space-y-3">
-            {activeInvestments.map((investment, index) => {
+          <div className="space-y-4">
+            {activeInvestments.map((investment) => {
               const isLocked = (investment as any).profit_mode === "locked";
               const canClaim = !isLocked && canClaimToday(investment.last_claimed_at, investment.created_at);
               const accruedTotal = investment.daily_income * Math.max(0, investment.validity - investment.days_remaining);
               return (
-                <article key={investment.id} className="relative overflow-hidden rounded-2xl border-l-4 border-primary bg-card shadow-card">
-                  <div className="flex items-center gap-3 p-4">
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-secondary text-primary"><Package className="h-6 w-6" /></span>
-                    <div className="min-w-0 flex-1">
-                      <h3 className="truncate font-heading text-[15px] text-foreground">{investment.product_name}</h3>
-                      <p className="mt-1 text-[10px] text-muted-foreground">Berakhir dalam {investment.days_remaining} hari</p>
-                    </div>
-                    <span className="rounded-full bg-success-light px-2.5 py-1 text-[9px] font-bold text-success">Aktif</span>
+                <article key={investment.id} className="overflow-hidden rounded-2xl border border-border bg-card shadow-card">
+                  <div className="flex items-center justify-between gap-2 bg-secondary/60 px-4 py-2.5"><span className="flex items-center gap-1.5 text-[10px] font-semibold text-primary"><span className="h-1.5 w-1.5 rounded-full bg-success" />Produk aktif</span><span className="flex items-center gap-1 text-[10px] text-muted-foreground"><Clock className="h-3 w-3" />{investment.days_remaining} hari tersisa</span></div>
+                  <div className="flex gap-3 px-4 pb-3 pt-4">
+                    <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-primary/15 bg-secondary text-primary"><Package className="h-7 w-7" /></span>
+                    <div className="min-w-0"><h3 className="font-heading text-[15px] text-foreground">{investment.product_name}</h3><p className="mt-1 text-[10px] text-muted-foreground">Nilai produk</p><p className="mt-0.5 break-all text-sm font-semibold text-primary">{formatCurrency(investment.amount)}</p></div>
                   </div>
-
-                  <div className="mx-3 grid grid-cols-3 rounded-xl bg-secondary/40">
-                    {[
-                      { label: "Modal", value: investment.amount },
-                      { label: isLocked ? "Akrual" : "Harian", value: isLocked ? accruedTotal : investment.daily_income },
-                      { label: isLocked ? "Payout" : "Diperoleh", value: isLocked ? investment.total_income : investment.total_earned },
-                    ].map((item, itemIndex) => (
-                      <div key={item.label} className={`min-w-0 p-3 ${itemIndex > 0 ? "border-l border-border" : ""}`}>
-                        <p className="text-[9px] text-muted-foreground">{item.label}</p>
-                        <p className="mt-1 break-all font-heading text-[11px] leading-tight text-foreground">{formatCurrency(item.value)}</p>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="p-3">
+                  <dl className="mx-4 mb-4 divide-y divide-dashed divide-border">
+                    {[{ label: isLocked ? "Pendapatan terakumulasi" : "Pendapatan harian", value: isLocked ? accruedTotal : investment.daily_income }, { label: isLocked ? "Payout akhir kontrak" : "Pendapatan diperoleh", value: isLocked ? investment.total_income : investment.total_earned }].map((item) => <div key={item.label} className="flex items-center justify-between gap-3 py-2.5"><dt className="text-[11px] text-muted-foreground">{item.label}</dt><dd className="break-all text-right text-xs font-semibold text-foreground">{formatCurrency(item.value)}</dd></div>)}
+                  </dl>
+                  <div className="border-t border-dashed border-border p-3">
                     {isLocked ? (
-                      <div className="flex h-10 items-center justify-center gap-2 rounded-xl bg-muted text-[11px] font-semibold text-muted-foreground"><Lock className="h-4 w-4" />Payout otomatis di akhir kontrak</div>
+                      <div className="flex min-h-10 items-center justify-center gap-2 rounded-xl bg-muted text-[11px] font-semibold text-muted-foreground"><Lock className="h-4 w-4 shrink-0" />Payout otomatis di akhir kontrak</div>
                     ) : canClaim ? (
                       <Button onClick={() => handleOpenClaimDialog(investment)} className="h-11 w-full rounded-xl text-xs font-bold"><Gift className="mr-2 h-4 w-4" />Klaim {formatCurrency(investment.daily_income)}</Button>
                     ) : (
-                      <div className="flex h-10 items-center justify-center gap-2 rounded-xl bg-secondary text-[11px] font-semibold text-primary"><Clock className="h-4 w-4" />Klaim berikutnya <ProfitCountdown lastClaimedAt={investment.last_claimed_at} createdAt={investment.created_at} /></div>
+                      <div className="flex min-h-10 flex-wrap items-center justify-center gap-2 rounded-xl bg-secondary text-[11px] font-semibold text-primary"><Clock className="h-4 w-4" />Klaim berikutnya <ProfitCountdown lastClaimedAt={investment.last_claimed_at} createdAt={investment.created_at} /></div>
                     )}
                   </div>
                 </article>
@@ -171,7 +175,6 @@ const Account = () => {
           </div>
         )}
       </section>
-
 
       <ClaimRewardDialog
         open={claimDialogOpen}
