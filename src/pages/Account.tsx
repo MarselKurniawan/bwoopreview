@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { SquaresFour } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import ClaimRewardDialog from "@/components/ClaimRewardDialog";
 import { useAuth } from "@/hooks/useAuth";
@@ -20,7 +21,6 @@ import {
   Clock,
   Gift,
   Lock,
-  Package,
   RefreshCw,
   TrendingUp,
   Wallet,
@@ -113,7 +113,7 @@ const Account = () => {
         </div>
         <div className="grid grid-cols-2 bg-primary text-primary-foreground">
           <div className="min-w-0 px-4 py-4">
-            <p className="flex items-center gap-1.5 text-[10px] text-primary-foreground/75"><Package className="h-3.5 w-3.5" />Nilai produk aktif</p>
+            <p className="flex items-center gap-1.5 text-[10px] text-primary-foreground/75"><SquaresFour weight="duotone" className="h-3.5 w-3.5" />Nilai produk aktif</p>
             <p className="mt-2 break-all font-heading text-base">{formatCurrency(activePrincipal)}</p>
           </div>
           <div className="min-w-0 border-l border-primary-foreground/20 px-4 py-4">
@@ -139,7 +139,7 @@ const Account = () => {
         {activeInvestments.length === 0 ? (
           <div className="overflow-hidden rounded-2xl border border-border bg-card">
             <div className="flex items-center gap-4 bg-secondary/60 px-5 py-6">
-              <span className="flex h-14 w-14 shrink-0 rotate-[-8deg] items-center justify-center rounded-2xl bg-card text-primary shadow-card"><Package className="h-7 w-7" /></span>
+              <span className="flex h-14 w-14 shrink-0 rotate-[-8deg] items-center justify-center rounded-2xl bg-card text-primary shadow-card"><SquaresFour weight="duotone" className="h-7 w-7" /></span>
               <div><h3 className="font-heading text-sm text-foreground">Belum ada produk aktif</h3><p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">Produk yang kamu miliki akan tampil di sini.</p></div>
             </div>
             <div className="flex items-center justify-between gap-3 px-5 py-4"><p className="text-[11px] text-muted-foreground">Temukan pilihan perangkat BWOO.</p><Button asChild size="sm" className="shrink-0 rounded-lg text-[11px]"><Link to="/product">Jelajahi produk<ChevronRight className="ml-1 h-3 w-3" /></Link></Button></div>
@@ -154,7 +154,7 @@ const Account = () => {
                 <article key={investment.id} className="overflow-hidden rounded-2xl border border-border bg-card shadow-card">
                   <div className="flex items-center justify-between gap-2 bg-secondary/60 px-4 py-2.5"><span className="flex items-center gap-1.5 text-[10px] font-semibold text-primary"><span className="h-1.5 w-1.5 rounded-full bg-success" />Produk aktif</span><span className="flex items-center gap-1 text-[10px] text-muted-foreground"><Clock className="h-3 w-3" />{investment.days_remaining} hari tersisa</span></div>
                   <div className="flex gap-3 px-4 pb-3 pt-4">
-                    <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-primary/15 bg-secondary text-primary"><Package className="h-7 w-7" /></span>
+                    <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-primary/15 bg-secondary text-primary"><SquaresFour weight="duotone" className="h-7 w-7" /></span>
                     <div className="min-w-0"><h3 className="font-heading text-[15px] text-foreground">{investment.product_name}</h3><p className="mt-1 text-[10px] text-muted-foreground">Nilai produk</p><p className="mt-0.5 break-all text-sm font-semibold text-primary">{formatCurrency(investment.amount)}</p></div>
                   </div>
                   <dl className="mx-4 mb-4 divide-y divide-dashed divide-border">

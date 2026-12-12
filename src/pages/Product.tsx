@@ -1,6 +1,6 @@
 import LiveClock from "@/components/LiveClock";
 import { useState, useEffect } from "react";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Search, ChevronRight, Lock, SlidersHorizontal, Check, Zap, ArrowDownWideNarrow, ArrowUpWideNarrow, PackageOpen } from "@/lib/icons";
 import { DeviceMobileCamera, BatteryVerticalFull, Headphones, SpeakerHifi } from "@phosphor-icons/react";
 import {
@@ -151,7 +151,6 @@ const ProductPage = () => {
       {lockedProducts.length > 0 && (
         <div className="px-4 mt-3 space-y-2.5">
           {lockedProducts.map((product) => {
-            const displayPrice = product.promo_price ?? product.price;
             return (
               <Card key={product.id} className="opacity-70 relative overflow-hidden border-border">
                 <div className="absolute inset-0 bg-card/60 backdrop-blur-sm z-10 flex items-center justify-center">
@@ -160,17 +159,7 @@ const ProductPage = () => {
                     <p className="text-[10px] text-primary font-semibold">Buka kunci {titleFor(product.vip_level)}</p>
                   </div>
                 </div>
-                <CardContent className="p-3">
-                  <div className="flex gap-3">
-                    <div className="w-24 h-24 rounded-xl overflow-hidden bg-muted flex-shrink-0">
-                      <img src={product.image} alt={product.name} className="w-full h-full object-cover grayscale" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-xs font-semibold text-foreground truncate">{product.name}</p>
-                      <p className="text-xs text-primary/60 mt-1">{formatCurrency(displayPrice)}</p>
-                    </div>
-                  </div>
-                </CardContent>
+                <ProductCard product={product} onViewDetail={handleViewDetail} onInvest={handleInvest} />
               </Card>
             );
           })}
@@ -186,7 +175,6 @@ const ProductPage = () => {
           </div>
           <div className="space-y-2.5">
             {comingSoonProducts.map((product) => {
-              const displayPrice = product.promo_price ?? product.price;
               return (
                 <Card key={product.id} className="relative overflow-hidden border-border rounded-2xl">
                   <div className="absolute inset-0 bg-gradient-to-br from-card/90 via-card/80 to-secondary/70 z-10 flex items-center justify-center">
@@ -198,17 +186,7 @@ const ProductPage = () => {
                       <p className="text-[9px] text-muted-foreground mt-0.5">Akan dibuka secara bertahap</p>
                     </div>
                   </div>
-                  <CardContent className="p-3">
-                    <div className="flex gap-3">
-                      <div className="w-24 h-24 rounded-xl overflow-hidden bg-muted flex-shrink-0">
-                        <img src={product.image} alt={product.name} className="w-full h-full object-cover grayscale" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-xs font-semibold text-foreground truncate">{product.name}</p>
-                        <p className="text-xs text-primary/60 mt-1">{formatCurrency(displayPrice)}</p>
-                      </div>
-                    </div>
-                  </CardContent>
+                  <ProductCard product={product} onViewDetail={handleViewDetail} onInvest={handleInvest} />
                 </Card>
               );
             })}

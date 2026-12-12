@@ -19,3 +19,5 @@
 - Normalize coupon entry and generation through couponCode.ts so both admin and member paths use letter-only codes.
 - Admin product categories must use the same stored identifiers as catalog tabs, preserving legacy category values when editing older products.
 - Prize-board animation must end on the reward returned by spin_lucky_wheel; UI artwork must never determine winnings.
+
+- Reuse ProductCard for available, VIP-locked and coming-soon catalog entries; keep red countdown styling conditional on stored promotional fields.
