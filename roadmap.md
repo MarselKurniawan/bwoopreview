@@ -34,3 +34,7 @@
 - [x] Pulihkan pilihan pajak penarikan, validasi rentang, dan uji semua revisi.
 - [x] Hapus saldo dan VIP dari Beranda, sisakan tombol Isi Saldo/Tarik Dana.
 - [x] Rombak susunan halaman Aset dan periksa dua tema serta layar kecil.
+
+- [x] Perbarui kategori dan formulir produk admin.
+- [x] Terapkan pajak otomatis 12% / 10% / 8% dan kode kupon huruf.
+- [x] Perbarui papan hadiah, kartu biru Beranda, navigasi terang, dan uji revisi (akun uji serta data simulasi, tanpa transaksi nyata).

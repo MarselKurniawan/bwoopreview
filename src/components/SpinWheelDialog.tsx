@@ -11,11 +11,6 @@ import ConfettiBurst from "@/components/ConfettiBurst";
 interface Props { open: boolean; onOpenChange: (open: boolean) => void; onSuccess: () => void; }
 interface Reward { id: string; label: string; amount: number; fill: string; }
 
-const point = (angle: number, radius: number) => {
-  const radians = angle * Math.PI / 180;
-  return [160 + radius * Math.cos(radians), 160 + radius * Math.sin(radians)];
-};
-
 const SpinWheelDialog = ({ open, onOpenChange, onSuccess }: Props) => {
   const { user } = useAuth();
   const { toast } = useToast();
@@ -25,7 +20,8 @@ const SpinWheelDialog = ({ open, onOpenChange, onSuccess }: Props) => {
   const [loading, setLoading] = useState(true);
   const [spinning, setSpinning] = useState(false);
   const [error, setError] = useState(false);
-  const [rotation, setRotation] = useState(0);
+  const [activeTile, setActiveTile] = useState(-1);
+  const chase = useRef<ReturnType<typeof setInterval>>();
   const [result, setResult] = useState<Reward | null>(null);
   const busy = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout>>();
@@ -57,23 +53,24 @@ const SpinWheelDialog = ({ open, onOpenChange, onSuccess }: Props) => {
   };
 
   useEffect(() => { if (open && user) { setResult(null); void load(); } }, [open, user?.id]);
-  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); if (chase.current) clearInterval(chase.current); }, []);
 
   const spin = async () => {
     if (!ticket || busy.current || rewards.length === 0) return;
     busy.current = true;
     setSpinning(true);
     setResult(null);
+    let step = 0;
+    chase.current = setInterval(() => setActiveTile(step++ % boardSlots.length), 90);
     try {
       const { data, error } = await supabase.rpc("spin_lucky_wheel", { _ticket_id: ticket });
       if (error) throw error;
       const outcome = data as { reward_id: string; label: string; amount: number };
       const index = rewards.findIndex((reward) => reward.id === outcome.reward_id);
-      const target = index >= 0 ? (360 - index * 360 / rewards.length) % 360 : 0;
-      const normalized = ((rotation % 360) + 360) % 360;
-      setRotation(rotation + 360 * 5 + (target - normalized + 360) % 360);
       const delay = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 4200;
       timer.current = setTimeout(async () => {
+        if (chase.current) clearInterval(chase.current);
+        setActiveTile(index);
         setResult({ id: outcome.reward_id, label: outcome.label, amount: Number(outcome.amount), fill: "" });
         setSpinning(false);
         busy.current = false;
@@ -81,6 +78,8 @@ const SpinWheelDialog = ({ open, onOpenChange, onSuccess }: Props) => {
         try { await loadTickets(); } catch { setError(true); }
       }, delay);
     } catch {
+      if (chase.current) clearInterval(chase.current);
+      setActiveTile(-1);
       setSpinning(false);
       busy.current = false;
       toast({ title: "Gagal memutar roda", description: "Silakan muat ulang lalu coba lagi.", variant: "destructive" });
@@ -88,7 +87,12 @@ const SpinWheelDialog = ({ open, onOpenChange, onSuccess }: Props) => {
     }
   };
 
-  const slice = 360 / Math.max(rewards.length, 1);
+  const rows = Math.max(4, Math.ceil((rewards.length - 4) / 2));
+  const boardSlots: { row: number; col: number }[] = [];
+  for (let col = 1; col <= 4; col++) boardSlots.push({ row: 1, col });
+  for (let row = 2; row <= rows; row++) boardSlots.push({ row, col: 4 });
+  for (let col = 3; col >= 1; col--) boardSlots.push({ row: rows, col });
+  for (let row = rows - 1; row >= 2; row--) boardSlots.push({ row, col: 1 });
 
   return (
     <Dialog open={open} onOpenChange={(value) => { if (!busy.current) onOpenChange(value); }}>
@@ -97,7 +101,7 @@ const SpinWheelDialog = ({ open, onOpenChange, onSuccess }: Props) => {
         <header className="flex items-start justify-between gap-4 border-b border-border px-5 pb-5 pt-2 pr-14">
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">Meja keberuntungan</p>
-            <DialogTitle className="mt-2 text-3xl leading-tight">Putar roda.<br />Bawa pulang bonus.</DialogTitle>
+            <DialogTitle className="mt-2 text-2xl leading-tight">Papan hadiah<br />BWOO Lucky Club</DialogTitle>
             <DialogDescription className="mt-2 text-xs">Satu tiket untuk satu kesempatan.</DialogDescription>
           </div>
           <div className="mt-1 min-w-20 rounded-2xl bg-secondary px-3 py-3 text-center">
@@ -126,28 +130,25 @@ const SpinWheelDialog = ({ open, onOpenChange, onSuccess }: Props) => {
           ) : rewards.length === 0 ? (
             <p className="py-16 text-center text-sm text-muted-foreground">Hadiah belum tersedia.</p>
           ) : (
-            <div className="relative mx-auto max-w-[330px] rounded-[2rem] bg-[image:var(--gradient-night)] p-4 shadow-card">
-              <div className="mb-3 flex items-center justify-between px-2 text-[9px] uppercase tracking-[0.16em] text-primary-foreground/50"><span>BWOO lucky club</span><span>{rewards.length} hadiah aktif</span></div>
-              <div className="lucky-wheel-stage mt-0">
-                <div className="lucky-wheel-pointer" aria-hidden="true" />
-                <svg viewBox="0 0 320 320" className="lucky-wheel" style={{ transform: `rotate(${rotation}deg)` }} role="img" aria-label="Roda hadiah">
-                  {rewards.map((reward, index) => {
-                    const mid = -90 + index * slice;
-                    const start = point(mid - slice / 2, 149);
-                    const end = point(mid + slice / 2, 149);
-                    const label = reward.amount > 0 ? formatCurrency(reward.amount) : reward.label;
-                    return (
-                      <g key={reward.id}>
-                        {rewards.length === 1 ? <circle cx="160" cy="160" r="149" fill={reward.fill} /> : <path d={`M160,160 L${start.join(",")} A149,149 0 ${slice > 180 ? 1 : 0},1 ${end.join(",")} Z`} fill={reward.fill} className="lucky-wheel-sector" />}
-                        <text transform={`rotate(${mid + 90},160,160)`} x="160" y="57" textAnchor="middle" className="lucky-wheel-label">{label.length > 20 ? `${label.slice(0, 18)}…` : label}</text>
-                      </g>
-                    );
-                  })}
-                  <circle cx="160" cy="160" r="26" className="lucky-wheel-hub" />
-                </svg>
-                <RotateCw className="lucky-wheel-center" aria-hidden="true" />
+            <div className="prize-machine mx-auto max-w-[350px] p-3">
+              <div className="mb-3 flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-primary-foreground"><span>BWOO lucky club</span><Sparkles className="h-4 w-4" /></div>
+              <div className="prize-board" style={{ gridTemplateRows: `repeat(${rows}, minmax(70px, 1fr))` }} aria-label="Papan hadiah">
+                {boardSlots.map((slot, index) => {
+                  const reward = rewards[index % rewards.length];
+                  return <div key={index} data-tone={index % 3} data-active={activeTile === index} className="prize-tile" style={{ gridRow: slot.row, gridColumn: slot.col }}>
+                    <Gift weight="fill" className="prize-gift h-8 w-8" />
+                    <span className="mt-1 break-words text-center text-[9px] font-bold leading-tight">{reward.amount > 0 ? formatCurrency(reward.amount) : reward.label}</span>
+                  </div>;
+                })}
+                <div className="prize-center" style={{ gridRow: `2 / ${rows}`, gridColumn: "2 / 4" }}>
+                  <div className="prize-lights" aria-hidden="true">✦ · ✦ · ✦</div>
+                  <Gift weight="fill" className={spinning ? "h-16 w-16 animate-bounce" : "h-16 w-16"} />
+                  <span className="mt-2 text-[10px] font-bold">{spinning ? "Memilih hadiah…" : "BONUS SPESIAL"}</span>
+                  <div className="prize-lights mt-3" aria-hidden="true">✦ · ✦ · ✦</div>
+                </div>
               </div>
-              <p className="mt-3 text-center text-[10px] text-primary-foreground/60" aria-live="polite">{spinning ? "Roda sedang berputar…" : ticketCount === 0 ? "Minta tiket melalui admin untuk bermain." : result ? "Masih punya tiket? Coba keberuntungan berikutnya." : "Tekan tombol di bawah dan biarkan roda memilih."}</p>
+              <p className="mt-3 text-center text-xs font-bold text-primary-foreground" aria-live="polite">Kesempatan tersisa: {ticketCount}</p>
+              <p className="mt-2 text-center text-[10px] text-primary-foreground/80">{ticketCount === 0 ? "Minta tiket melalui admin untuk bermain." : "1 putaran menggunakan 1 tiket."}</p>
             </div>
           )}
         </div>

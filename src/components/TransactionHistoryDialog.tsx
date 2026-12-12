@@ -31,7 +31,7 @@ const labelOf = (type: string) => {
   const map: Record<string, string> = {
     recharge: "Deposit", deposit: "Deposit", withdraw: "Penarikan", withdrawal: "Penarikan",
     invest: "Pembelian Produk", income: "Profit Harian", commission: "Komisi Tim", rabat: "Rabat Referral",
-    checkin: "Check-in Harian", spin: "Roda Keberuntungan", spin_reward: "Roda Keberuntungan", coupon: "Redeem Code", referral: "Bonus Referral",
+    checkin: "Check-in Harian", spin: "Roda Keberuntungan", spin_reward: "Roda Keberuntungan", coupon: "Kode Kupon", referral: "Bonus Referral",
     admin_credit: 'Penambahan Saldo Admin', admin_debit: 'Pengurangan Saldo Admin',
   };
   return map[type] || type;

@@ -4,7 +4,7 @@ import { CalendarCheck, RotateCw, Ticket, Share2, Wallet, ArrowUpFromLine, Downl
 export const QUICK_ACTIONS = [
   { id: 'checkin', label: 'Check-in Harian', icon: CalendarCheck },
   { id: 'spin', label: 'Roda Hadiah', icon: RotateCw },
-  { id: 'coupon', label: 'Kode Voucher', icon: Ticket },
+  { id: 'coupon', label: 'Kode Kupon', icon: Ticket },
   { id: 'referral', label: 'Undang Teman', icon: Share2 },
   { id: 'recharge', label: 'Deposit', icon: Wallet },
   { id: 'withdraw', label: 'Tarik Dana', icon: ArrowUpFromLine },

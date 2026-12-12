@@ -1,3 +1,4 @@
+import { normalizeCouponCode, generateCouponCode } from "@/lib/couponCode";
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -206,25 +207,19 @@ const Admin = () => {
   const [couponForm, setCouponForm] = useState({ code: "", max_uses: "1", reward_min: "100", reward_max: "1000" });
 
   const generateRandomCode = () => {
-    const chars = '0123456789';
-    let code = '';
-    for (let i = 0; i < 8; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
+    const code = generateCouponCode();
     setCouponForm(prev => ({ ...prev, code }));
   };
 
   const generateCoupon = async () => {
-    let code = couponForm.code.replace(/\D/g, "");
-    if (!code) {
-      const chars = '0123456789';
-      for (let i = 0; i < 8; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
-    }
+    const code = normalizeCouponCode(couponForm.code) || generateCouponCode();
     const max_uses = Math.max(1, parseInt(couponForm.max_uses) || 1);
     const reward_min = Math.max(0, parseInt(couponForm.reward_min) || 0);
     const reward_max = Math.max(reward_min, parseInt(couponForm.reward_max) || reward_min);
 
     const result = await createCoupon(code, { max_uses, reward_min, reward_max });
     if (result) {
-      toast({ title: "Redeem Code Dibuat", description: `${code} · ${max_uses}x · ${formatCurrency(reward_min)}-${formatCurrency(reward_max)}` });
+      toast({ title: "Kode Kupon Dibuat", description: `${code} · ${max_uses}x · ${formatCurrency(reward_min)}-${formatCurrency(reward_max)}` });
       setCouponForm({ code: "", max_uses: "1", reward_min: "100", reward_max: "1000" });
       loadData();
     } else {
@@ -569,7 +564,7 @@ const Admin = () => {
           <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => setBackupDialogOpen(true)} title="Backup">
             <Database className="w-3.5 h-3.5" />
           </Button>
-          <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => setCouponDialogOpen(true)} title="Redeem Code">
+          <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => setCouponDialogOpen(true)} title="Kode Kupon">
             <Ticket className="w-3.5 h-3.5" />
           </Button>
           <Link to="/admin/products">
@@ -667,18 +662,18 @@ const Admin = () => {
       <Dialog open={couponDialogOpen} onOpenChange={setCouponDialogOpen}>
         <DialogContent className="w-[95vw] max-w-md">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2"><Ticket className="w-5 h-5 text-primary" />Kelola Redeem Code</DialogTitle>
+            <DialogTitle className="flex items-center gap-2"><Ticket className="w-5 h-5 text-primary" />Kelola Kode Kupon</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-3 p-3 rounded-lg border border-dashed border-border bg-muted/30">
               <div className="space-y-1.5">
-                <Label className="text-[11px]">Redeem Code (opsional, angka saja)</Label>
+                <Label className="text-[11px]">Kode Kupon (opsional, huruf saja)</Label>
                 <div className="flex gap-2">
                   <Input
-                    inputMode="numeric"
-                    pattern="[0-9]*"
+                    inputMode="text"
+                    pattern="[A-Za-z]*"
                     value={couponForm.code}
-                    onChange={(e) => setCouponForm({ ...couponForm, code: e.target.value.replace(/\D/g, "") })}
+                    onChange={(e) => setCouponForm({ ...couponForm, code: normalizeCouponCode(e.target.value) })}
                     placeholder="Auto-generate jika kosong"
                     className="h-8 text-xs font-mono"
                   />
@@ -722,7 +717,7 @@ const Admin = () => {
                 </div>
               </div>
               <Button onClick={generateCoupon} className="w-full h-9 text-xs">
-                <Ticket className="w-4 h-4 mr-2" />Buat Redeem Code
+                <Ticket className="w-4 h-4 mr-2" />Buat Kode Kupon
               </Button>
             </div>
 

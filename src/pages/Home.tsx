@@ -154,24 +154,24 @@ const Home = () => {
   return (
     <div className="pb-8 px-3">
       {/* BONUS NIGHT CARD */}
-      <section className="mt-4 rounded-3xl bg-[image:var(--gradient-night)] p-5 text-primary-foreground shadow-elegant relative overflow-hidden">
-        <Gift className="absolute right-4 top-4 w-16 h-16 text-primary-glow" />
+      <section className="mt-4 rounded-2xl bg-[image:var(--gradient-primary)] p-4 text-primary-foreground shadow-elegant relative overflow-hidden">
+        <Gift className="absolute right-4 top-4 w-11 h-11 text-primary-glow" />
         <p className="font-heading text-[12px] text-[hsl(var(--highlight))]">Bonus Malam · putaran harian</p>
-        <p className="font-heading text-[22px] leading-tight mt-1">Bonus spin tiap malam</p>
+        <p className="font-heading text-[18px] leading-tight mt-1">Bonus spin tiap malam</p>
         <p className="text-[12px] opacity-80 mt-1">Undian pukul 20:00 WIB · dalam <span className="font-heading text-[hsl(var(--highlight))] tabular-nums"><NightCountdown /></span></p>
-        <p className="font-heading text-[12px] mt-2 pr-16">Check-in tiap hari · putar roda hadiah · kumpulkan bonus</p>
+        <p className="font-heading text-[12px] mt-2 pr-16">Check-in · putar roda · kumpulkan bonus</p>
       </section>
 
       {/* ACTIVATE CARD */}
-      <section className="mt-3 rounded-3xl bg-[image:var(--gradient-ink)] p-5 text-primary-foreground relative overflow-hidden">
+      <section className="mt-3 rounded-2xl bg-[image:var(--gradient-primary)] p-4 text-primary-foreground relative overflow-hidden">
         <div className="flex gap-3">
-          <Gift className="w-10 h-10 text-destructive shrink-0" />
+          <Gift className="w-9 h-9 text-primary-foreground shrink-0" />
           <div>
             <p className="font-heading text-[16px]">Undang teman, raih bonus</p>
             <p className="text-[12px] opacity-75">Dapatkan rabat harian setiap teman yang kamu undang aktif berinvestasi.</p>
           </div>
         </div>
-        <button onClick={() => navigate("/team")} className="mt-4 h-11 px-5 rounded-2xl bg-primary-glow text-foreground font-heading text-[13px] inline-flex items-center gap-2">
+        <button onClick={() => navigate("/team")} className="mt-3 h-9 px-4 rounded-2xl bg-card text-primary font-heading text-[13px] inline-flex items-center gap-2">
           <Share2 className="w-4 h-4" /> Undang sekarang
         </button>
       </section>

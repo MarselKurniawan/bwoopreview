@@ -1,3 +1,4 @@
+import { DeviceMobileCamera, BatteryVerticalFull, Headphones, SpeakerHifi } from "@phosphor-icons/react";
 import { useState, useEffect, useRef } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -22,6 +23,12 @@ import { useVipTitles } from "@/hooks/useVipTitles";
 import { Package, Plus, Edit, Trash2, ArrowLeft, TrendingUp, DollarSign, Upload, Image, Loader2 } from "@/lib/icons";
 import { Link } from "react-router-dom";
 
+const categories = [
+  { id: "smartwatch", label: "Smart Watch", icon: DeviceMobileCamera, tone: "sky" },
+  { id: "powerbank", label: "Powerbank", icon: BatteryVerticalFull, tone: "emerald" },
+  { id: "earbuds", label: "Earbuds", icon: Headphones, tone: "amber" },
+  { id: "speaker", label: "Speaker", icon: SpeakerHifi, tone: "violet" },
+];
 const AdminProducts = () => {
   const { toast } = useToast();
   const { titleFor, levels: vipLevels } = useVipTitles();
@@ -39,7 +46,7 @@ const AdminProducts = () => {
     vip_level: "0",
     image: "",
     description: "",
-    category: "reguler",
+    category: "smartwatch",
     promo_price: "",
     promo_daily_income: "",
     promo_validity: "",
@@ -65,7 +72,7 @@ const AdminProducts = () => {
   const calculateTotalIncome = (dailyIncome: number, validity: number) => dailyIncome * validity;
 
   const resetForm = () => {
-    setFormData({ name: "", price: "", daily_income: "", validity: "", vip_level: "0", image: "", description: "", category: "reguler", promo_price: "", promo_daily_income: "", promo_validity: "", max_per_user: "1", stock: "", profit_mode: "daily" });
+    setFormData({ name: "", price: "", daily_income: "", validity: "", vip_level: "0", image: "", description: "", category: "smartwatch", promo_price: "", promo_daily_income: "", promo_validity: "", max_per_user: "1", stock: "", profit_mode: "daily" });
   };
 
   const openCreateDialog = () => {
@@ -255,11 +262,7 @@ const AdminProducts = () => {
                   <div className="flex items-start justify-between mb-2">
                     <div><h3 className="font-semibold text-foreground">{product.name}</h3><p className="text-xs text-muted-foreground">{product.description}</p></div>
                      <Badge variant="vip" className="text-xs">{titleFor(product.vip_level)}</Badge>
-                     {product.category !== 'reguler' && (
-                       <Badge className={product.category === 'promo' ? 'bg-destructive/90 text-destructive-foreground text-[10px] ml-1' : 'bg-vip-gold/90 text-secondary-foreground text-[10px] ml-1'}>
-                         {product.category === 'promo' ? '🔥 Promo' : '👑 VIP'}
-                       </Badge>
-                     )}
+                     <Badge variant="outline" className="ml-1 text-[10px]">{categories.find(c => c.id === product.category)?.label ?? product.category}</Badge>
                     <Badge className={`text-[10px] ml-1 ${(product as any).profit_mode === 'locked' ? 'bg-primary/15 text-primary border border-primary/40' : 'bg-blue-500/20 text-blue-600 border border-blue-500/40'}`}>
                       {(product as any).profit_mode === 'locked' ? '🔒 Terkunci' : '💰 Harian'}
                      </Badge>
@@ -299,10 +302,18 @@ const AdminProducts = () => {
 
       {/* Edit/Create Dialog */}
       <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
-        <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
-          <DialogHeader><DialogTitle>{isCreating ? "Tambah Produk Baru" : "Edit Produk"}</DialogTitle><DialogDescription>{isCreating ? "Tambahkan produk investasi baru" : "Perbarui informasi produk"}</DialogDescription></DialogHeader>
-          <div className="space-y-4">
-            <div className="space-y-2"><Label>Nama Produk *</Label><Input value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} placeholder="Paket Investasi Pro" /></div>
+        <DialogContent className="modal-shell max-w-lg max-h-[90dvh] gap-0 overflow-y-auto p-0">
+          <DialogHeader className="modal-heading border-b border-border !space-y-2">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground"><Package className="h-6 w-6" /></span>
+            <DialogTitle className="text-xl">{isCreating ? "Produk baru, pilihan baru." : "Perbarui produk."}</DialogTitle>
+            <DialogDescription className="text-xs">Pilih kategori katalog, lalu atur detail dan penghasilannya.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-5 px-5 py-5">
+            <section><h3 className="mb-3 text-xs font-semibold">Kategori produk</h3><div className="grid grid-cols-2 gap-2">
+              {categories.map(category => <button type="button" key={category.id} data-tone={category.tone} aria-pressed={formData.category === category.id} onClick={() => setFormData({ ...formData, category: category.id })} className="catalog-tab flex items-center gap-2 rounded-xl border p-3 text-left text-xs"><category.icon weight="fill" className="h-6 w-6" />{category.label}</button>)}
+            </div>{!categories.some(c => c.id === formData.category) && <p className="mt-2 text-[10px] text-muted-foreground">Kategori lama: {formData.category}. Pilih kategori baru untuk memindahkan produk ke katalog.</p>}</section>
+            <h3 className="border-t border-border pt-4 text-xs font-semibold text-primary">Detail & penghasilan</h3>
+            <div className="space-y-2"><Label>Nama Produk *</Label><Input value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} placeholder="BWOO Smart Watch Pro" /></div>
             <div className="space-y-2"><Label>Harga Investasi (IDR) *</Label><Input type="number" value={formData.price} onChange={(e) => setFormData({ ...formData, price: e.target.value })} placeholder="500000" /></div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2"><Label>Penghasilan Harian *</Label><Input type="number" value={formData.daily_income} onChange={(e) => setFormData({ ...formData, daily_income: e.target.value })} placeholder="55000" /></div>
@@ -313,7 +324,7 @@ const AdminProducts = () => {
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2"><Label>Level VIP</Label><Select value={formData.vip_level} onValueChange={(value) => setFormData({ ...formData, vip_level: value })}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{(vipLevels.length ? vipLevels : [0,1,2,3,4,5]).map((level) => <SelectItem key={level} value={level.toString()}>{titleFor(level)}</SelectItem>)}</SelectContent></Select></div>
-              <div className="space-y-2"><Label>Kategori</Label><Select value={formData.category} onValueChange={(value) => setFormData({ ...formData, category: value })}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="reguler">Reguler</SelectItem><SelectItem value="promo">🔥 Promo</SelectItem><SelectItem value="vip">👑 VIP</SelectItem></SelectContent></Select></div>
+
             </div>
             <div className="space-y-2">
               <Label>Mode Profit</Label>
@@ -422,7 +433,7 @@ const AdminProducts = () => {
             </div>
             <div className="space-y-2"><Label>Deskripsi</Label><Textarea value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} placeholder="Deskripsi produk..." className="min-h-[80px]" /></div>
           </div>
-          <DialogFooter><Button variant="outline" onClick={() => setEditDialogOpen(false)}>Batal</Button><Button onClick={handleSave}>{isCreating ? "Tambah Produk" : "Simpan"}</Button></DialogFooter>
+          <DialogFooter className="modal-footer"><Button variant="outline" onClick={() => setEditDialogOpen(false)}>Batal</Button><Button onClick={handleSave}>{isCreating ? "Tambah Produk" : "Simpan"}</Button></DialogFooter>
         </DialogContent>
       </Dialog>
 

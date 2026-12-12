@@ -1,3 +1,4 @@
+import { normalizeCouponCode } from "@/lib/couponCode";
 import { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -24,12 +25,12 @@ const CouponDialog = ({ open, onOpenChange, onSuccess, prefillCode }: CouponDial
   const [showReward, setShowReward] = useState(false);
 
   useEffect(() => {
-    if (open && prefillCode) setCouponCode(prefillCode.replace(/\D/g, ""));
+    if (open && prefillCode) setCouponCode(normalizeCouponCode(prefillCode));
   }, [open, prefillCode]);
 
   const handleSubmit = async () => {
     if (!couponCode.trim()) {
-      toast({ title: "Kode Kosong", description: "Masukkan kode voucher yang kamu terima.", variant: "destructive" });
+      toast({ title: "Kode Kosong", description: "Masukkan kode kupon yang kamu terima.", variant: "destructive" });
       return;
     }
     if (!user) return;
@@ -63,7 +64,7 @@ const CouponDialog = ({ open, onOpenChange, onSuccess, prefillCode }: CouponDial
             <span className="relative flex h-24 w-24 items-center justify-center rounded-full bg-primary-foreground text-primary shadow-glow">
               <Gift className="h-11 w-11" />
             </span>
-            <p className="relative mt-7 text-[11px] uppercase tracking-[0.22em] text-primary-glow">Voucher berhasil ditukar</p>
+            <p className="relative mt-7 text-[11px] uppercase tracking-[0.22em] text-primary-glow">Kupon berhasil ditukar</p>
             <DialogTitle className="relative mt-3 text-3xl text-primary-foreground">Selamat!</DialogTitle>
             <DialogDescription className="relative mt-2 text-sm text-primary-foreground/70">Bonus spesial sudah masuk ke saldomu.</DialogDescription>
             <p className="relative mt-7 break-all font-heading text-4xl">{formatCurrency(reward)}</p>
@@ -76,9 +77,9 @@ const CouponDialog = ({ open, onOpenChange, onSuccess, prefillCode }: CouponDial
             <header className="border-b border-border px-5 pb-5 pt-2">
               <div className="flex items-center gap-3 pr-10">
                 <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-secondary text-primary"><Ticket className="h-6 w-6" /></span>
-                <div><p className="text-[10px] uppercase tracking-[0.16em] text-primary">Bonus member</p><DialogTitle className="mt-1 text-2xl">Punya kode voucher?</DialogTitle></div>
+                <div><p className="text-[10px] uppercase tracking-[0.16em] text-primary">Bonus member</p><DialogTitle className="mt-1 text-2xl">Punya kode kupon?</DialogTitle></div>
               </div>
-              <DialogDescription className="mt-3 text-xs leading-relaxed">Masukkan deretan angka dari admin. Saldo bonus langsung dikreditkan setelah kode valid.</DialogDescription>
+              <DialogDescription className="mt-3 text-xs leading-relaxed">Masukkan kode huruf dari admin. Saldo bonus langsung dikreditkan setelah kode valid.</DialogDescription>
             </header>
 
             <div className="p-5">
@@ -86,18 +87,19 @@ const CouponDialog = ({ open, onOpenChange, onSuccess, prefillCode }: CouponDial
                 <span className="absolute -left-4 top-1/2 h-8 w-8 -translate-y-1/2 rounded-full bg-card" />
                 <span className="absolute -right-4 top-1/2 h-8 w-8 -translate-y-1/2 rounded-full bg-card" />
                 <div className="border-y border-dashed border-primary/30 py-6">
-                  <label htmlFor="coupon-code" className="block text-center text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">Kode angka kamu</label>
+                  <label htmlFor="coupon-code" className="block text-center text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">Kode kupon kamu</label>
                   <Input
                     id="coupon-code"
-                    inputMode="numeric"
-                    pattern="[0-9]*"
-                    placeholder="•••• ••••"
+                    inputMode="text"
+                    pattern="[A-Za-z]*"
+                    autoCapitalize="characters"
+                    placeholder="BWOOBONUS"
                     value={couponCode}
-                    onChange={(event) => setCouponCode(event.target.value.replace(/\D/g, ""))}
-                    className="mt-4 h-16 border-0 bg-card text-center font-heading text-3xl tracking-[0.25em] shadow-card"
+                    onChange={(event) => setCouponCode(normalizeCouponCode(event.target.value))}
+                    className="mt-4 h-16 border-0 bg-card text-center font-heading text-xl tracking-[0.15em] shadow-card"
                   />
                 </div>
-                <p className="mt-5 text-center text-[10px] text-muted-foreground">Hanya angka · tanpa spasi · sekali pakai sesuai ketentuan</p>
+                <p className="mt-5 text-center text-[10px] text-muted-foreground">Hanya huruf · tanpa spasi · sekali pakai sesuai ketentuan</p>
               </div>
               <div className="mt-5 flex items-start gap-3 px-1 text-[11px] leading-relaxed text-muted-foreground">
                 <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
