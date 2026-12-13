@@ -7,6 +7,7 @@ import { Moon, Sun } from "@/lib/icons";
 import brandLogo from "@/assets/bwoo-wordmark.png.asset.json";
 import { cn } from "@/lib/utils";
 import AnnouncementModal from "@/components/AnnouncementModal";
+import { useAutoProfit } from "@/hooks/useAutoProfit";
 
 const Layout = ({ children, wide = false }: { children: React.ReactNode; wide?: boolean }) => {
   const { pathname } = useLocation();
@@ -18,6 +19,7 @@ const Layout = ({ children, wide = false }: { children: React.ReactNode; wide?: 
   }, []);
 
   const { profile } = useAuth();
+  useAutoProfit();
   const items = [
     { to: "/home", icon: Home, label: "Beranda", tone: "home" },
     { to: "/product", icon: LayoutGrid, label: "Produk", tone: "product" },

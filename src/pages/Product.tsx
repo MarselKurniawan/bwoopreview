@@ -12,7 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/hooks/useAuth";
-import { getCatalogProducts, formatCurrency, Product } from "@/lib/database";
+import { getCatalogProducts, getInvestments, Investment, Product } from "@/lib/database";
 import InvestDialog from "@/components/InvestDialog";
 import ProductDetailDialog from "@/components/ProductDetailDialog";
 import ProductCard from "@/components/ProductCard";
@@ -21,9 +21,10 @@ import { cn } from "@/lib/utils";
 import RechargeDialog from "@/components/RechargeDialog";
 
 const ProductPage = () => {
-  const { profile, refreshProfile } = useAuth();
+  const { user, profile, refreshProfile } = useAuth();
   const { titleFor } = useVipTitles();
   const [products, setProducts] = useState<Product[]>([]);
+  const [investments, setInvestments] = useState<Investment[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [investOpen, setInvestOpen] = useState(false);
   const [detailOpen, setDetailOpen] = useState(false);
@@ -36,12 +37,19 @@ const ProductPage = () => {
   const [vipLevelFilter, setVipLevelFilter] = useState<number | "all">("all");
 
   const loadData = async () => {
-    const productsData = await getCatalogProducts();
+    const [productsData, investmentsData] = await Promise.all([
+      getCatalogProducts(),
+      user ? getInvestments(user.id) : Promise.resolve([]),
+    ]);
     setProducts(productsData);
+    setInvestments(investmentsData);
     await refreshProfile();
   };
 
-  useEffect(() => { loadData(); }, []);
+  useEffect(() => { loadData(); }, [user]);
+
+  const getOwnedInvestment = (productId: string) =>
+    investments.find((investment) => investment.product_id === productId && investment.status === "active") ?? null;
 
   const userVipLevel = profile?.vip_level || 0;
   const getPrice = (p: Product) => p.promo_price ?? p.price;
@@ -140,7 +148,7 @@ const ProductPage = () => {
       {/* Product list */}
       <div className="px-4 mt-3 space-y-2.5">
         {availableProducts.map((product) => (
-          <ProductCard key={product.id} product={product} onViewDetail={handleViewDetail} onInvest={handleInvest} />
+          <ProductCard key={product.id} product={product} investment={getOwnedInvestment(product.id)} onViewDetail={handleViewDetail} onInvest={handleInvest} />
         ))}
       </div>
 
@@ -159,7 +167,7 @@ const ProductPage = () => {
                     <p className="text-[10px] text-primary font-semibold">Buka kunci {titleFor(product.vip_level)}</p>
                   </div>
                 </div>
-                <ProductCard product={product} onViewDetail={handleViewDetail} onInvest={handleInvest} />
+                <ProductCard product={product} investment={getOwnedInvestment(product.id)} onViewDetail={handleViewDetail} onInvest={handleInvest} />
               </Card>
             );
           })}
@@ -186,7 +194,7 @@ const ProductPage = () => {
                       <p className="text-[9px] text-muted-foreground mt-0.5">Akan dibuka secara bertahap</p>
                     </div>
                   </div>
-                  <ProductCard product={product} onViewDetail={handleViewDetail} onInvest={handleInvest} />
+                  <ProductCard product={product} investment={getOwnedInvestment(product.id)} onViewDetail={handleViewDetail} onInvest={handleInvest} />
                 </Card>
               );
             })}

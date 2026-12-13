@@ -2,36 +2,13 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { SquaresFour } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
-import ClaimRewardDialog from "@/components/ClaimRewardDialog";
 import { useAuth } from "@/hooks/useAuth";
-import { useToast } from "@/hooks/use-toast";
-import { userFriendlyError } from "@/lib/utils";
-import {
-  canClaimToday,
-  formatCurrency,
-  getInvestments,
-  getNextClaimDelayMs,
-  Investment,
-  processReferralRabat,
-} from "@/lib/database";
-import {
-  ArrowDownRight,
-  ArrowUpRight,
-  ChevronRight,
-  Clock,
-  Gift,
-  Lock,
-  RefreshCw,
-  TrendingUp,
-  Wallet,
-} from "@/lib/icons";
+import { formatCurrency, getInvestments, getNextClaimDelayMs, Investment } from "@/lib/database";
+import { ArrowDownRight, ArrowUpRight, ChevronRight, Clock, Lock, RefreshCw, TrendingUp, Wallet, Zap } from "@/lib/icons";
 
 const Account = () => {
   const { user, profile, refreshProfile } = useAuth();
-  const { toast } = useToast();
   const [investments, setInvestments] = useState<Investment[]>([]);
-  const [claimDialogOpen, setClaimDialogOpen] = useState(false);
-  const [selectedInvestment, setSelectedInvestment] = useState<Investment | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
   const refreshData = useCallback(async () => {
@@ -49,42 +26,6 @@ const Account = () => {
 
   const activeInvestments = investments.filter((investment) => investment.status === "active");
   const activePrincipal = activeInvestments.reduce((sum, investment) => sum + investment.amount, 0);
-  const claimableInvestments = activeInvestments.filter(
-    (investment) => (investment as any).profit_mode !== "locked" && canClaimToday(investment.last_claimed_at, investment.created_at),
-  );
-  const totalClaimable = claimableInvestments.reduce((sum, investment) => sum + investment.daily_income, 0);
-
-  const handleOpenClaimDialog = (investment: Investment) => {
-    setSelectedInvestment(investment);
-    setClaimDialogOpen(true);
-  };
-
-  const handleClaim = async () => {
-    if (!selectedInvestment || !user || !profile) return null;
-    try {
-      const { supabase } = await import("@/integrations/supabase/client");
-      const { data, error } = await supabase.rpc("claim_investment_atomic" as any, { _investment_id: selectedInvestment.id });
-      if (error) throw error;
-      const res = data as any;
-      if (!res?.claimed) {
-        toast({
-          title: res?.reason === "not_active" ? "Produk Tidak Aktif" : "Belum Bisa Diklaim",
-          description: res?.reason === "not_active" ? "Produk ini sudah selesai atau tidak aktif." : "Jadwal klaim belum tiba atau siklus ini sudah diproses.",
-        });
-        await refreshData();
-        return null;
-      }
-      const result = { amount: Number(res.amount) };
-      await processReferralRabat(user.id, result.amount);
-      await refreshData();
-      toast({ title: "Klaim Berhasil", description: `Anda mendapatkan ${formatCurrency(result.amount)} dari ${selectedInvestment.product_name}.` });
-      return result.amount;
-    } catch (error) {
-      const friendly = userFriendlyError(error, "Klaim Profit");
-      toast({ title: friendly.title, description: friendly.description, variant: "destructive" });
-      return null;
-    }
-  };
 
   return (
     <div className="px-4 pb-8 pt-6">
@@ -123,12 +64,10 @@ const Account = () => {
         </div>
       </section>
 
-      {claimableInvestments.length > 0 && (
-        <section className="mt-4 flex items-center gap-3 rounded-xl border border-success/25 bg-success-light p-3">
-          <Gift className="h-6 w-6 shrink-0 text-success" />
-          <div className="min-w-0 flex-1"><p className="text-xs font-semibold text-success">{claimableInvestments.length} pendapatan siap diklaim</p><p className="mt-1 text-[11px] text-foreground">Total {formatCurrency(totalClaimable)}</p></div>
-        </section>
-      )}
+      <section className="mt-4 flex items-center gap-3 rounded-xl border border-primary/20 bg-secondary p-3">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground"><Zap className="h-4 w-4" /></span>
+        <div><p className="text-xs font-semibold text-foreground">Profit masuk otomatis</p><p className="mt-1 text-[11px] text-muted-foreground">Pendapatan harian langsung ditambahkan ke saldo setiap 24 jam.</p></div>
+      </section>
 
       <section className="mt-7">
         <div className="mb-4 flex items-center justify-between gap-3">
@@ -139,7 +78,7 @@ const Account = () => {
         {activeInvestments.length === 0 ? (
           <div className="overflow-hidden rounded-2xl border border-border bg-card">
             <div className="flex items-center gap-4 bg-secondary/60 px-5 py-6">
-              <span className="flex h-14 w-14 shrink-0 rotate-[-8deg] items-center justify-center rounded-2xl bg-card text-primary shadow-card"><SquaresFour weight="duotone" className="h-7 w-7" /></span>
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-card text-primary shadow-card"><SquaresFour weight="duotone" className="h-7 w-7" /></span>
               <div><h3 className="font-heading text-sm text-foreground">Belum ada produk aktif</h3><p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">Produk yang kamu miliki akan tampil di sini.</p></div>
             </div>
             <div className="flex items-center justify-between gap-3 px-5 py-4"><p className="text-[11px] text-muted-foreground">Temukan pilihan perangkat BWOO.</p><Button asChild size="sm" className="shrink-0 rounded-lg text-[11px]"><Link to="/product">Jelajahi produk<ChevronRight className="ml-1 h-3 w-3" /></Link></Button></div>
@@ -147,8 +86,7 @@ const Account = () => {
         ) : (
           <div className="space-y-4">
             {activeInvestments.map((investment) => {
-              const isLocked = (investment as any).profit_mode === "locked";
-              const canClaim = !isLocked && canClaimToday(investment.last_claimed_at, investment.created_at);
+              const isLocked = (investment as Investment & { profit_mode?: string }).profit_mode === "locked";
               const accruedTotal = investment.daily_income * Math.max(0, investment.validity - investment.days_remaining);
               return (
                 <article key={investment.id} className="overflow-hidden rounded-2xl border border-border bg-card shadow-card">
@@ -163,10 +101,8 @@ const Account = () => {
                   <div className="border-t border-dashed border-border p-3">
                     {isLocked ? (
                       <div className="flex min-h-10 items-center justify-center gap-2 rounded-xl bg-muted text-[11px] font-semibold text-muted-foreground"><Lock className="h-4 w-4 shrink-0" />Payout otomatis di akhir kontrak</div>
-                    ) : canClaim ? (
-                      <Button onClick={() => handleOpenClaimDialog(investment)} className="h-11 w-full rounded-xl text-xs font-bold"><Gift className="mr-2 h-4 w-4" />Klaim {formatCurrency(investment.daily_income)}</Button>
                     ) : (
-                      <div className="flex min-h-10 flex-wrap items-center justify-center gap-2 rounded-xl bg-secondary text-[11px] font-semibold text-primary"><Clock className="h-4 w-4" />Klaim berikutnya <ProfitCountdown lastClaimedAt={investment.last_claimed_at} createdAt={investment.created_at} /></div>
+                      <div className="flex min-h-10 flex-wrap items-center justify-center gap-2 rounded-xl bg-secondary px-3 text-[11px] font-semibold text-primary"><Zap className="h-4 w-4" /><span>Profit berikutnya</span><ProfitCountdown lastClaimedAt={investment.last_claimed_at} createdAt={investment.created_at} /><span className="text-muted-foreground">· otomatis</span></div>
                     )}
                   </div>
                 </article>
@@ -175,14 +111,6 @@ const Account = () => {
           </div>
         )}
       </section>
-
-      <ClaimRewardDialog
-        open={claimDialogOpen}
-        onOpenChange={setClaimDialogOpen}
-        amount={selectedInvestment?.daily_income || 0}
-        productName={selectedInvestment?.product_name || ""}
-        onClaim={handleClaim}
-      />
     </div>
   );
 };

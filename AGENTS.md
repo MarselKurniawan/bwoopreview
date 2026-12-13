@@ -20,4 +20,5 @@
 - Admin product categories must use the same stored identifiers as catalog tabs, preserving legacy category values when editing older products.
 - Prize-board animation must end on the reward returned by spin_lucky_wheel; UI artwork must never determine winnings.
 
-- Reuse ProductCard for available, VIP-locked and coming-soon catalog entries; keep red countdown styling conditional on stored promotional fields.
+- Reuse ProductCard for available, VIP-locked and coming-soon catalog entries; keep red styling conditional on stored promotional fields. Owned products show remaining rental days derived from the investment start and validity.
+- Run due daily profit through auto-claim-profits on authenticated app entry and the hourly schedule; never reintroduce manual claim buttons or separate client-side balance/rebate writes.

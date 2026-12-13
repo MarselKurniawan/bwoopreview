@@ -1,57 +1,38 @@
 import QuickActionGrid from "@/components/QuickActionGrid";
-import { useState, useEffect, useMemo, useRef } from "react";
-import { Button } from "@/components/ui/button";
-import {
-  Gift, PartyPopper, Coins, CalendarCheck, Ticket, Download, Share2, BookOpen,
-  ChevronRight, TrendingUp, ShoppingBag, Wallet, ArrowUpFromLine, Zap, RotateCw,
-} from "@/lib/icons";
-import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { useToast } from "@/hooks/use-toast";
+import { useState, useEffect } from "react";
+import { Ticket, Share2, ChevronRight, TrendingUp, ArrowUpFromLine, Newspaper, Calendar } from "@/lib/icons";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
-import { getProducts, getInvestments, formatCurrency, canClaimToday, processReferralRabat, Product, Investment } from "@/lib/database";
-import { userFriendlyError } from "@/lib/utils";
 import RechargeDialog from "@/components/RechargeDialog";
 import WithdrawDialog from "@/components/WithdrawDialog";
-import InvestDialog from "@/components/InvestDialog";
 import DailyCheckinDialog from "@/components/DailyCheckinDialog";
 import SpinWheelDialog from "@/components/SpinWheelDialog";
 import CouponDialog from "@/components/CouponDialog";
-import DownloadAppDialog from "@/components/DownloadAppDialog";
-import { Newspaper, Calendar } from "@/lib/icons";
 import { supabase } from "@/integrations/supabase/client";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+
 type NewsItem = { id: string; title: string; summary: string; body: string; image_url: string | null; published_at: string };
-import ProductDetailDialog from "@/components/ProductDetailDialog";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 const NightCountdown = () => {
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
   const end = new Date(now); end.setHours(20, 0, 0, 0); if (end.getTime() <= now) end.setDate(end.getDate() + 1);
-  const l = Math.floor((end.getTime() - now) / 1000); const f = (n: number) => String(n).padStart(2, "0");
-  return <>{f(Math.floor(l / 3600))}:{f(Math.floor(l % 3600 / 60))}:{f(l % 60)}</>;
+  const left = Math.floor((end.getTime() - now) / 1000); const f = (n: number) => String(n).padStart(2, "0");
+  return <>{f(Math.floor(left / 3600))}:{f(Math.floor(left % 3600 / 60))}:{f(left % 60)}</>;
 };
 
 const Home = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { toast } = useToast();
-  const { user, profile, refreshProfile } = useAuth();
-
-  const [investments, setInvestments] = useState<Investment[]>([]);
-  const [products, setProducts] = useState<Product[]>([]);
+  const { profile, refreshProfile } = useAuth();
   const [rechargeOpen, setRechargeOpen] = useState(false);
   const [withdrawOpen, setWithdrawOpen] = useState(false);
-  const [investOpen, setInvestOpen] = useState(false);
-  const [detailOpen, setDetailOpen] = useState(false);
-  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
-  const [claimDialogOpen, setClaimDialogOpen] = useState(false);
-  const [claimed, setClaimed] = useState(false);
-  const [isClaiming, setIsClaiming] = useState(false);
   const [checkinOpen, setCheckinOpen] = useState(false);
   const [spinOpen, setSpinOpen] = useState(false);
   const [couponOpen, setCouponOpen] = useState(false);
-  const [couponPrefill, setCouponPrefill] = useState<string>("");
+  const [couponPrefill, setCouponPrefill] = useState("");
+  const [news, setNews] = useState<NewsItem[]>([]);
+  const [newsOpen, setNewsOpen] = useState<NewsItem | null>(null);
 
   useEffect(() => {
     const action = searchParams.get("action");
@@ -73,232 +54,68 @@ const Home = () => {
     setSearchParams(searchParams, { replace: true });
   }, [searchParams, setSearchParams]);
 
-  const loadData = async () => {
-    if (user) {
-      const [investmentsData, productsData] = await Promise.all([
-        getInvestments(user.id),
-        getProducts(),
-      ]);
-      setInvestments(investmentsData);
-      setProducts(productsData);
-    }
-    await refreshProfile();
-  };
-
-  useEffect(() => { loadData(); }, [user]);
-
-
-  const balance = profile?.balance || 0;
-  const activeInvestments = investments.filter(i => i.status === 'active');
-  const claimableInvestments = activeInvestments.filter(inv => canClaimToday(inv.last_claimed_at, inv.created_at));
-  const totalClaimable = claimableInvestments.reduce((sum, inv) => sum + inv.daily_income, 0);
-
-  const handleInvest = (product: Product) => { setSelectedProduct(product); setInvestOpen(true); };
-  const handleViewDetail = (product: Product) => { setSelectedProduct(product); setDetailOpen(true); };
-  const handleInvestFromDetail = () => { if (selectedProduct) { setDetailOpen(false); setTimeout(() => setInvestOpen(true), 200); } };
-  const handleOpenClaimDialog = () => { setClaimed(false); setClaimDialogOpen(true); };
-
-  // Auto-claim due profits once per visit; the atomic RPC prevents double payouts.
-  const autoClaimRan = useRef(false);
-  useEffect(() => {
-    if (autoClaimRan.current || !user || !profile || claimableInvestments.length === 0) return;
-    autoClaimRan.current = true;
-    handleClaimAll(true);
-  }, [user, profile, claimableInvestments.length]);
-
-  const handleClaimAll = async (auto = false) => {
-    if (!user || !profile || claimableInvestments.length === 0 || isClaiming) return;
-    setIsClaiming(true);
-    try {
-      const { supabase } = await import('@/integrations/supabase/client');
-      let totalClaimed = 0, claimedCount = 0;
-      let firstError: unknown = null;
-      let failedCount = 0;
-      for (const investment of claimableInvestments) {
-        const { data, error } = await supabase.rpc('claim_investment_atomic' as any, { _investment_id: investment.id });
-        if (error) { firstError ??= error; failedCount++; continue; }
-        const res = data as any;
-        if (!res?.claimed) continue;
-        totalClaimed += Number(res.amount); claimedCount += 1;
-        if (Number(res.amount) > 0) await processReferralRabat(user.id, Number(res.amount));
-      }
-      await loadData();
-      if (claimedCount === 0) {
-        if (auto) return;
-        if (firstError) throw firstError;
-        toast({ title: 'Belum ada profit yang bisa diklaim', description: 'Jadwal klaim belum tiba atau siklus ini sudah diproses.' });
-        return;
-      }
-      if (!auto) setClaimed(true);
-      toast({ title: auto ? "🎉 Profit otomatis masuk!" : "🎉 Klaim Berhasil!", description: `Anda mendapatkan ${formatCurrency(totalClaimed)} dari ${claimedCount} produk` });
-      if (failedCount > 0) toast({ title: 'Sebagian klaim belum berhasil', description: `${failedCount} produk belum diproses. Saldo dari klaim berhasil sudah masuk; coba lagi untuk sisanya.`, variant: 'destructive' });
-      setTimeout(() => setClaimDialogOpen(false), 2200);
-    } catch (error) {
-      if (auto) return;
-      const friendly = userFriendlyError(error, "Klaim Profit");
-      toast({ title: friendly.title, description: friendly.description, variant: "destructive" });
-    } finally { setIsClaiming(false); }
-  };
-
-  const productList = products.filter(p => p.is_active).slice(0, 8);
-
-  const [downloadOpen, setDownloadOpen] = useState(false);
-  const [news, setNews] = useState<NewsItem[]>([]);
-  const [newsOpen, setNewsOpen] = useState<NewsItem | null>(null);
   useEffect(() => {
     supabase.from("news_articles").select("id,title,summary,body,image_url,published_at").eq("is_active", true).order("published_at", { ascending: false }).order("id").then(({ data }) => setNews((data ?? []) as NewsItem[]));
   }, []);
 
-  const numTint = ["text-success bg-success-light", "text-primary bg-secondary", "text-destructive bg-destructive/10"];
+  const loadData = async () => { await refreshProfile(); };
 
   return (
-    <div className="pb-8 px-3">
-      {/* BONUS NIGHT CARD */}
-      <section className="mt-4 rounded-2xl bg-[image:var(--gradient-primary)] p-4 text-primary-foreground shadow-elegant relative overflow-hidden">
-        <Gift className="absolute right-4 top-4 w-11 h-11 text-primary-glow" />
-        <p className="font-heading text-[12px] text-[hsl(var(--highlight))]">Bonus Malam · putaran harian</p>
-        <p className="font-heading text-[18px] leading-tight mt-1">Bonus spin tiap malam</p>
-        <p className="text-[12px] opacity-80 mt-1">Undian pukul 20:00 WIB · dalam <span className="font-heading text-[hsl(var(--highlight))] tabular-nums"><NightCountdown /></span></p>
-        <p className="font-heading text-[12px] mt-2 pr-16">Check-in · putar roda · kumpulkan bonus</p>
-      </section>
+    <div className="px-3 pb-8">
+      <button type="button" onClick={() => setCouponOpen(true)} className="relative mt-4 w-full overflow-hidden rounded-2xl bg-[image:var(--gradient-primary)] p-4 text-left text-primary-foreground shadow-elegant">
+        <Ticket className="absolute right-4 top-4 h-11 w-11 text-primary-glow" />
+        <p className="font-heading text-[12px] text-[hsl(var(--highlight))]">Kupon Malam · hadiah harian</p>
+        <p className="mt-1 font-heading text-[18px] leading-tight">Kode kupon setiap malam</p>
+        <p className="mt-1 text-[12px] opacity-80">Kupon baru pukul 20:00 WIB · dalam <span className="font-heading text-[hsl(var(--highlight))] tabular-nums"><NightCountdown /></span></p>
+        <p className="mt-2 pr-16 font-heading text-[12px]">Buka kupon · masukkan huruf · klaim bonus</p>
+      </button>
 
-      {/* ACTIVATE CARD */}
-      <section className="mt-3 rounded-2xl bg-[image:var(--gradient-primary)] p-4 text-primary-foreground relative overflow-hidden">
+      <section className="mt-3 rounded-2xl bg-[image:var(--gradient-primary)] p-4 text-primary-foreground">
         <div className="flex gap-3">
-          <Gift className="w-9 h-9 text-primary-foreground shrink-0" />
-          <div>
-            <p className="font-heading text-[16px]">Undang teman, raih bonus</p>
-            <p className="text-[12px] opacity-75">Dapatkan rabat harian setiap teman yang kamu undang aktif berinvestasi.</p>
-          </div>
+          <Share2 className="h-9 w-9 shrink-0 text-primary-foreground" />
+          <div><p className="font-heading text-[16px]">Undang teman, raih bonus</p><p className="text-[12px] opacity-75">Dapatkan rabat harian setiap teman yang kamu undang aktif berinvestasi.</p></div>
         </div>
-        <button onClick={() => navigate("/team")} className="mt-3 h-9 px-4 rounded-2xl bg-card text-primary font-heading text-[13px] inline-flex items-center gap-2">
-          <Share2 className="w-4 h-4" /> Undang sekarang
-        </button>
+        <button onClick={() => navigate("/team")} className="mt-3 inline-flex h-9 items-center gap-2 rounded-2xl bg-card px-4 font-heading text-[13px] text-primary"><Share2 className="h-4 w-4" /> Undang sekarang</button>
       </section>
 
-      {/* FUND ACTIONS */}
       <section aria-label="Aksi dana" className="mt-3 grid grid-cols-2 gap-2">
         <button onClick={() => setRechargeOpen(true)} className="flex h-12 items-center justify-center gap-2 rounded-xl bg-primary text-xs font-semibold text-primary-foreground shadow-card"><TrendingUp className="h-4 w-4" /> Isi saldo</button>
         <button onClick={() => setWithdrawOpen(true)} className="flex h-12 items-center justify-center gap-2 rounded-xl border border-primary/20 bg-card text-xs font-semibold text-primary shadow-card"><ArrowUpFromLine className="h-4 w-4" /> Tarik Dana</button>
       </section>
 
-      {/* CLAIM BANNER */}
-      {claimableInvestments.length > 0 && (
-        <button onClick={handleOpenClaimDialog} className="mt-3 w-full glass p-3 flex items-center gap-3 text-left">
-          <div className="w-10 h-10 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center shrink-0"><Coins className="w-5 h-5" /></div>
-          <div className="flex-1 min-w-0">
-            <p className="font-heading text-[13px] text-foreground">Klaim pendapatan hari ini</p>
-            <p className="text-[10px] text-muted-foreground">{claimableInvestments.length} produk siap diklaim</p>
-          </div>
-          <p className="font-heading text-[13px] text-primary break-all">+{formatCurrency(totalClaimable)}</p>
-        </button>
-      )}
-
-      {/* QUICK ACCESS */}
-      <div className="mt-5 flex items-center gap-2 mb-2.5">
-        <h2 className="font-heading text-[16px] text-foreground">Akses cepat</h2>
-        <span className="h-[3px] w-10 rounded-full bg-primary" />
-      </div>
+      <div className="mb-2.5 mt-5 flex items-center gap-2"><h2 className="font-heading text-[16px] text-foreground">Akses cepat</h2><span className="h-[3px] w-10 rounded-full bg-primary" /></div>
       <QuickActionGrid />
 
-      {/* NEWS */}
-      <div className="mt-6 flex items-center justify-between mb-2.5">
-        <div className="flex items-center gap-2">
-          <h2 className="font-heading text-[16px] text-foreground">Berita & pembaruan</h2>
-          <span className="h-[3px] w-10 rounded-full bg-primary" />
-        </div>
-      </div>
+      <div className="mb-2.5 mt-6 flex items-center gap-2"><h2 className="font-heading text-[16px] text-foreground">Berita & pembaruan</h2><span className="h-[3px] w-10 rounded-full bg-primary" /></div>
       {news.length === 0 ? (
-        <div className="glass p-6 text-center">
-          <Newspaper className="w-8 h-8 text-primary/50 mx-auto mb-2" />
-          <p className="text-[12px] text-foreground">Belum ada berita</p>
-        </div>
+        <div className="glass p-6 text-center"><Newspaper className="mx-auto mb-2 h-8 w-8 text-primary/50" /><p className="text-[12px] text-foreground">Belum ada berita</p></div>
       ) : (
         <div className="space-y-2.5">
-          {news.map((n, i) => (
-            <button key={n.id} onClick={() => setNewsOpen(n)} className="w-full rounded-2xl bg-card shadow-card p-2.5 flex items-center gap-3 text-left">
-              <div className="w-24 h-[72px] shrink-0 rounded-xl overflow-hidden bg-secondary flex items-center justify-center">
-                {n.image_url ? <img src={n.image_url} alt="" className="w-full h-full object-cover" loading="lazy" /> : <Newspaper className="w-7 h-7 text-primary/60" />}
+          {news.map((item, index) => (
+            <button key={item.id} onClick={() => setNewsOpen(item)} className="flex w-full items-center gap-3 rounded-2xl bg-card p-2.5 text-left shadow-card">
+              <div className="flex h-[72px] w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-secondary">{item.image_url ? <img src={item.image_url} alt="" className="h-full w-full object-cover" loading="lazy" /> : <Newspaper className="h-7 w-7 text-primary/60" />}</div>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-start gap-2"><span className="shrink-0 rounded-md bg-secondary px-1.5 py-0.5 font-heading text-[11px] text-primary">{String(index + 1).padStart(2, "0")}</span><p className="line-clamp-2 text-[13px] leading-snug text-foreground">{item.title}</p></div>
+                <p className="mt-1.5 flex items-center gap-1 text-[11px] text-muted-foreground"><Calendar className="h-3 w-3" />{new Date(item.published_at).toLocaleString("id-ID", { dateStyle: "short", timeStyle: "medium" })}</p>
               </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-start gap-2">
-                  <span className="text-[11px] font-heading px-1.5 py-0.5 rounded-md bg-secondary text-primary shrink-0">{String(i + 1).padStart(2, "0")}</span>
-                  <p className="text-[13px] text-foreground leading-snug line-clamp-2">{n.title}</p>
-                </div>
-                <p className="mt-1.5 text-[11px] text-muted-foreground flex items-center gap-1"><Calendar className="w-3 h-3" />{new Date(n.published_at).toLocaleString("id-ID", { dateStyle: "short", timeStyle: "medium" })}</p>
-              </div>
-              <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
+              <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
             </button>
           ))}
         </div>
       )}
 
-      <Dialog open={!!newsOpen} onOpenChange={(o) => !o && setNewsOpen(null)}>
+      <Dialog open={!!newsOpen} onOpenChange={(open) => !open && setNewsOpen(null)}>
         <DialogContent>
           <div className="modal-heading"><DialogTitle>{newsOpen?.title}</DialogTitle></div>
-          <div className="modal-section space-y-3">
-            {newsOpen?.image_url && <img src={newsOpen.image_url} alt="" className="w-full rounded-lg" />}
-            <p className="text-[13px] text-foreground whitespace-pre-line">{newsOpen?.body || newsOpen?.summary}</p>
-          </div>
+          <div className="modal-section space-y-3">{newsOpen?.image_url && <img src={newsOpen.image_url} alt="" className="w-full rounded-lg" />}<p className="whitespace-pre-line text-[13px] text-foreground">{newsOpen?.body || newsOpen?.summary}</p></div>
         </DialogContent>
       </Dialog>
-      <DownloadAppDialog open={downloadOpen} onOpenChange={setDownloadOpen} />
 
-      {/* Dialogs */}
       <RechargeDialog open={rechargeOpen} onOpenChange={setRechargeOpen} onSuccess={loadData} />
-      <WithdrawDialog open={withdrawOpen} onOpenChange={setWithdrawOpen} balance={balance} onSuccess={loadData} />
+      <WithdrawDialog open={withdrawOpen} onOpenChange={setWithdrawOpen} balance={profile?.balance || 0} onSuccess={loadData} />
       <DailyCheckinDialog open={checkinOpen} onOpenChange={setCheckinOpen} onSuccess={loadData} />
       <SpinWheelDialog open={spinOpen} onOpenChange={setSpinOpen} onSuccess={loadData} />
       <CouponDialog open={couponOpen} onOpenChange={setCouponOpen} onSuccess={loadData} prefillCode={couponPrefill} />
-      <InvestDialog open={investOpen} onOpenChange={setInvestOpen} product={selectedProduct} balance={balance} onSuccess={loadData} />
-      <ProductDetailDialog open={detailOpen} onOpenChange={setDetailOpen} product={selectedProduct} userName={profile?.name} onInvest={handleInvestFromDetail} />
-
-      <Dialog open={claimDialogOpen} onOpenChange={setClaimDialogOpen}>
-        <DialogContent className="max-w-md p-0 gap-0 overflow-hidden shadow-2xl">
-          <div className="modal-heading">
-            <div className="relative">
-              <p className="text-[9px] uppercase tracking-[0.32em] text-primary/70 font-semibold">Pendapatan</p>
-              <h2 className="text-lg font-heading font-bold mt-0.5">
-                {claimed ? "Klaim Berhasil" : "Klaim Pendapatan"}
-              </h2>
-              <p className="text-[10px] text-primary/70 mt-0.5">
-                {claimableInvestments.length} produk investasi aktif
-              </p>
-            </div>
-          </div>
-
-          <div className="bg-card px-5 pt-6 pb-6 mt-0 relative">
-            <div className="text-center space-y-3">
-              <div className="w-20 h-20 mx-auto rounded-lg bg-secondary flex items-center justify-center shadow-none">
-                {claimed ? <PartyPopper className="w-10 h-10 text-primary" /> : <Gift className="w-10 h-10 text-primary" />}
-              </div>
-              <p className="text-[11px] text-muted-foreground">
-                {claimed ? "Dana masuk ke saldo kamu" : "Total pendapatan siap diklaim"}
-              </p>
-              <p className="text-2xl font-heading font-bold text-primary break-all">
-                {claimed ? "+" : ""}{formatCurrency(totalClaimable)}
-              </p>
-            </div>
-
-            <div className="mt-5">
-              {claimed ? (
-                <Button onClick={() => setClaimDialogOpen(false)} variant="outline" className="w-full h-11 rounded-lg text-sm font-semibold">
-                  Tutup
-                </Button>
-              ) : (
-                <Button
-                  onClick={() => handleClaimAll()}
-                  disabled={isClaiming}
-                  className="w-full h-11 text-sm font-semibold rounded-lg bg-secondary text-primary hover:opacity-95 shadow-none"
-                >
-                  <Coins className="w-4 h-4 mr-2" />
-                  {isClaiming ? "Memproses..." : "Klaim Sekarang"}
-                </Button>
-              )}
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 };

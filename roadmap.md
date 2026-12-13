@@ -13,11 +13,9 @@
 - [x] Mirror Home and Profile through one shared nine-item menu.
 - [x] Exercise revised screens and reward rules, then save changes.
 - [ ] Update 10 rahasia pembayaran (Inipay, MitePay, PayLabs) — ditunda atas permintaan pengguna; buka form aman kapan pun diminta.
-
 - [x] Otomatiskan jenis penarikan dan pastikan semua isinya dapat digulir.
 - [x] Ganti total Tentang Kami di menu akun dan halaman informasi.
 - [x] Tambahkan pemberian tiket roda hadiah melalui admin dan verifikasi aksesnya.
-
 - [x] Pasang logo kiriman pengguna di aplikasi dan ikon situs.
 - [x] Pulihkan akses tambah rekening di Profil dan penarikan, lalu uji penyimpanannya.
 - [x] Rancang ulang formulir rekening/e-wallet serta susunan Isi Saldo dan Tarik Dana.
@@ -27,14 +25,18 @@
 - [x] Uji alur utama, gulir modal, tampilan mobile/desktop, dan dua tema.
 - [x] Ganti confetti dengan ledakan dan serpihan jatuh yang lebih meriah.
 - [x] Tampilkan kolom nominal Isi Saldo meskipun pembayaran sedang maintenance.
-
 - [x] Pasang materi perusahaan dan tiga foto BWOO pada Tentang Kami.
 - [x] Kecilkan akses cepat, ganti kartu saldo tanpa menghapus Isi Saldo/Tarik, dan warnai navigasi.
 - [x] Kecilkan teks login/daftar dan rombak Aset/Produk tanpa riwayat transaksi Aset.
 - [x] Pulihkan pilihan pajak penarikan, validasi rentang, dan uji semua revisi.
 - [x] Hapus saldo dan VIP dari Beranda, sisakan tombol Isi Saldo/Tarik Dana.
 - [x] Rombak susunan halaman Aset dan periksa dua tema serta layar kecil.
-
 - [x] Perbarui kategori dan formulir produk admin.
 - [x] Terapkan pajak otomatis 12% / 10% / 8% dan kode kupon huruf.
 - [x] Perbarui papan hadiah, kartu biru Beranda, navigasi terang, dan uji revisi (akun uji serta data simulasi, tanpa transaksi nyata).
+- [x] Ganti seluruh copywriting limbah pada landing page dengan materi BWOO.
+- [x] Rombak total desain konfirmasi pembelian tanpa mengubah aturan transaksi.
+- [x] Tampilkan sisa masa sewa produk milik pengguna dalam hari setelah pembelian.
+- [x] Proses profit otomatis, hapus kontrol klaim, dan aktifkan jadwal setiap jam.
+- [x] Ganti kartu Beranda menjadi kode kupon pukul 20:00 dan luruskan ikon Aset kosong.
+- [x] Jalankan tes aturan masa sewa, verifikasi browser, dan uji kredit profit nyata pada akun uji.
