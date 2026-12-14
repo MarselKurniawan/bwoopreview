@@ -13,7 +13,7 @@ import { userFriendlyError } from "@/lib/utils";
 import { RotateCw, ArrowLeft, ArrowRight, Eye, EyeOff, Gift, Loader2, Lock, Phone, ShieldCheck, TrendingUp, Users } from "@/lib/icons";
 import { z } from "zod";
 import brandLogo from "@/assets/bwoo-logo-blue.png.asset.json";
-import authHero from "@/assets/apptronik-1.jpeg";
+import authHero from "@/assets/bwoo-exhibition-booth.png.asset.json";
 
 const phoneSchema = z
   .string()
@@ -163,7 +163,7 @@ const Auth = () => {
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-background">
-      <img src={authHero} alt="Robot BWOO" className="absolute inset-0 h-full w-full object-cover object-center" />
+      <img src={authHero.url} alt="" className="absolute inset-0 h-full w-full object-cover object-center" />
       <div className="absolute inset-0 bg-gradient-to-b from-primary/75 via-background/35 to-background" />
       <div className="absolute inset-x-0 top-0 h-[420px] bg-gradient-to-r from-background/75 via-background/20 to-transparent" />
 

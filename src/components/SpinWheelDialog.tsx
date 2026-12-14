@@ -9,7 +9,7 @@ import { Gift, Loader2, RotateCw, Sparkles, Ticket } from "@/lib/icons";
 import ConfettiBurst from "@/components/ConfettiBurst";
 
 interface Props { open: boolean; onOpenChange: (open: boolean) => void; onSuccess: () => void; }
-interface Reward { id: string; label: string; amount: number; fill: string; }
+interface Reward { id: string; label: string; amount: number; fill: string; image_url: string | null; is_physical: boolean; }
 
 const SpinWheelDialog = ({ open, onOpenChange, onSuccess }: Props) => {
   const { user } = useAuth();
@@ -40,7 +40,7 @@ const SpinWheelDialog = ({ open, onOpenChange, onSuccess }: Props) => {
     setError(false);
     try {
       const [{ data, error }] = await Promise.all([
-        supabase.from("spin_rewards").select("id,label,amount,fill").eq("is_active", true).gte("amount", 0).order("sort_order").order("id"),
+        supabase.from("spin_rewards").select("id,label,amount,fill,image_url,is_physical").eq("is_active", true).gte("amount", 0).order("sort_order").order("id"),
         loadTickets(),
       ]);
       if (error) throw error;
@@ -67,11 +67,19 @@ const SpinWheelDialog = ({ open, onOpenChange, onSuccess }: Props) => {
       if (error) throw error;
       const outcome = data as { reward_id: string; label: string; amount: number };
       const index = rewards.findIndex((reward) => reward.id === outcome.reward_id);
+      const matchedReward = rewards[index];
       const delay = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 4200;
       timer.current = setTimeout(async () => {
         if (chase.current) clearInterval(chase.current);
         setActiveTile(index);
-        setResult({ id: outcome.reward_id, label: outcome.label, amount: Number(outcome.amount), fill: "" });
+        setResult({
+          id: outcome.reward_id,
+          label: outcome.label,
+          amount: Number(outcome.amount),
+          fill: matchedReward?.fill ?? "",
+          image_url: matchedReward?.image_url ?? null,
+          is_physical: matchedReward?.is_physical ?? Number(outcome.amount) === 0,
+        });
         setSpinning(false);
         busy.current = false;
         onSuccess();
@@ -115,10 +123,10 @@ const SpinWheelDialog = ({ open, onOpenChange, onSuccess }: Props) => {
           <section className="relative overflow-hidden bg-[image:var(--gradient-night)] px-5 py-6 text-center text-primary-foreground" aria-live="polite">
             <Sparkles className="absolute left-6 top-5 h-5 w-5 text-primary-glow" />
             <Sparkles className="absolute bottom-5 right-6 h-4 w-4 text-primary-glow" />
-            <Gift className="mx-auto h-9 w-9 text-primary-glow" />
+            {result.image_url ? <img src={result.image_url} alt={`Hadiah ${result.label}`} className="prize-result-photo" /> : <Gift className="mx-auto h-9 w-9 text-primary-glow" />}
             <p className="mt-2 text-[10px] uppercase tracking-[0.2em] text-primary-foreground/60">Kamu mendapatkan</p>
             <p className="mt-2 break-words font-heading text-3xl">{result.amount > 0 ? formatCurrency(result.amount) : result.label}</p>
-            <p className="mt-2 text-[11px] text-primary-foreground/70">{result.amount === 0 ? "Hubungi admin untuk klaim hadiah." : "Hadiah sudah dikreditkan ke akunmu."}</p>
+            <p className="mt-2 text-[11px] text-primary-foreground/70">{result.is_physical ? "Hadiah fisikmu tercatat. Hubungi admin untuk proses klaim." : result.amount === 0 ? "Hubungi admin untuk klaim hadiah." : "Hadiah sudah dikreditkan ke akunmu."}</p>
           </section>
         )}
 
@@ -136,7 +144,7 @@ const SpinWheelDialog = ({ open, onOpenChange, onSuccess }: Props) => {
                 {boardSlots.map((slot, index) => {
                   const reward = rewards[index % rewards.length];
                   return <div key={index} data-tone={index % 3} data-active={activeTile === index} className="prize-tile" style={{ gridRow: slot.row, gridColumn: slot.col }}>
-                    <Gift weight="fill" className="prize-gift h-8 w-8" />
+                    {reward.image_url ? <img src={reward.image_url} alt="" className="prize-photo" /> : <Gift weight="fill" className="prize-gift h-8 w-8" />}
                     <span className="mt-1 break-words text-center text-[9px] font-bold leading-tight">{reward.amount > 0 ? formatCurrency(reward.amount) : reward.label}</span>
                   </div>;
                 })}

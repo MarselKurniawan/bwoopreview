@@ -72,6 +72,7 @@ import AnnouncementDialog from "@/components/admin/AnnouncementDialog";
 import QrisSettingsDialog from "@/components/admin/QrisSettingsDialog";
 import GatewayBalanceCard, { type GatewaySettlement } from "@/components/admin/GatewayBalanceCard";
 import { isCreditTransaction } from '@/lib/transactionDirection';
+import { isSupportedVipLevel, VIP_LEVELS, VIP_MAX_LEVEL } from "@/lib/vipLevels";
 
 interface PendingTx extends Transaction {
   userName?: string;
@@ -189,10 +190,12 @@ const Admin = () => {
     setCoupons(couponData);
     setVipSettings(vipData);
     setEditingVip(
-      vipData
-        .slice()
-        .sort((a, b) => a.vip_level - b.vip_level)
-        .map(v => ({ level: v.vip_level, title: v.title ?? '', members: Number(v.required_members || 0), deposit: Number(v.required_deposit || 0) }))
+      vipData.length > 0
+        ? vipData
+          .slice()
+          .sort((a, b) => a.vip_level - b.vip_level)
+          .map(v => ({ level: v.vip_level, title: v.title ?? '', members: Number(v.required_members || 0), deposit: Number(v.required_deposit || 0) }))
+        : VIP_LEVELS.map(level => ({ level, title: defaultVipTitle(level), members: 0, deposit: 0 }))
     );
 
     } catch {
@@ -247,8 +250,8 @@ const Admin = () => {
 
   const handleAddVipLevel = async () => {
     const lvl = parseInt(newVipLevel);
-    if (isNaN(lvl) || lvl < 0) {
-      toast({ title: "Level VIP Tidak Valid", description: "Masukkan angka level VIP yang benar", variant: "destructive" });
+    if (!isSupportedVipLevel(lvl)) {
+      toast({ title: "Level VIP Tidak Valid", description: `Pilih level bulat dari VIP 0 sampai VIP ${VIP_MAX_LEVEL}.`, variant: "destructive" });
       return;
     }
     if (editingVip.some(v => v.level === lvl)) {
@@ -764,7 +767,7 @@ const Admin = () => {
           </DialogHeader>
           <div className="flex-1 min-h-0 overflow-y-auto px-6 py-3 space-y-3">
             <p className="text-[11px] text-muted-foreground">
-              Member <b>otomatis naik level</b> saat jumlah tim A+B+C dan total deposit pribadinya memenuhi syarat. Isi 0 di kedua kolom agar level tidak dipakai otomatis. Level hanya naik otomatis, tidak turun.
+              Tersedia <b>VIP 0 sampai VIP 10</b>. Member otomatis naik saat jumlah tim A+B+C dan total deposit pribadinya memenuhi syarat, termasuk saat membuka web. Isi 0 di kedua kolom agar level tidak dipakai otomatis. Level tidak turun otomatis.
             </p>
 
             {editingVip.map((cfg, idx) => (
@@ -816,6 +819,7 @@ const Admin = () => {
                 <Input
                   type="number"
                   min={0}
+                  max={VIP_MAX_LEVEL}
                   placeholder="Lv"
                   value={newVipLevel}
                   onChange={(e) => setNewVipLevel(e.target.value)}

@@ -1,5 +1,13 @@
 {
   "version": "7",
   "dialect": "postgresql",
-  "entries": []
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797223304583,
+      "tag": "0000_seed_vip_zero_through_ten",
+      "breakpoints": true
+    }
+  ]
 }

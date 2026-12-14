@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { defaultVipTitle } from "@/lib/database";
+import { VIP_LEVELS } from "@/lib/vipLevels";
 
 type TitlesMap = Record<number, string>;
 
@@ -13,22 +14,22 @@ const fetchTitles = async () => {
     .from("vip_settings")
     .select("vip_level, title")
     .order("vip_level", { ascending: true });
-  const map: TitlesMap = {};
-  const levels: number[] = [];
+  const map: TitlesMap = Object.fromEntries(VIP_LEVELS.map((level) => [level, defaultVipTitle(level)]));
   (data || []).forEach((r: any) => {
-    map[r.vip_level] = (r.title && String(r.title).trim()) || defaultVipTitle(r.vip_level);
-    levels.push(r.vip_level);
+    if (VIP_LEVELS.includes(r.vip_level)) {
+      map[r.vip_level] = (r.title && String(r.title).trim()) || defaultVipTitle(r.vip_level);
+    }
   });
   cache = map;
-  levelsCache = levels;
-  listeners.forEach((l) => l(map, levels));
+  levelsCache = VIP_LEVELS;
+  listeners.forEach((listener) => listener(map, VIP_LEVELS));
 };
 
 export const refreshVipTitles = () => fetchTitles();
 
 export const useVipTitles = () => {
   const [titles, setTitles] = useState<TitlesMap>(cache || {});
-  const [levels, setLevels] = useState<number[]>(levelsCache || []);
+  const [levels, setLevels] = useState<number[]>(levelsCache || VIP_LEVELS);
 
   useEffect(() => {
     const cb = (m: TitlesMap, l: number[]) => { setTitles(m); setLevels(l); };
