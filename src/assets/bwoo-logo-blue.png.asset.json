@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "be27a746-631c-431e-a705-f3f4f82a0b08",
-  "project_id": "9fd813aa-e599-4655-98bf-c1798dc2d71b",
-  "url": "/__l5e/assets-v1/be27a746-631c-431e-a705-f3f4f82a0b08/bwoo-logo-blue.png",
-  "r2_key": "a/v1/9fd813aa-e599-4655-98bf-c1798dc2d71b/be27a746-631c-431e-a705-f3f4f82a0b08/bwoo-logo-blue.png",
-  "original_filename": "bwoo-logo-blue.png",
-  "size": 21115,
   "content_type": "image/png",
-  "created_at": "2026-12-14T03:22:53Z"
+  "created_at": "2026-12-14T03:22:53Z",
+  "original_filename": "bwoo-logo-blue.png",
+  "project_id": "a55cc5dd-25ab-4b71-a3d9-eb905b157b77",
+  "r2_key": "a/v1/a55cc5dd-25ab-4b71-a3d9-eb905b157b77/be27a746-631c-431e-a705-f3f4f82a0b08/bwoo-logo-blue.png",
+  "size": 21115,
+  "url": "/__l5e/assets-v1/be27a746-631c-431e-a705-f3f4f82a0b08/bwoo-logo-blue.png",
+  "version": 1
 }
