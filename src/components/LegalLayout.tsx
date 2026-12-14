@@ -1,6 +1,6 @@
 import { Link, NavLink } from "react-router-dom";
 import { ArrowLeft, Headphones, ShieldCheck, FileText } from "@/lib/icons";
-import appLogo from "@/assets/bwoo-wordmark.png.asset.json";
+import appLogo from "@/assets/bwoo-logo-blue.png.asset.json";
 
 interface LegalLayoutProps {
   title: string;

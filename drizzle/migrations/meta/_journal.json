@@ -15,6 +15,13 @@
       "when": 1796883989920,
       "tag": "0001_admin_grant_spin_tickets",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797218601519,
+      "tag": "0002_auto_vip_levels_and_physical_prizes",
+      "breakpoints": true
     }
   ]
 }

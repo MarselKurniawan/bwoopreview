@@ -12,7 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { userFriendlyError } from "@/lib/utils";
 import { RotateCw, ArrowLeft, ArrowRight, Eye, EyeOff, Gift, Loader2, Lock, Phone, ShieldCheck, TrendingUp, Users } from "@/lib/icons";
 import { z } from "zod";
-import brandLogo from "@/assets/bwoo-wordmark.png.asset.json";
+import brandLogo from "@/assets/bwoo-logo-blue.png.asset.json";
 import authHero from "@/assets/apptronik-1.jpeg";
 
 const phoneSchema = z

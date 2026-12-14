@@ -557,7 +557,9 @@ export type Database = {
           created_at: string
           fill: string
           id: string
+          image_url: string | null
           is_active: boolean
+          is_physical: boolean
           label: string
           sort_order: number
           weight: number
@@ -568,7 +570,9 @@ export type Database = {
           created_at?: string
           fill?: string
           id?: string
+          image_url?: string | null
           is_active?: boolean
+          is_physical?: boolean
           label: string
           sort_order?: number
           weight?: number
@@ -578,7 +582,9 @@ export type Database = {
           created_at?: string
           fill?: string
           id?: string
+          image_url?: string | null
           is_active?: boolean
+          is_physical?: boolean
           label?: string
           sort_order?: number
           weight?: number
@@ -737,6 +743,10 @@ export type Database = {
         Args: { _quantity: number; _request_id: string; _user_id: string }
         Returns: Json
       }
+      admin_sync_all_vip_levels: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       admin_transaction_page: {
         Args: { p_filter?: string; p_page?: number; p_page_size?: number }
         Returns: Json
@@ -748,6 +758,10 @@ export type Database = {
       cleanup_expired_otps: {
         Args: Record<PropertyKey, never>
         Returns: undefined
+      }
+      compute_vip_level: {
+        Args: { _recharge?: number; _user_id: string }
+        Returns: number
       }
       create_notification: {
         Args: {
@@ -835,6 +849,7 @@ export type Database = {
         Returns: boolean
       }
       spin_lucky_wheel: { Args: { _ticket_id: string }; Returns: Json }
+      sync_my_vip_level: { Args: Record<PropertyKey, never>; Returns: number }
       validate_referral_code: { Args: { _code: string }; Returns: boolean }
     }
     Enums: {

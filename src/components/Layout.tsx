@@ -4,7 +4,7 @@ import { Home, LayoutGrid, Gem, Users, UserRound } from "@/lib/icons";
 import { useAuth } from "@/hooks/useAuth";
 import { useTheme } from "@/hooks/useTheme";
 import { Moon, Sun } from "@/lib/icons";
-import brandLogo from "@/assets/bwoo-wordmark.png.asset.json";
+import brandLogo from "@/assets/bwoo-logo-blue.png.asset.json";
 import { cn } from "@/lib/utils";
 import AnnouncementModal from "@/components/AnnouncementModal";
 import { useAutoProfit } from "@/hooks/useAutoProfit";

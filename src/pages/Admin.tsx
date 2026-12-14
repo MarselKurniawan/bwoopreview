@@ -98,7 +98,7 @@ const Admin = () => {
   const [qrisDialogOpen, setQrisDialogOpen] = useState(false);
   const [coupons, setCoupons] = useState<Coupon[]>([]);
   const [vipSettings, setVipSettings] = useState<VipSetting[]>([]);
-  const [editingVip, setEditingVip] = useState<Array<{ level: number; title: string; isNew?: boolean }>>([]);
+  const [editingVip, setEditingVip] = useState<Array<{ level: number; title: string; members: number; deposit: number; isNew?: boolean }>>([]);
   const [newVipLevel, setNewVipLevel] = useState<string>("");
   const [newVipTitle, setNewVipTitle] = useState<string>("");
 
@@ -192,7 +192,7 @@ const Admin = () => {
       vipData
         .slice()
         .sort((a, b) => a.vip_level - b.vip_level)
-        .map(v => ({ level: v.vip_level, title: v.title ?? '' }))
+        .map(v => ({ level: v.vip_level, title: v.title ?? '', members: Number(v.required_members || 0), deposit: Number(v.required_deposit || 0) }))
     );
 
     } catch {
@@ -231,11 +231,12 @@ const Admin = () => {
     setIsLoading('vip');
     let success = true;
     for (const cfg of editingVip) {
-      const result = await updateVipSetting(cfg.level, 0, 0, cfg.title?.trim() || null);
+      const result = await updateVipSetting(cfg.level, Math.max(0, Math.floor(cfg.members || 0)), Math.max(0, cfg.deposit || 0), cfg.title?.trim() || null);
       if (!result) success = false;
     }
     if (success) {
-      toast({ title: "Tingkatan VIP Disimpan", description: "Nama tingkatan berhasil diperbarui" });
+      const { data: upgraded } = await supabase.rpc('admin_sync_all_vip_levels');
+      toast({ title: "Tingkatan VIP Disimpan", description: `Syarat tersimpan. ${upgraded ?? 0} member otomatis naik level.` });
     } else {
       toast({ title: "Gagal Simpan Tingkatan", description: "Beberapa tingkatan tidak dapat disimpan", variant: "destructive" });
     }
@@ -763,7 +764,7 @@ const Admin = () => {
           </DialogHeader>
           <div className="flex-1 min-h-0 overflow-y-auto px-6 py-3 space-y-3">
             <p className="text-[11px] text-muted-foreground">
-              Naik VIP dilakukan <b>manual per user</b> dari menu Manage Users. Di sini Anda hanya mengatur <b>nama tingkatan</b> dan bisa menambah level baru sesuka hati.
+              Member <b>otomatis naik level</b> saat jumlah tim A+B+C dan total deposit pribadinya memenuhi syarat. Isi 0 di kedua kolom agar level tidak dipakai otomatis. Level hanya naik otomatis, tidak turun.
             </p>
 
             {editingVip.map((cfg, idx) => (
@@ -794,6 +795,18 @@ const Admin = () => {
                     className="h-8 text-sm"
                   />
                 </div>
+                {cfg.level !== 0 && (
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <Label className="text-[10px] text-muted-foreground">Jumlah tim A+B+C</Label>
+                      <Input type="number" min={0} aria-label={`Jumlah tim VIP ${cfg.level}`} value={cfg.members} onChange={(e) => { const val = Number(e.target.value) || 0; setEditingVip(prev => prev.map((v, i) => i === idx ? { ...v, members: val } : v)); }} className="h-8 text-sm" />
+                    </div>
+                    <div>
+                      <Label className="text-[10px] text-muted-foreground">Min. deposit (Rp)</Label>
+                      <Input type="number" min={0} aria-label={`Minimal deposit VIP ${cfg.level}`} value={cfg.deposit} onChange={(e) => { const val = Number(e.target.value) || 0; setEditingVip(prev => prev.map((v, i) => i === idx ? { ...v, deposit: val } : v)); }} className="h-8 text-sm" />
+                    </div>
+                  </div>
+                )}
               </div>
             ))}
 

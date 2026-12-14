@@ -1,5 +1,5 @@
 import { Watch, BatteryCharging, Earbuds, Speaker, Globe2, ShieldCheck } from "@/lib/icons";
-import brandLogo from "@/assets/bwoo-wordmark.png.asset.json";
+import brandLogo from "@/assets/bwoo-logo-blue.png.asset.json";
 import teamPhoto from "@/assets/bwoo-exhibition-team.png.asset.json";
 import displayPhoto from "@/assets/bwoo-product-display.png.asset.json";
 import boothPhoto from "@/assets/bwoo-exhibition-booth.png.asset.json";

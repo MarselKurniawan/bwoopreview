@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowUpRight, Zap, Users, ShieldCheck, Moon, Sun, Globe } from "@/lib/icons";
 import { useTheme } from "@/hooks/useTheme";
 import { useAuth } from "@/hooks/useAuth";
-import brandLogo from "@/assets/bwoo-wordmark.png.asset.json";
+import brandLogo from "@/assets/bwoo-logo-blue.png.asset.json";
 import boothPhoto from "@/assets/bwoo-exhibition-booth.png.asset.json";
 import teamPhoto from "@/assets/bwoo-exhibition-team.png.asset.json";
 import displayPhoto from "@/assets/bwoo-product-display.png.asset.json";
