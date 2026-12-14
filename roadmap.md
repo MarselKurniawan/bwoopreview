@@ -40,7 +40,7 @@
 - [x] Proses profit otomatis, hapus kontrol klaim, dan aktifkan jadwal setiap jam.
 - [x] Ganti kartu Beranda menjadi kode kupon pukul 20:00 dan luruskan ikon Aset kosong.
 - [x] Jalankan tes aturan masa sewa, verifikasi browser, dan uji kredit profit nyata pada akun uji.
-- [ ] Ganti latar robot halaman login/daftar dengan foto BWOO.
-- [ ] Lengkapi upload foto hadiah fisik di admin dan tampilkan foto pada papan serta hasil undian.
-- [ ] Sediakan VIP 0–VIP 10 dan sinkronkan kenaikan level saat member membuka web.
-- [ ] Uji aturan VIP, alur admin hadiah fisik, tampilan autentikasi, dan simpan perubahan.
+- [x] Ganti latar robot halaman login/daftar dengan foto BWOO.
+- [x] Lengkapi upload foto hadiah fisik di admin dan tampilkan foto pada papan serta hasil undian.
+- [x] Sediakan VIP 0–VIP 10 dan sinkronkan kenaikan level saat member membuka web.
+- [x] Uji aturan VIP, alur admin hadiah fisik, tampilan autentikasi, dan simpan perubahan.

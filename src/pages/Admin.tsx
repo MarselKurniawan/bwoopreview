@@ -763,7 +763,7 @@ const Admin = () => {
       <Dialog open={vipDialogOpen} onOpenChange={setVipDialogOpen}>
         <DialogContent className="w-[95vw] max-w-md max-h-[85vh] flex flex-col p-0">
           <DialogHeader className="px-6 pt-6 pb-2">
-            <DialogTitle className="flex items-center gap-2"><Crown className="w-5 h-5 text-secondary" />Setting VIP Level</DialogTitle>
+            <DialogTitle className="flex items-center gap-2"><Crown className="w-5 h-5 text-primary" />Setting VIP Level</DialogTitle>
           </DialogHeader>
           <div className="flex-1 min-h-0 overflow-y-auto px-6 py-3 space-y-3">
             <p className="text-[11px] text-muted-foreground">
@@ -773,7 +773,7 @@ const Admin = () => {
             {editingVip.map((cfg, idx) => (
               <div key={cfg.level} className="p-3 rounded-lg bg-muted/50 space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <Badge className="bg-secondary/20 text-secondary border-0 font-bold shrink-0">VIP {cfg.level}</Badge>
+                  <Badge className="border-0 bg-secondary font-bold text-secondary-foreground shrink-0">VIP {cfg.level}</Badge>
                   {cfg.level !== 0 && (
                     <Button
                       variant="ghost"
