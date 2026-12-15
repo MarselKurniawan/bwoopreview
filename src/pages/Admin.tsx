@@ -73,6 +73,7 @@ import QrisSettingsDialog from "@/components/admin/QrisSettingsDialog";
 import GatewayBalanceCard, { type GatewaySettlement } from "@/components/admin/GatewayBalanceCard";
 import { isCreditTransaction } from '@/lib/transactionDirection';
 import { isSupportedVipLevel, VIP_LEVELS, VIP_MAX_LEVEL } from "@/lib/vipLevels";
+import { getSpinRewardDetails } from "@/lib/spinRewardRules";
 
 interface PendingTx extends Transaction {
   userName?: string;
@@ -312,7 +313,15 @@ const Admin = () => {
   const handleApprove = async (tx: PendingTx) => {
     setIsLoading(tx.id);
     try {
-      if (tx.type === 'withdraw') {
+      if (tx.type === 'spin_reward' && getSpinRewardDetails(tx).isPhysical) {
+        const { data, error } = await supabase.rpc('admin_claim_physical_prize', { _transaction_id: tx.id });
+        if (error) throw error;
+        const result = data as { already_claimed?: boolean } | null;
+        toast({
+          title: result?.already_claimed ? "Hadiah sudah diklaim" : "Klaim fisik diselesaikan",
+          description: result?.already_claimed ? "Riwayat ini sudah diselesaikan sebelumnya." : "Status penerimaan hadiah sudah diperbarui untuk member.",
+        });
+      } else if (tx.type === 'withdraw') {
         // Gateway belum punya API disbursement — transfer dilakukan manual oleh admin.
         const meta = (tx as any).payment_metadata || {};
         await updateTransactionStatus(tx.id, "success");
@@ -458,6 +467,7 @@ const Admin = () => {
             data.map((tx) => {
               const meta = (tx as any).payment_metadata || {};
               const isWd = tx.type === "withdraw";
+              const isPhysicalClaim = tx.type === "spin_reward" && getSpinRewardDetails(tx).isPhysical;
               const bankLabel = meta.bank_label || meta.bank_code || "-";
               return (
               <TableRow key={tx.id} className="hover:bg-muted/20">
@@ -497,7 +507,12 @@ const Admin = () => {
                     {tx.status === "pending" && (tx.type === "recharge" || tx.type === "deposit") && (
                       <p className="text-[10px] text-muted-foreground text-center">Otomatis</p>
                     )}
-                    {tx.status === "pending" && tx.type !== "recharge" && tx.type !== "deposit" && (
+                    {tx.status === "pending" && isPhysicalClaim && (
+                      <Button size="sm" className="h-6 px-2 text-[10px]" onClick={() => handleApprove(tx)} disabled={isLoading === tx.id}>
+                        <CheckCircle className="w-3 h-3 mr-0.5" />Klaim
+                      </Button>
+                    )}
+                    {tx.status === "pending" && !isPhysicalClaim && tx.type !== "recharge" && tx.type !== "deposit" && (
                       <div className="flex gap-1 justify-center">
                         <Button size="sm" className="h-6 px-2 text-[10px] bg-success hover:bg-success/90" onClick={() => handleApprove(tx)} disabled={isLoading === tx.id}>
                           <CheckCircle className="w-3 h-3 mr-0.5" />OK

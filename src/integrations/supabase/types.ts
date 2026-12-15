@@ -733,6 +733,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      admin_claim_physical_prize: {
+        Args: { _transaction_id: string }
+        Returns: Json
+      }
       admin_dashboard_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_delete_investment: {
         Args: { _investment_id: string }

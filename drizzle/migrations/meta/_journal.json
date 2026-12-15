@@ -15,6 +15,13 @@
       "when": 1797223620368,
       "tag": "0001_allow_admin_reward_photo_cleanup",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797320929730,
+      "tag": "0002_physical_prize_claim_workflow",
+      "breakpoints": true
     }
   ]
 }

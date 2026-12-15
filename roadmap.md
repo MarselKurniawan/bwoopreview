@@ -44,3 +44,6 @@
 - [x] Lengkapi upload foto hadiah fisik di admin dan tampilkan foto pada papan serta hasil undian.
 - [x] Sediakan VIP 0–VIP 10 dan sinkronkan kenaikan level saat member membuka web.
 - [x] Uji aturan VIP, alur admin hadiah fisik, tampilan autentikasi, dan simpan perubahan.
+- [x] Perbaiki gulir pengaturan papan dan tambahkan pilihan jenis hadiah saldo/fisik sebelum mengisi.
+- [x] Catat hadiah fisik sebagai riwayat menunggu klaim, sedangkan hadiah saldo langsung masuk.
+- [x] Sediakan riwayat klaim bagi member dan tindakan penyelesaian bagi admin, lalu uji alurnya.
