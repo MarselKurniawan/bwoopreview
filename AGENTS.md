@@ -23,4 +23,4 @@
 
 - Reuse ProductCard for available, VIP-locked and coming-soon catalog entries; keep red styling conditional on stored promotional fields. Owned products show remaining rental days derived from the investment start and validity.
 - Run due daily profit through auto-claim-profits on authenticated app entry and the hourly schedule; never reintroduce manual claim buttons or separate client-side balance/rebate writes.
-- Purchase confirmation uses compact receipt rows and duotone icons without changing transaction rules.
+- Purchase confirmation uses a rich branded header, compact product and profit panels, and duotone icons without changing transaction rules.

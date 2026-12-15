@@ -7,7 +7,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { userFriendlyError } from "@/lib/utils";
 import { CheckCircle2, Minus, Plus, Lock, Zap } from "@/lib/icons";
 import { Input } from "@/components/ui/input";
-import { Receipt, Lightning, SquaresFour } from "@phosphor-icons/react";
+import { Receipt, Lightning, SquaresFour, CalendarBlank, TrendUp, Wallet, ArrowRight } from "@phosphor-icons/react";
 import { useVipTitles } from "@/hooks/useVipTitles";
 
 interface InvestDialogProps {
@@ -139,7 +139,7 @@ const InvestDialog = ({ open, onOpenChange, product, balance, onSuccess }: Inves
 
   return (
     <Dialog open={open} onOpenChange={(nextOpen) => { if (!isLoading) { setSuccess(false); setQuantity(1); onOpenChange(nextOpen); } }}>
-      <DialogContent className="modal-shell max-h-[92dvh] w-[95vw] gap-0 overflow-y-auto overscroll-contain p-0 sm:max-w-md">
+      <DialogContent className="modal-shell max-h-[92dvh] w-[95vw] gap-0 overflow-y-auto overscroll-contain p-0 sm:max-w-lg">
         {success ? (
           <div className="bg-card px-6 py-12 text-center">
             <div className="relative mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-elegant">
@@ -154,49 +154,51 @@ const InvestDialog = ({ open, onOpenChange, product, balance, onSuccess }: Inves
           </div>
         ) : (
           <>
-            <div className="modal-heading !pb-4">
-              <div className="flex items-center gap-2.5 pr-9">
-                <Receipt weight="duotone" className="h-7 w-7 shrink-0 text-primary" />
-                <div><p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-primary">BWOO · Ringkasan pesanan</p><DialogTitle className="mt-1 text-base">Konfirmasi pembelian</DialogTitle></div>
+            <div className="modal-heading overflow-hidden !border-0 !bg-primary !p-5 !text-primary-foreground">
+              <div aria-hidden className="pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full border-[24px] border-primary-foreground/10" />
+              <div aria-hidden className="pointer-events-none absolute bottom-0 right-12 h-20 w-20 rounded-full bg-primary-foreground/10 blur-xl" />
+              <div className="relative flex items-center gap-3 pr-9">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-primary-foreground/25 bg-primary-foreground/15"><Receipt weight="duotone" className="h-6 w-6" /></div>
+                <div><p className="!text-[9px] font-semibold uppercase tracking-[0.2em] !text-primary-foreground/75">BWOO · Checkout</p><DialogTitle className="mt-1 !text-xl">Konfirmasi pembelian</DialogTitle></div>
               </div>
-              <DialogDescription className="mt-2 text-[11px]">Periksa pesananmu sebelum melanjutkan pembayaran.</DialogDescription>
+              <DialogDescription className="relative mt-3 !text-xs !text-primary-foreground/80">Pilihanmu hari ini, langkah baru untuk asetmu.</DialogDescription>
             </div>
 
-            <div className="modal-section !py-3">
-              <section className="flex items-center gap-3 border-b border-border pb-3">
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-secondary p-1.5">
-                  {product.image ? <img src={product.image} alt={product.name} className="h-full w-full object-contain" /> : <SquaresFour weight="duotone" className="h-7 w-7 text-primary" />}
+            <div className="modal-section space-y-4 !p-5">
+              <section className="relative flex items-center gap-4 overflow-hidden rounded-2xl border border-primary/15 bg-gradient-to-br from-primary/10 via-card to-secondary/60 p-3.5">
+                <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-primary/10 bg-card p-2 shadow-sm">
+                  {product.image ? <img src={product.image} alt={product.name} className="h-full w-full object-contain" /> : <SquaresFour weight="duotone" className="h-10 w-10 text-primary" />}
                 </div>
-                <div className="min-w-0 flex-1"><h3 className="break-words text-sm font-semibold leading-snug text-foreground">{product.name}</h3><p className="mt-1 text-[10px] text-primary">{titleFor(product.vip_level)} · {product.validity} hari</p><p className="mt-1 text-xs text-muted-foreground">{formatCurrency(product.price)} / unit</p></div>
+                <div className="min-w-0 flex-1"><span className="inline-flex rounded-full border border-primary/15 bg-card px-2 py-0.5 text-[9px] font-semibold text-primary">{titleFor(product.vip_level)} · BWOO Collection</span><h3 className="mt-2 break-words text-sm font-semibold leading-snug text-foreground">{product.name}</h3><p className="mt-1.5 text-sm font-semibold text-primary">{formatCurrency(product.price)} <span className="text-[10px] font-normal text-muted-foreground">/ unit</span></p></div>
               </section>
 
-              <section className="flex items-center justify-between gap-3 border-b border-border py-3">
+              <section className="flex items-center justify-between gap-3">
                 <div><label htmlFor="purchase-quantity" className="text-xs font-semibold text-foreground">Jumlah produk</label><p className="mt-1 text-[10px] text-muted-foreground">{limit != null ? `Maks. ${limit}/user · dimiliki ${ownedCount}` : "Sesuai stok tersedia"}</p></div>
-                <div className="flex shrink-0 items-center rounded-lg border border-primary/20 bg-secondary/50">
+                <div className="flex shrink-0 items-center rounded-xl border border-primary/20 bg-secondary/50 p-0.5">
                   <Button variant="ghost" type="button" aria-label="Kurangi jumlah" onClick={() => setQuantity(Math.max(1, quantity - 1))} disabled={quantity <= 1} className="h-11 w-9 p-0 text-primary"><Minus className="h-3.5 w-3.5" /></Button>
                   <Input id="purchase-quantity" aria-label="Jumlah produk" type="number" min={1} max={maxBuyable} value={quantity} onChange={(event) => { const value = parseInt(event.target.value) || 1; setQuantity(Math.max(1, Math.min(maxBuyable || 1, value))); }} disabled={limitReached} className="h-9 w-10 rounded-none border-0 !bg-transparent p-0 text-center text-xs font-semibold shadow-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />
                   <Button variant="ghost" type="button" aria-label="Tambah jumlah" onClick={() => setQuantity(Math.min(maxBuyable, quantity + 1))} disabled={quantity >= maxBuyable || limitReached} className="h-11 w-9 p-0 text-primary"><Plus className="h-3.5 w-3.5" /></Button>
                 </div>
               </section>
 
-              <section aria-label="Ringkasan profit" className="space-y-2.5 border-b border-dashed border-border py-3 text-[11px]">
-                <div className="flex justify-between gap-3"><span className="text-muted-foreground">Profit harian</span><span className="font-semibold text-primary">{formatCurrency(totalDailyIncome)}</span></div>
-                <div className="flex justify-between gap-3"><span className="text-muted-foreground">Masa sewa</span><span className="font-semibold text-foreground">{product.validity} hari</span></div>
-                <div className="flex justify-between gap-3"><span className="text-muted-foreground">Total potensi pendapatan</span><span className="text-right font-semibold text-foreground">{formatCurrency(totalIncome)}</span></div>
+              <section aria-label="Ringkasan profit" className="grid grid-cols-2 gap-2.5">
+                <div className="rounded-xl border border-primary/15 bg-primary/5 p-3"><Lightning weight="duotone" className="mb-2 h-5 w-5 text-primary" /><p className="text-[10px] text-muted-foreground">Profit harian</p><p className="mt-1 break-words text-sm font-semibold text-primary">{formatCurrency(totalDailyIncome)}</p></div>
+                <div className="rounded-xl border border-border bg-secondary/60 p-3"><CalendarBlank weight="duotone" className="mb-2 h-5 w-5 text-primary" /><p className="text-[10px] text-muted-foreground">Masa sewa</p><p className="mt-1 text-sm font-semibold text-foreground">{product.validity} hari</p></div>
+                <div className="col-span-2 flex items-center gap-3 rounded-xl border border-border px-3 py-2.5"><TrendUp weight="duotone" className="h-5 w-5 shrink-0 text-primary" /><p className="flex-1 text-[10px] text-muted-foreground">Total potensi pendapatan</p><p className="text-right text-sm font-semibold text-foreground">{formatCurrency(totalIncome)}</p></div>
               </section>
 
-              <section className="my-3 rounded-xl bg-primary/10 px-3 py-3">
-                <div className="flex items-center justify-between gap-3"><span className="text-xs text-primary">Total pembayaran</span><span className="break-all text-right text-lg font-semibold text-primary">{formatCurrency(totalPrice)}</span></div>
-                <div className="mt-2 flex justify-between gap-3 border-t border-primary/15 pt-2 text-[10px]"><span className="text-muted-foreground">Saldo tersedia</span><span className="font-semibold text-foreground">{formatCurrency(balance)}</span></div>
+              <section className="rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/15 to-secondary p-4">
+                <div className="flex items-center justify-between gap-3"><span className="text-xs font-medium text-foreground">Total pembayaran</span><span className="break-words text-right text-2xl font-semibold tracking-tight text-primary">{formatCurrency(totalPrice)}</span></div>
+                <div className="mt-3 flex items-center gap-2 border-t border-primary/15 pt-3 text-[11px]"><Wallet weight="duotone" className="h-4 w-4 text-primary" /><span className="flex-1 text-muted-foreground">Saldo tersedia</span><span className="font-semibold text-foreground">{formatCurrency(balance)}</span></div>
               </section>
               {balance < totalPrice && <p className="mb-3 text-xs text-destructive">Tambahkan {formatCurrency(totalPrice - balance)} untuk menyelesaikan pembelian.</p>}
               {limitReached && <div className="mb-3 flex items-center gap-2 rounded-lg bg-destructive/10 p-2.5"><Lock className="h-4 w-4 shrink-0 text-destructive" /><p className="text-[11px] text-destructive">{outOfStock ? "Stok produk ini sudah habis." : isShortTerm ? "Produk uji coba ini hanya bisa dibeli 1x seumur hidup dan tidak bisa dibeli ulang." : `Batas pembelian produk ini sudah tercapai (${limit}/user).`}</p></div>}
               <p className="flex items-start gap-2 text-[10px] leading-relaxed text-muted-foreground"><Lightning weight="duotone" className="h-4 w-4 shrink-0 text-primary" />Profit masuk otomatis setiap 24 jam. Tidak perlu klaim manual.</p>
             </div>
 
-            <div className="modal-footer flex items-center gap-3">
+            <div className="modal-footer sticky bottom-0 z-10 flex items-center gap-3">
               <Button type="button" variant="outline" onClick={close} disabled={isLoading} className="h-11 flex-1 rounded-lg border-border text-primary">Batal</Button>
-              <Button type="button" onClick={handleInvest} disabled={isLoading || !canInvest} className="h-11 flex-[2] rounded-lg text-xs font-semibold">{isLoading ? "Memproses pembelian..." : outOfStock ? "Stok habis" : limitReached ? "Batas tercapai" : `Beli · ${formatCurrency(totalPrice)}`}</Button>
+              <Button type="button" onClick={handleInvest} disabled={isLoading || !canInvest} className="h-12 flex-[2] rounded-xl text-xs font-semibold">{isLoading ? "Memproses pembelian..." : outOfStock ? "Stok habis" : limitReached ? "Batas tercapai" : `Beli · ${formatCurrency(totalPrice)}`}<ArrowRight weight="bold" className="ml-1 h-4 w-4 shrink-0" /></Button>
             </div>
           </>
         )}
