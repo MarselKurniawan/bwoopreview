@@ -47,3 +47,4 @@
 - [x] Perbaiki gulir pengaturan papan dan tambahkan pilihan jenis hadiah saldo/fisik sebelum mengisi.
 - [x] Catat hadiah fisik sebagai riwayat menunggu klaim, sedangkan hadiah saldo langsung masuk.
 - [x] Sediakan riwayat klaim bagi member dan tindakan penyelesaian bagi admin, lalu uji alurnya.
+- [x] Rombak modal beli produk menjadi ringkasan pesanan dengan kotak lebih kecil dan ikon baru; periksa jumlah, ponsel, dan dua tema tanpa membeli.
