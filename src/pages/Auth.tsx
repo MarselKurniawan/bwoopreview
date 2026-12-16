@@ -10,7 +10,20 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { userFriendlyError } from "@/lib/utils";
-import { RotateCw, ArrowLeft, ArrowRight, Eye, EyeOff, Gift, Loader2, Lock, Phone, ShieldCheck, TrendingUp, Users } from "@/lib/icons";
+import {
+  RotateCw,
+  ArrowLeft,
+  ArrowRight,
+  Eye,
+  EyeOff,
+  Gift,
+  Loader2,
+  Lock,
+  Phone,
+  ShieldCheck,
+  TrendingUp,
+  Users,
+} from "@/lib/icons";
 import { z } from "zod";
 import brandLogo from "@/assets/bwoo-logo-blue.png.asset.json";
 import authHero from "@/assets/bwoo-exhibition-booth.png.asset.json";
@@ -20,11 +33,7 @@ const phoneSchema = z
   .min(9, "Nomor WhatsApp minimal 9 digit tanpa kode negara")
   .regex(/^[0-9+]+$/, "Format nomor tidak valid");
 const passwordSchema = z.string().min(1, "Kata sandi tidak boleh kosong");
-const registerPasswordSchema = z
-  .string()
-  .regex(/^[0-9]+$/, "Kata sandi harus angka semua")
-  .min(6, "Kata sandi minimal 6 angka")
-  .max(20, "Kata sandi maksimal 20 angka");
+const registerPasswordSchema = z.string().min(6, "Kata sandi minimal 6 karakter");
 
 type AuthView = "login" | "register";
 
@@ -46,7 +55,10 @@ const Auth = () => {
   const [referralCode, setReferralCode] = useState((searchParams.get("ref") || "").toUpperCase());
   const [verificationCode, setVerificationCode] = useState(generateVerificationCode);
   const [verificationInput, setVerificationInput] = useState("");
-  const refreshVerification = () => { setVerificationCode(generateVerificationCode()); setVerificationInput(""); };
+  const refreshVerification = () => {
+    setVerificationCode(generateVerificationCode());
+    setVerificationInput("");
+  };
   const lockedReferral = !!searchParams.get("ref");
 
   useEffect(() => {
@@ -105,19 +117,31 @@ const Auth = () => {
     }
 
     if (registerPassword !== registerConfirmPassword) {
-      toast({ title: "Konfirmasi Password Berbeda", description: "Ulangi password yang sama pada kolom konfirmasi.", variant: "destructive" });
+      toast({
+        title: "Konfirmasi Password Berbeda",
+        description: "Ulangi password yang sama pada kolom konfirmasi.",
+        variant: "destructive",
+      });
       return;
     }
 
     if (!matchesVerification(verificationInput, verificationCode)) {
-      toast({ title: "Kode Verifikasi Salah", description: "Masukkan empat karakter yang ditampilkan. Kode baru dapat dimuat ulang.", variant: "destructive" });
+      toast({
+        title: "Kode Verifikasi Salah",
+        description: "Masukkan empat karakter yang ditampilkan. Kode baru dapat dimuat ulang.",
+        variant: "destructive",
+      });
       refreshVerification();
       return;
     }
 
     const refCode = referralCode.trim().toUpperCase();
     if (!refCode) {
-      toast({ title: "Kode Undangan Wajib", description: "Pendaftaran hanya bisa dengan kode undangan dari member lain.", variant: "destructive" });
+      toast({
+        title: "Kode Undangan Wajib",
+        description: "Pendaftaran hanya bisa dengan kode undangan dari member lain.",
+        variant: "destructive",
+      });
       return;
     }
 
@@ -125,7 +149,11 @@ const Auth = () => {
     const { data: isValid, error: refError } = await supabase.rpc("validate_referral_code", { _code: refCode });
     if (refError || !isValid) {
       setIsLoading(false);
-      toast({ title: "Kode Undangan Tidak Valid", description: "Kode undangan tidak ditemukan. Periksa kembali kodenya.", variant: "destructive" });
+      toast({
+        title: "Kode Undangan Tidak Valid",
+        description: "Kode undangan tidak ditemukan. Periksa kembali kodenya.",
+        variant: "destructive",
+      });
       return;
     }
 
@@ -201,10 +229,16 @@ const Auth = () => {
           ) : view === "login" ? (
             <form onSubmit={handleLogin} className="space-y-4">
               <div className="rounded-2xl bg-secondary/60 p-3">
-                <Label htmlFor="login-phone" className="text-[11px] font-semibold text-foreground">Ponsel</Label>
+                <Label htmlFor="login-phone" className="text-[11px] font-semibold text-foreground">
+                  Ponsel
+                </Label>
                 <div className="mt-2 flex h-11 items-center rounded-xl border border-border bg-card p-1.5 focus-within:border-primary">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary"><Phone className="h-4 w-4" /></span>
-                  <span className="ml-2 shrink-0 border-r border-border px-2 text-xs font-semibold text-foreground">+62</span>
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary">
+                    <Phone className="h-4 w-4" />
+                  </span>
+                  <span className="ml-2 shrink-0 border-r border-border px-2 text-xs font-semibold text-foreground">
+                    +62
+                  </span>
                   <Input
                     id="login-phone"
                     type="tel"
@@ -219,9 +253,13 @@ const Auth = () => {
               </div>
 
               <div className="rounded-2xl bg-secondary/60 p-3">
-                <Label htmlFor="login-password" className="text-[11px] font-semibold text-foreground">Kata sandi</Label>
+                <Label htmlFor="login-password" className="text-[11px] font-semibold text-foreground">
+                  Kata sandi
+                </Label>
                 <div className="mt-2 flex h-11 items-center rounded-xl border border-border bg-card p-1.5 focus-within:border-primary">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary"><Lock className="h-4 w-4" /></span>
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary">
+                    <Lock className="h-4 w-4" />
+                  </span>
                   <Input
                     id="login-password"
                     type={showPassword ? "text" : "password"}
@@ -244,29 +282,61 @@ const Auth = () => {
               </div>
 
               <div className="flex items-center justify-between gap-3 px-1">
-                <span className="flex items-center gap-2 text-[11px] text-muted-foreground"><ShieldCheck className="h-4 w-4 text-primary" />Akses aman</span>
-                <button type="button" onClick={() => setShowForgotPassword(true)} className="text-xs font-semibold text-primary">
+                <span className="flex items-center gap-2 text-[11px] text-muted-foreground">
+                  <ShieldCheck className="h-4 w-4 text-primary" />
+                  Akses aman
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowForgotPassword(true)}
+                  className="text-xs font-semibold text-primary"
+                >
                   Lupa kata sandi?
                 </button>
               </div>
 
-              <Button type="submit" className="h-11 w-full rounded-full bg-hero text-xs font-bold text-primary-foreground shadow-glow" disabled={isLoading}>
+              <Button
+                type="submit"
+                className="h-11 w-full rounded-full bg-hero text-xs font-bold text-primary-foreground shadow-glow"
+                disabled={isLoading}
+              >
                 <span className="flex-1">{isLoading ? "Memproses..." : "Masuk"}</span>
-                {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-foreground/15"><ArrowRight className="h-4 w-4" /></span>}
+                {isLoading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-foreground/15">
+                    <ArrowRight className="h-4 w-4" />
+                  </span>
+                )}
               </Button>
 
-              <div className="flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" />atau<span className="h-px flex-1 bg-border" /></div>
-              <button type="button" onClick={() => switchView("register")} className="flex h-12 w-full items-center justify-center gap-2 rounded-full border border-primary/30 bg-card text-xs text-foreground">
-                Belum punya akun? <span className="font-bold text-primary">Daftar</span><ArrowRight className="h-4 w-4 text-primary" />
+              <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                <span className="h-px flex-1 bg-border" />
+                atau
+                <span className="h-px flex-1 bg-border" />
+              </div>
+              <button
+                type="button"
+                onClick={() => switchView("register")}
+                className="flex h-12 w-full items-center justify-center gap-2 rounded-full border border-primary/30 bg-card text-xs text-foreground"
+              >
+                Belum punya akun? <span className="font-bold text-primary">Daftar</span>
+                <ArrowRight className="h-4 w-4 text-primary" />
               </button>
             </form>
           ) : (
             <form onSubmit={handleRegister} className="space-y-3">
               <div className="rounded-2xl bg-secondary/60 p-3">
-                <Label htmlFor="register-phone" className="text-[11px] font-semibold text-foreground">Nomor ponsel</Label>
+                <Label htmlFor="register-phone" className="text-[11px] font-semibold text-foreground">
+                  Nomor ponsel
+                </Label>
                 <div className="mt-2 flex items-center rounded-xl border border-border bg-card p-1.5 focus-within:border-primary">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary"><Phone className="h-4 w-4" /></span>
-                  <span className="ml-2 shrink-0 border-r border-border px-2 text-xs font-semibold text-foreground">+62</span>
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary">
+                    <Phone className="h-4 w-4" />
+                  </span>
+                  <span className="ml-2 shrink-0 border-r border-border px-2 text-xs font-semibold text-foreground">
+                    +62
+                  </span>
                   <Input
                     id="register-phone"
                     type="tel"
@@ -281,60 +351,106 @@ const Auth = () => {
               </div>
 
               <div className="rounded-2xl bg-secondary/60 p-3">
-                <Label htmlFor="register-password" className="text-[11px] font-semibold text-foreground">Kata sandi</Label>
+                <Label htmlFor="register-password" className="text-[11px] font-semibold text-foreground">
+                  Kata sandi
+                </Label>
                 <div className="mt-2 flex items-center rounded-xl border border-border bg-card p-1.5 focus-within:border-primary">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary"><Lock className="h-4 w-4" /></span>
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary">
+                    <Lock className="h-4 w-4" />
+                  </span>
                   <Input
                     id="register-password"
                     type={showPassword ? "text" : "password"}
-                    inputMode="numeric"
                     autoComplete="new-password"
                     placeholder="6–20 angka"
                     value={registerPassword}
-                    onChange={(e) => setRegisterPassword(e.target.value.replace(/\D/g, "").slice(0, 20))}
+                    onChange={(e) => setRegisterPassword(e.target.value)}
                     required
                     className="h-8 border-0 bg-transparent px-3 text-xs shadow-none focus-visible:ring-0"
                   />
-                  <button type="button" onClick={() => setShowPassword(!showPassword)} className="flex h-8 w-8 shrink-0 items-center justify-center text-muted-foreground" aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}>
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="flex h-8 w-8 shrink-0 items-center justify-center text-muted-foreground"
+                    aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+                  >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
               </div>
 
               <div className="rounded-2xl bg-secondary/60 p-3">
-                <Label htmlFor="register-confirm-password" className="text-[11px] font-semibold text-foreground">Konfirmasi kata sandi</Label>
+                <Label htmlFor="register-confirm-password" className="text-[11px] font-semibold text-foreground">
+                  Konfirmasi kata sandi
+                </Label>
                 <div className="mt-2 flex items-center rounded-xl border border-border bg-card p-1.5 focus-within:border-primary">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary"><Lock className="h-4 w-4" /></span>
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary">
+                    <Lock className="h-4 w-4" />
+                  </span>
                   <Input
                     id="register-confirm-password"
                     type={showConfirmPassword ? "text" : "password"}
-                    inputMode="numeric"
                     autoComplete="new-password"
                     placeholder="Ulangi kata sandi"
                     value={registerConfirmPassword}
-                    onChange={(e) => setRegisterConfirmPassword(e.target.value.replace(/\D/g, "").slice(0, 20))}
+                    onChange={(e) => setRegisterPassword(e.target.value)}
                     required
                     className="h-8 border-0 bg-transparent px-3 text-xs shadow-none focus-visible:ring-0"
                   />
-                  <button type="button" onClick={() => setShowConfirmPassword(!showConfirmPassword)} className="flex h-8 w-8 shrink-0 items-center justify-center text-muted-foreground" aria-label={showConfirmPassword ? "Sembunyikan konfirmasi kata sandi" : "Tampilkan konfirmasi kata sandi"}>
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    className="flex h-8 w-8 shrink-0 items-center justify-center text-muted-foreground"
+                    aria-label={
+                      showConfirmPassword ? "Sembunyikan konfirmasi kata sandi" : "Tampilkan konfirmasi kata sandi"
+                    }
+                  >
                     {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
               </div>
 
               <div className="rounded-2xl bg-secondary/60 p-3">
-                <Label htmlFor="verification-code" className="text-[11px] font-semibold text-foreground">Kode verifikasi</Label>
+                <Label htmlFor="verification-code" className="text-[11px] font-semibold text-foreground">
+                  Kode verifikasi
+                </Label>
                 <div className="mt-2 flex items-center gap-2">
-                  <Input id="verification-code" value={verificationInput} onChange={e => setVerificationInput(e.target.value.toUpperCase().slice(0, 4))} placeholder="4 karakter" autoComplete="off" required maxLength={4} className="h-9 min-w-0 text-xs uppercase" />
-                  <span data-testid="verification-challenge" className="verification-challenge shrink-0 rounded-xl px-3 py-2 font-mono text-base font-bold italic tracking-[0.25em] text-primary" aria-label={`Kode verifikasi: ${verificationCode}`}>{verificationCode}</span>
-                  <button type="button" onClick={refreshVerification} aria-label="Muat ulang kode verifikasi" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-primary"><RotateCw className="h-4 w-4" /></button>
+                  <Input
+                    id="verification-code"
+                    value={verificationInput}
+                    onChange={(e) => setVerificationInput(e.target.value.toUpperCase().slice(0, 4))}
+                    placeholder="4 karakter"
+                    autoComplete="off"
+                    required
+                    maxLength={4}
+                    className="h-9 min-w-0 text-xs uppercase"
+                  />
+                  <span
+                    data-testid="verification-challenge"
+                    className="verification-challenge shrink-0 rounded-xl px-3 py-2 font-mono text-base font-bold italic tracking-[0.25em] text-primary"
+                    aria-label={`Kode verifikasi: ${verificationCode}`}
+                  >
+                    {verificationCode}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={refreshVerification}
+                    aria-label="Muat ulang kode verifikasi"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-primary"
+                  >
+                    <RotateCw className="h-4 w-4" />
+                  </button>
                 </div>
               </div>
 
               <div className="rounded-2xl bg-secondary/60 p-3">
-                <Label htmlFor="referral-code" className="text-[11px] font-semibold text-foreground">Kode undangan</Label>
+                <Label htmlFor="referral-code" className="text-[11px] font-semibold text-foreground">
+                  Kode undangan
+                </Label>
                 <div className="mt-2 flex items-center rounded-xl border border-border bg-card p-1.5 focus-within:border-primary">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary"><Gift className="h-4 w-4" /></span>
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary">
+                    <Gift className="h-4 w-4" />
+                  </span>
                   <Input
                     id="referral-code"
                     type="text"
@@ -346,14 +462,46 @@ const Auth = () => {
                     className={`h-8 border-0 bg-transparent px-3 text-xs shadow-none focus-visible:ring-0 ${lockedReferral ? "cursor-not-allowed opacity-80" : ""}`}
                   />
                 </div>
-                {lockedReferral && <p className="mt-2 text-[10px] text-primary">Kode dari tautan undangan tidak dapat diubah.</p>}
+                {lockedReferral && (
+                  <p className="mt-2 text-[10px] text-primary">Kode dari tautan undangan tidak dapat diubah.</p>
+                )}
               </div>
 
-              <p className="px-1 text-[10px] leading-relaxed text-muted-foreground">Dengan mendaftar, Anda menyetujui <a href="/terms-of-service" className="font-semibold text-primary">Syarat Layanan</a> dan <a href="/privacy-policy" className="font-semibold text-primary">Kebijakan Privasi</a>.</p>
-              <Button type="submit" className="h-11 w-full rounded-full bg-hero text-xs font-bold text-primary-foreground shadow-glow" disabled={isLoading}>
-                {isLoading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Memproses...</> : <>Daftar<ArrowRight className="ml-2 h-4 w-4" /></>}
+              <p className="px-1 text-[10px] leading-relaxed text-muted-foreground">
+                Dengan mendaftar, Anda menyetujui{" "}
+                <a href="/terms-of-service" className="font-semibold text-primary">
+                  Syarat Layanan
+                </a>{" "}
+                dan{" "}
+                <a href="/privacy-policy" className="font-semibold text-primary">
+                  Kebijakan Privasi
+                </a>
+                .
+              </p>
+              <Button
+                type="submit"
+                className="h-11 w-full rounded-full bg-hero text-xs font-bold text-primary-foreground shadow-glow"
+                disabled={isLoading}
+              >
+                {isLoading ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Memproses...
+                  </>
+                ) : (
+                  <>
+                    Daftar
+                    <ArrowRight className="ml-2 h-4 w-4" />
+                  </>
+                )}
               </Button>
-              <button type="button" onClick={() => switchView("login")} className="w-full py-2 text-center text-xs text-muted-foreground">Sudah punya akun? <span className="font-bold text-primary">Masuk</span></button>
+              <button
+                type="button"
+                onClick={() => switchView("login")}
+                className="w-full py-2 text-center text-xs text-muted-foreground"
+              >
+                Sudah punya akun? <span className="font-bold text-primary">Masuk</span>
+              </button>
             </form>
           )}
         </section>
@@ -365,7 +513,10 @@ const Auth = () => {
               { icon: TrendingUp, label: "Pantau pendapatan" },
               { icon: Users, label: "Mitra terhubung" },
             ].map((item) => (
-              <div key={item.label} className="rounded-2xl border border-card/70 bg-card/75 p-3 shadow-card backdrop-blur-md">
+              <div
+                key={item.label}
+                className="rounded-2xl border border-card/70 bg-card/75 p-3 shadow-card backdrop-blur-md"
+              >
                 <item.icon className="h-4 w-4 text-primary" />
                 <p className="mt-2 text-[10px] font-semibold leading-snug text-foreground">{item.label}</p>
               </div>
@@ -374,9 +525,17 @@ const Auth = () => {
         )}
 
         <div className="mt-5 text-center text-[10px] text-muted-foreground">
-          <a href="/about" className="hover:text-primary">Tentang</a><span className="mx-2">·</span>
-          <a href="/contact" className="hover:text-primary">Kontak</a><span className="mx-2">·</span>
-          <a href="/privacy-policy" className="hover:text-primary">Privasi</a>
+          <a href="/about" className="hover:text-primary">
+            Tentang
+          </a>
+          <span className="mx-2">·</span>
+          <a href="/contact" className="hover:text-primary">
+            Kontak
+          </a>
+          <span className="mx-2">·</span>
+          <a href="/privacy-policy" className="hover:text-primary">
+            Privasi
+          </a>
         </div>
       </div>
     </div>
