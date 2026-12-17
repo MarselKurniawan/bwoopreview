@@ -1,27 +1,5 @@
 {
   "version": "7",
   "dialect": "postgresql",
-  "entries": [
-    {
-      "idx": 0,
-      "version": "7",
-      "when": 1797223304583,
-      "tag": "0000_seed_vip_zero_through_ten",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1797223620368,
-      "tag": "0001_allow_admin_reward_photo_cleanup",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1797320929730,
-      "tag": "0002_physical_prize_claim_workflow",
-      "breakpoints": true
-    }
-  ]
+  "entries": []
 }
