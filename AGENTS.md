@@ -5,7 +5,7 @@
 # Referral rewards
 - Apply admin balance adjustments and profit claims through authenticated atomic RPCs that lock profiles and write ledger entries together; never advance a claim or replace a stale balance separately from its credit.
 - Share commission active-contract checks with the deployed referral function and tests so expiry and eligibility stay consistent.
-- Award referral spin tickets from successful purchase transactions with per-invitee locking; redeem them through an authenticated atomic RPC so rewards and ticket consumption cannot diverge.
+- Award one referral spin ticket per invitee from successful purchase transactions of at least Rp120,000 with per-invitee locking; registration and smaller purchases do not qualify. Redeem through an authenticated atomic RPC so rewards and ticket consumption cannot diverge.
 
 # Page composition
 - Keep Home fund actions independent of balance presentation, and hide the shared header balance on Home, so removing balance copy never removes deposit or withdrawal access.
@@ -19,7 +19,7 @@
 - Normalize coupon entry and generation through couponCode.ts so both admin and member paths use letter-only codes.
 - Admin product categories must use the same stored identifiers as catalog tabs, preserving legacy category values when editing older products.
 - Prize-board animation must end on the reward returned by spin_lucky_wheel; UI artwork must never determine winnings. Admin chooses balance or physical before adding a reward: balance credits immediately, while physical prizes use admin-uploaded photos, carry zero balance value, and stay pending in transaction-backed member/admin claim history until the role-checked admin_claim_physical_prize RPC marks them claimed.
-- Membership supports VIP 0 through VIP 10; VIP team counts use distinct A+B+C members with active, unexpired investments through vip_team_counts and is_vip_product_active. Investment triggers and app-entry sync reconcile levels in both directions against stored team/deposit thresholds, so expired members stop qualifying.
+- Membership supports VIP 0 through VIP 10; VIP team counts use distinct A+B+C members with active, unexpired investments of at least Rp120,000 through vip_team_counts and is_vip_product_active. Investment triggers and app-entry sync reconcile levels in both directions against stored team/deposit thresholds, so expired or lower-value products stop qualifying.
 
 - Reuse ProductCard for available, VIP-locked and coming-soon catalog entries; keep red styling conditional on stored promotional fields. Owned products show remaining rental days derived from the investment start and validity.
 - Run due daily profit through auto-claim-profits on authenticated app entry and the hourly schedule; never reintroduce manual claim buttons or separate client-side balance/rebate writes.

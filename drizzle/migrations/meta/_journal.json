@@ -8,6 +8,13 @@
       "when": 1797528558320,
       "tag": "0000_vip_active_product_team",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797530378872,
+      "tag": "0001_minimum_120k_vip_and_spin",
+      "breakpoints": true
     }
   ]
 }

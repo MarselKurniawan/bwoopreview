@@ -55,4 +55,5 @@
 
 - [x] Pindahkan riwayat Isi ulang, Penarikan, dan Pendapatan ke Profil dan uji ketiga tab.
 - [x] Periksa aturan VIP: hanya tim berproduk aktif dan level dapat turun saat anggota tidak memenuhi syarat.
-- [ ] Terapkan batas pembelian “120” untuk tiket dan/atau tim VIP — menunggu konfirmasi arti nominal serta cakupannya.
+- [x] Terapkan minimal pembelian Rp120.000 untuk hitungan tim VIP dan tiket roda, lalu uji batas nominal, kedaluwarsa, dan satu tiket per bawahan.
+- [x] Pastikan akun 083842742923@gmail.com menjadi admin dengan nomor login 083842742923.

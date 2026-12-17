@@ -782,7 +782,7 @@ const Admin = () => {
           </DialogHeader>
           <div className="flex-1 min-h-0 overflow-y-auto px-6 py-3 space-y-3">
             <p className="text-[11px] text-muted-foreground">
-              Tersedia <b>VIP 0 sampai VIP 10</b>. Hanya anggota A+B+C dengan produk aktif yang belum kedaluwarsa dihitung, satu kali per anggota. Total deposit pribadi tetap harus memenuhi syarat. Level disesuaikan kembali jika tim aktif berkurang. Isi 0 di kedua kolom agar level tidak dipakai otomatis.
+              Tersedia <b>VIP 0 sampai VIP 10</b>. Hanya anggota A+B+C dengan produk aktif dari pembelian minimal Rp120.000 yang dihitung, satu kali per anggota. Total deposit pribadi tetap harus memenuhi syarat. Level disesuaikan kembali jika tim aktif berkurang. Isi 0 di kedua kolom agar level tidak dipakai otomatis.
             </p>
 
             {editingVip.map((cfg, idx) => (

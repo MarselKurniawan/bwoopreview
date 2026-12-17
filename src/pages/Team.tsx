@@ -106,14 +106,14 @@ const Team = () => {
       </section>
 
       <section className="relative z-10 mx-3 -mt-1 grid grid-cols-3 overflow-hidden rounded-b-3xl border border-t-0 border-border bg-card shadow-card sm:mx-8">
-        <div className="p-4 sm:p-5"><p className="text-[10px] text-muted-foreground">Tim aktif untuk VIP</p><p className="mt-2 font-heading text-2xl text-primary">{vipTeam?.total ?? "—"}</p><p className="mt-1 text-[9px] text-muted-foreground">{vipTeamError ? "Belum bisa dimuat" : "produk aktif · A+B+C"}</p></div>
+        <div className="p-4 sm:p-5"><p className="text-[10px] text-muted-foreground">Tim aktif untuk VIP</p><p className="mt-2 font-heading text-2xl text-primary">{vipTeam?.total ?? "—"}</p><p className="mt-1 text-[9px] text-muted-foreground">{vipTeamError ? "Belum bisa dimuat" : "≥Rp120 ribu · A+B+C"}</p></div>
         <div className="border-x border-border p-4 sm:p-5"><p className="text-[10px] text-muted-foreground">Pendapatan tim</p><p className="mt-2 break-all font-heading text-sm sm:text-xl">{formatCurrency(profile?.team_income || 0)}</p><p className="mt-1 text-[9px] text-muted-foreground">akumulasi</p></div>
         <div className="p-4 sm:p-5"><p className="text-[10px] text-muted-foreground">Rabat harian</p><p className="mt-2 break-all font-heading text-sm sm:text-xl">{formatCurrency(profile?.rabat_income || 0)}</p><Link to="/commission-history" className="mt-1 inline-flex items-center gap-1 text-[9px] text-primary">Riwayat <ArrowRight className="h-2.5 w-2.5" /></Link></div>
       </section>
 
       <section aria-label="Syarat tim VIP" className="mt-4 rounded-2xl border border-primary/20 bg-secondary p-4">
-        <p className="text-xs font-semibold text-primary">Yang dihitung hanya anggota dengan produk aktif</p>
-        <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">Akun yang baru daftar, belum membeli produk, atau masa produknya sudah habis tidak dihitung untuk VIP. Satu anggota dihitung sekali, meskipun punya beberapa produk.</p>
+        <p className="text-xs font-semibold text-primary">Yang dihitung: produk aktif dengan pembelian minimal Rp120.000</p>
+        <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">Akun yang baru daftar, pembelian di bawah Rp120.000, atau produk yang sudah habis tidak dihitung untuk VIP. Satu anggota dihitung sekali, meskipun punya beberapa produk yang memenuhi syarat.</p>
         <p className="mt-2 text-[11px] font-semibold text-primary">A: {vipTeam?.A ?? "—"} · B: {vipTeam?.B ?? "—"} · C: {vipTeam?.C ?? "—"}</p>
       </section>
 
