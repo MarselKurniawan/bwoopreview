@@ -57,3 +57,5 @@
 - [x] Periksa aturan VIP: hanya tim berproduk aktif dan level dapat turun saat anggota tidak memenuhi syarat.
 - [x] Terapkan minimal pembelian Rp120.000 untuk hitungan tim VIP dan tiket roda, lalu uji batas nominal, kedaluwarsa, dan satu tiket per bawahan.
 - [x] Pastikan akun 083842742923@gmail.com menjadi admin dengan nomor login 083842742923.
+- [x] Pisahkan dan rombak modal Isi Ulang, Penarikan, serta Pendapatan dengan kategori Profit, Kode Kupon, Check-in, Rabat, dan Roda Putar.
+- [x] Rombak tampilan Berita dan Artikel Pembaruan di Beranda.

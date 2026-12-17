@@ -1,6 +1,6 @@
 import QuickActionGrid from "@/components/QuickActionGrid";
 import { useState, useEffect } from "react";
-import { Ticket, Share2, ChevronRight, TrendingUp, ArrowUpFromLine, Newspaper, Calendar } from "@/lib/icons";
+import { Ticket, Share2, TrendingUp, ArrowUpFromLine } from "@/lib/icons";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import RechargeDialog from "@/components/RechargeDialog";
@@ -9,9 +9,9 @@ import DailyCheckinDialog from "@/components/DailyCheckinDialog";
 import SpinWheelDialog from "@/components/SpinWheelDialog";
 import CouponDialog from "@/components/CouponDialog";
 import { supabase } from "@/integrations/supabase/client";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import HomeNewsroom, { type HomeNewsItem } from "@/components/HomeNewsroom";
 
-type NewsItem = { id: string; title: string; summary: string; body: string; image_url: string | null; published_at: string };
+type NewsItem = HomeNewsItem;
 
 const NightCountdown = () => {
   const [now, setNow] = useState(Date.now());
@@ -32,7 +32,6 @@ const Home = () => {
   const [couponOpen, setCouponOpen] = useState(false);
   const [couponPrefill, setCouponPrefill] = useState("");
   const [news, setNews] = useState<NewsItem[]>([]);
-  const [newsOpen, setNewsOpen] = useState<NewsItem | null>(null);
 
   useEffect(() => {
     const action = searchParams.get("action");
@@ -86,30 +85,7 @@ const Home = () => {
       <div className="mb-2.5 mt-5 flex items-center gap-2"><h2 className="font-heading text-[16px] text-foreground">Akses cepat</h2><span className="h-[3px] w-10 rounded-full bg-primary" /></div>
       <QuickActionGrid />
 
-      <div className="mb-2.5 mt-6 flex items-center gap-2"><h2 className="font-heading text-[16px] text-foreground">Berita & pembaruan</h2><span className="h-[3px] w-10 rounded-full bg-primary" /></div>
-      {news.length === 0 ? (
-        <div className="glass p-6 text-center"><Newspaper className="mx-auto mb-2 h-8 w-8 text-primary/50" /><p className="text-[12px] text-foreground">Belum ada berita</p></div>
-      ) : (
-        <div className="space-y-2.5">
-          {news.map((item, index) => (
-            <button key={item.id} onClick={() => setNewsOpen(item)} className="flex w-full items-center gap-3 rounded-2xl bg-card p-2.5 text-left shadow-card">
-              <div className="flex h-[72px] w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-secondary">{item.image_url ? <img src={item.image_url} alt="" className="h-full w-full object-cover" loading="lazy" /> : <Newspaper className="h-7 w-7 text-primary/60" />}</div>
-              <div className="min-w-0 flex-1">
-                <div className="flex items-start gap-2"><span className="shrink-0 rounded-md bg-secondary px-1.5 py-0.5 font-heading text-[11px] text-primary">{String(index + 1).padStart(2, "0")}</span><p className="line-clamp-2 text-[13px] leading-snug text-foreground">{item.title}</p></div>
-                <p className="mt-1.5 flex items-center gap-1 text-[11px] text-muted-foreground"><Calendar className="h-3 w-3" />{new Date(item.published_at).toLocaleString("id-ID", { dateStyle: "short", timeStyle: "medium" })}</p>
-              </div>
-              <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
-            </button>
-          ))}
-        </div>
-      )}
-
-      <Dialog open={!!newsOpen} onOpenChange={(open) => !open && setNewsOpen(null)}>
-        <DialogContent>
-          <div className="modal-heading"><DialogTitle>{newsOpen?.title}</DialogTitle></div>
-          <div className="modal-section space-y-3">{newsOpen?.image_url && <img src={newsOpen.image_url} alt="" className="w-full rounded-lg" />}<p className="whitespace-pre-line text-[13px] text-foreground">{newsOpen?.body || newsOpen?.summary}</p></div>
-        </DialogContent>
-      </Dialog>
+      <HomeNewsroom items={news} />
 
       <RechargeDialog open={rechargeOpen} onOpenChange={setRechargeOpen} onSuccess={loadData} />
       <WithdrawDialog open={withdrawOpen} onOpenChange={setWithdrawOpen} balance={profile?.balance || 0} onSuccess={loadData} />

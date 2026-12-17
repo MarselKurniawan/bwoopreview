@@ -23,6 +23,7 @@ import ReferralDialog from "@/components/ReferralDialog";
 import DailyCheckinDialog from "@/components/DailyCheckinDialog";
 import SpinWheelDialog from "@/components/SpinWheelDialog";
 import TransactionHistoryDialog from "@/components/TransactionHistoryDialog";
+import type { HistoryKind } from "@/lib/transactionHistory";
 import CustomerServiceDialog from "@/components/CustomerServiceDialog";
 import { useVipTitles } from "@/hooks/useVipTitles";
 import { usePremiumBadge } from "@/hooks/usePremiumBadge";
@@ -83,8 +84,11 @@ const Profile = () => {
     }
   };
 
-  const [historyMode, setHistoryMode] = useState<{ tab: "all"|"deposit"|"withdraw"|"earning"; title: string }>({ tab: "all", title: "Riwayat Keuangan" });
-  const openHistory = (tab: "all"|"deposit"|"withdraw"|"earning", title: string) => { setHistoryMode({ tab, title }); setHistoryOpen(true); };
+  const [historyKind, setHistoryKind] = useState<HistoryKind>("deposit");
+  const openHistory = (kind: HistoryKind) => {
+    setHistoryKind(kind);
+    setHistoryOpen(true);
+  };
 
   const handleLogout = async () => {
     await signOut();
@@ -164,9 +168,9 @@ const Profile = () => {
         <h2 className="font-heading text-base text-foreground">Riwayat transaksi</h2>
         <p className="mt-1 text-[11px] text-muted-foreground">Lihat isi ulang, penarikan, dan pendapatan akunmu.</p>
         <div className="mt-3 grid grid-cols-3 gap-2">
-          <Button variant="outline" className="h-auto flex-col gap-2 rounded-xl py-3 text-[11px] text-primary" onClick={() => openHistory("deposit", "Riwayat transaksi")}><ArrowDownToLine className="h-5 w-5" />Isi ulang</Button>
-          <Button variant="outline" className="h-auto flex-col gap-2 rounded-xl py-3 text-[11px] text-primary" onClick={() => openHistory("withdraw", "Riwayat transaksi")}><ArrowUpFromLine className="h-5 w-5" />Penarikan</Button>
-          <Button variant="outline" className="h-auto flex-col gap-2 rounded-xl py-3 text-[11px] text-primary" onClick={() => openHistory("earning", "Riwayat transaksi")}><TrendingUp className="h-5 w-5" />Pendapatan</Button>
+          <Button variant="outline" className="h-auto flex-col gap-2 rounded-xl py-3 text-[11px] text-primary" onClick={() => openHistory("deposit")}><ArrowDownToLine className="h-5 w-5" />Isi ulang</Button>
+          <Button variant="outline" className="h-auto flex-col gap-2 rounded-xl py-3 text-[11px] text-primary" onClick={() => openHistory("withdraw")}><ArrowUpFromLine className="h-5 w-5" />Penarikan</Button>
+          <Button variant="outline" className="h-auto flex-col gap-2 rounded-xl py-3 text-[11px] text-primary" onClick={() => openHistory("earning")}><TrendingUp className="h-5 w-5" />Pendapatan</Button>
         </div>
       </section>
 
@@ -205,7 +209,7 @@ const Profile = () => {
       <ReferralDialog open={referralOpen} onOpenChange={setReferralOpen} referralCode={profile.referral_code || ""} />
       <DailyCheckinDialog open={checkinOpen} onOpenChange={setCheckinOpen} onSuccess={refreshProfile} />
       <SpinWheelDialog open={spinOpen} onOpenChange={setSpinOpen} onSuccess={refreshProfile} />
-      <TransactionHistoryDialog key={`${historyMode.tab}-${historyOpen}`} open={historyOpen} onOpenChange={setHistoryOpen} defaultTab={historyMode.tab} title={historyMode.title} />
+      <TransactionHistoryDialog key={`${historyKind}-${historyOpen}`} open={historyOpen} onOpenChange={setHistoryOpen} kind={historyKind} />
     </div>
   );
 };
