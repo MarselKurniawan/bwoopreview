@@ -1,16 +1,8 @@
 import LiveClock from "@/components/LiveClock";
 import { useState, useEffect } from "react";
 import { Card } from "@/components/ui/card";
-import { Search, ChevronRight, Lock, SlidersHorizontal, Check, Zap, ArrowDownWideNarrow, ArrowUpWideNarrow, PackageOpen } from "@/lib/icons";
+import { Search, ChevronRight, Lock, SlidersHorizontal, PackageOpen } from "@/lib/icons";
 import { DeviceMobileCamera, BatteryVerticalFull, Headphones, SpeakerHifi } from "@phosphor-icons/react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/hooks/useAuth";
 import { getCatalogProducts, getInvestments, Investment, Product } from "@/lib/database";
 import InvestDialog from "@/components/InvestDialog";
@@ -19,6 +11,7 @@ import ProductCard from "@/components/ProductCard";
 import { useVipTitles } from "@/hooks/useVipTitles";
 import { cn } from "@/lib/utils";
 import RechargeDialog from "@/components/RechargeDialog";
+import ProductFilterDialog from "@/components/ProductFilterDialog";
 
 const ProductPage = () => {
   const { user, profile, refreshProfile } = useAuth();
@@ -35,6 +28,7 @@ const ProductPage = () => {
   const [query, setQuery] = useState("");
   const [rechargeOpen, setRechargeOpen] = useState(false);
   const [vipLevelFilter, setVipLevelFilter] = useState<number | "all">("all");
+  const [filterOpen, setFilterOpen] = useState(false);
 
   const loadData = async () => {
     const [productsData, investmentsData] = await Promise.all([
@@ -111,38 +105,19 @@ const ProductPage = () => {
       </div>
       <div className="px-4 mt-5 flex items-center justify-between">
         <div><h2 className="font-heading text-lg">Katalog produk</h2><p className="text-[10px] text-muted-foreground">{filteredProducts.length} pilihan dalam kategori ini</p></div>
-          <DropdownMenu>
-            <DropdownMenuTrigger aria-label="Filter dan urutkan produk" className="relative w-11 h-11 shrink-0 rounded-full border border-border bg-card shadow-card flex items-center justify-center text-foreground hover:border-primary/40 outline-none">
-              <SlidersHorizontal className="w-4 h-4" />
-              {activeFiltersCount > 0 && (
-                <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-primary text-primary-foreground text-[9px] font-bold flex items-center justify-center">
-                  {activeFiltersCount}
-                </span>
-              )}
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="text-xs w-52">
-              <DropdownMenuLabel className="text-[10px] text-muted-foreground">Urutkan Harga</DropdownMenuLabel>
-              <DropdownMenuItem onClick={() => setPriceSort("none")}>
-                {priceSort === "none" && <Check className="w-3 h-3 mr-1" />} Default
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setPriceSort("asc")}>
-                <ArrowUpWideNarrow className="w-3 h-3 mr-1" /> Termurah
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setPriceSort("desc")}>
-                <ArrowDownWideNarrow className="w-3 h-3 mr-1" /> Termahal
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuLabel className="text-[10px] text-muted-foreground">Urutkan Periode</DropdownMenuLabel>
-              <DropdownMenuItem onClick={() => setValiditySort("none")}>Default</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setValiditySort("asc")}>Tersingkat</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setValiditySort("desc")}>Terlama</DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuLabel className="text-[10px] text-muted-foreground">Status</DropdownMenuLabel>
-              <DropdownMenuItem onClick={() => setVipFilter("all")}>Semua</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setVipFilter("available")}>Tersedia</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setVipFilter("locked")}>Terkunci</DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <button
+            type="button"
+            onClick={() => setFilterOpen(true)}
+            aria-label="Filter dan urutkan produk"
+            className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border bg-card text-foreground shadow-card"
+          >
+            <SlidersHorizontal className="h-4 w-4" />
+            {activeFiltersCount > 0 && (
+              <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[9px] font-bold text-primary-foreground">
+                {activeFiltersCount}
+              </span>
+            )}
+          </button>
       </div>
 
       {/* Product list */}
@@ -202,6 +177,17 @@ const ProductPage = () => {
         </div>
       )}
 
+      <ProductFilterDialog
+        open={filterOpen}
+        onOpenChange={setFilterOpen}
+        priceSort={priceSort}
+        validitySort={validitySort}
+        availability={vipFilter}
+        onPriceSortChange={setPriceSort}
+        onValiditySortChange={setValiditySort}
+        onAvailabilityChange={setVipFilter}
+        resultCount={availableProducts.length + lockedProducts.length + comingSoonProducts.length}
+      />
       <ProductDetailDialog open={detailOpen} onOpenChange={setDetailOpen} product={selectedProduct} userName={profile?.name} onInvest={handleInvestFromDetail} />
       <RechargeDialog open={rechargeOpen} onOpenChange={setRechargeOpen} onSuccess={loadData} />
       <InvestDialog open={investOpen} onOpenChange={setInvestOpen} product={selectedProduct} balance={profile?.balance || 0} onSuccess={loadData} />

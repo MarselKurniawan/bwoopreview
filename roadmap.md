@@ -59,3 +59,6 @@
 - [x] Pastikan akun 083842742923@gmail.com menjadi admin dengan nomor login 083842742923.
 - [x] Pisahkan dan rombak modal Isi Ulang, Penarikan, serta Pendapatan dengan kategori Profit, Kode Kupon, Check-in, Rabat, dan Roda Putar.
 - [x] Rombak tampilan Berita dan Artikel Pembaruan di Beranda.
+- [x] Sederhanakan penjelasan syarat anggota aktif untuk VIP di halaman Tim.
+- [x] Tambahkan 10 berita pembaruan dummy agar tampil di Beranda.
+- [x] Rombak desain pop-up filter pada halaman Produk.
