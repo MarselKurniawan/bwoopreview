@@ -160,6 +160,16 @@ const Profile = () => {
         <ChevronRight className="h-4 w-4 text-primary" />
       </button>
 
+      <section aria-label="Riwayat transaksi" className="mt-5 rounded-2xl border border-border bg-card p-4 shadow-card">
+        <h2 className="font-heading text-base text-foreground">Riwayat transaksi</h2>
+        <p className="mt-1 text-[11px] text-muted-foreground">Lihat isi ulang, penarikan, dan pendapatan akunmu.</p>
+        <div className="mt-3 grid grid-cols-3 gap-2">
+          <Button variant="outline" className="h-auto flex-col gap-2 rounded-xl py-3 text-[11px] text-primary" onClick={() => openHistory("deposit", "Riwayat transaksi")}><ArrowDownToLine className="h-5 w-5" />Isi ulang</Button>
+          <Button variant="outline" className="h-auto flex-col gap-2 rounded-xl py-3 text-[11px] text-primary" onClick={() => openHistory("withdraw", "Riwayat transaksi")}><ArrowUpFromLine className="h-5 w-5" />Penarikan</Button>
+          <Button variant="outline" className="h-auto flex-col gap-2 rounded-xl py-3 text-[11px] text-primary" onClick={() => openHistory("earning", "Riwayat transaksi")}><TrendingUp className="h-5 w-5" />Pendapatan</Button>
+        </div>
+      </section>
+
       {/* Menu grid */}
       <div>
         <div className="mb-2.5 flex items-center gap-2">
@@ -195,7 +205,7 @@ const Profile = () => {
       <ReferralDialog open={referralOpen} onOpenChange={setReferralOpen} referralCode={profile.referral_code || ""} />
       <DailyCheckinDialog open={checkinOpen} onOpenChange={setCheckinOpen} onSuccess={refreshProfile} />
       <SpinWheelDialog open={spinOpen} onOpenChange={setSpinOpen} onSuccess={refreshProfile} />
-      <TransactionHistoryDialog open={historyOpen} onOpenChange={setHistoryOpen} defaultTab={historyMode.tab} title={historyMode.title} />
+      <TransactionHistoryDialog key={`${historyMode.tab}-${historyOpen}`} open={historyOpen} onOpenChange={setHistoryOpen} defaultTab={historyMode.tab} title={historyMode.title} />
     </div>
   );
 };

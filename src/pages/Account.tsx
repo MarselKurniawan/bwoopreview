@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { SquaresFour } from "@phosphor-icons/react";
-import TransactionHistoryDialog from "@/components/TransactionHistoryDialog";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { formatCurrency, getInvestments, getNextClaimDelayMs, Investment } from "@/lib/database";
@@ -11,7 +10,6 @@ const Account = () => {
   const { user, profile, refreshProfile } = useAuth();
   const [investments, setInvestments] = useState<Investment[]>([]);
   const [refreshing, setRefreshing] = useState(false);
-  const [historyTab, setHistoryTab] = useState<"deposit" | "withdraw" | "earning" | null>(null);
 
   const refreshData = useCallback(async () => {
     if (!user) return;
@@ -70,17 +68,6 @@ const Account = () => {
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground"><Zap className="h-4 w-4" /></span>
         <div><p className="text-xs font-semibold text-foreground">Profit masuk otomatis</p><p className="mt-1 text-[11px] text-muted-foreground">Pendapatan harian langsung ditambahkan ke saldo setiap 24 jam.</p></div>
       </section>
-
-      <section aria-label="Riwayat transaksi" className="mt-5 rounded-2xl border border-border bg-card p-4 shadow-card">
-        <h2 className="font-heading text-base text-foreground">Riwayat transaksi</h2>
-        <p className="mt-1 text-[11px] text-muted-foreground">Lihat isi ulang, penarikan, dan pendapatan akunmu.</p>
-        <div className="mt-3 grid grid-cols-3 gap-2">
-          <Button variant="outline" className="h-auto flex-col gap-2 rounded-xl py-3 text-[11px] text-primary" onClick={() => setHistoryTab("deposit")}><ArrowDownRight className="h-5 w-5" />Isi ulang</Button>
-          <Button variant="outline" className="h-auto flex-col gap-2 rounded-xl py-3 text-[11px] text-primary" onClick={() => setHistoryTab("withdraw")}><ArrowUpRight className="h-5 w-5" />Penarikan</Button>
-          <Button variant="outline" className="h-auto flex-col gap-2 rounded-xl py-3 text-[11px] text-primary" onClick={() => setHistoryTab("earning")}><TrendingUp className="h-5 w-5" />Pendapatan</Button>
-        </div>
-      </section>
-      <TransactionHistoryDialog key={historyTab || "closed"} open={historyTab !== null} onOpenChange={(open) => { if (!open) setHistoryTab(null); }} defaultTab={historyTab || "all"} title="Riwayat transaksi" />
 
       <section className="mt-7">
         <div className="mb-4 flex items-center justify-between gap-3">

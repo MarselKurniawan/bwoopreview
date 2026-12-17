@@ -52,3 +52,7 @@
 - [x] Jadikan notifikasi biru dengan font Rubik.
 - [x] Tambahkan riwayat isi ulang, penarikan dan pendapatan di Aset.
 - [x] Hitung VIP hanya dari tim dengan produk aktif, sinkronkan dan uji perubahan.
+
+- [x] Pindahkan riwayat Isi ulang, Penarikan, dan Pendapatan ke Profil dan uji ketiga tab.
+- [x] Periksa aturan VIP: hanya tim berproduk aktif dan level dapat turun saat anggota tidak memenuhi syarat.
+- [ ] Terapkan batas pembelian “120” untuk tiket dan/atau tim VIP — menunggu konfirmasi arti nominal serta cakupannya.
