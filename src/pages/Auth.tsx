@@ -1,4 +1,5 @@
 import { normalizeNationalPhone, generateVerificationCode, matchesVerification } from "@/lib/authVerification";
+import { accountPasswordSchema } from "@/lib/passwordRules";
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import LiveClock from "@/components/LiveClock";
@@ -32,8 +33,8 @@ const phoneSchema = z
   .string()
   .min(9, "Nomor WhatsApp minimal 9 digit tanpa kode negara")
   .regex(/^[0-9+]+$/, "Format nomor tidak valid");
-const passwordSchema = z.string().min(1, "Kata sandi tidak boleh kosong");
-const registerPasswordSchema = z.string().min(6, "Kata sandi minimal 6 karakter");
+const passwordSchema = accountPasswordSchema;
+const registerPasswordSchema = accountPasswordSchema;
 
 type AuthView = "login" | "register";
 
@@ -362,7 +363,7 @@ const Auth = () => {
                     id="register-password"
                     type={showPassword ? "text" : "password"}
                     autoComplete="new-password"
-                    placeholder="6–20 angka"
+                    placeholder="Minimal 6 karakter, angka saja boleh"
                     value={registerPassword}
                     onChange={(e) => setRegisterPassword(e.target.value)}
                     required
@@ -393,7 +394,7 @@ const Auth = () => {
                     autoComplete="new-password"
                     placeholder="Ulangi kata sandi"
                     value={registerConfirmPassword}
-                    onChange={(e) => setRegisterPassword(e.target.value)}
+                    onChange={(e) => setRegisterConfirmPassword(e.target.value)}
                     required
                     className="h-8 border-0 bg-transparent px-3 text-xs shadow-none focus-visible:ring-0"
                   />

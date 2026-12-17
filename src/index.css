@@ -2,6 +2,15 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer components {
+  .notification-blue, .notification-blue * {
+    font-family: "Rubik Variable", "Rubik", sans-serif;
+  }
+  .notification-blue [data-icon], .notification-blue [data-type="error"] {
+    color: hsl(var(--primary));
+  }
+}
+
 /* Editorial SaaS — off-white + deep ink blue, sharp square, generous whitespace */
 
 @font-face {

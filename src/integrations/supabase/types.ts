@@ -819,6 +819,10 @@ export type Database = {
           vip_level: number
         }[]
       }
+      get_my_vip_team_counts: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       get_referral_team: {
         Args: { _referral_code?: string }
         Returns: {
@@ -852,9 +856,19 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_vip_product_active: {
+        Args: {
+          _created_at: string
+          _days_remaining: number
+          _status: string
+          _validity: number
+        }
+        Returns: boolean
+      }
       spin_lucky_wheel: { Args: { _ticket_id: string }; Returns: Json }
       sync_my_vip_level: { Args: Record<PropertyKey, never>; Returns: number }
       validate_referral_code: { Args: { _code: string }; Returns: boolean }
+      vip_team_counts: { Args: { _user_id: string }; Returns: Json }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"

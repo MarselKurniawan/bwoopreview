@@ -1,4 +1,5 @@
 import * as React from "react";
+import "@fontsource-variable/rubik";
 import * as ToastPrimitives from "@radix-ui/react-toast";
 import { cva, type VariantProps } from "class-variance-authority";
 import { X } from "@/lib/icons";
@@ -23,12 +24,12 @@ const ToastViewport = React.forwardRef<
 ToastViewport.displayName = ToastPrimitives.Viewport.displayName;
 
 const toastVariants = cva(
-  "group pointer-events-auto relative flex w-full items-start justify-between gap-3 overflow-hidden rounded-3xl border border-border/70 bg-card px-5 pb-5 pt-6 pr-10 backdrop-blur-sm shadow-[0_8px_24px_-16px_hsl(var(--foreground)/0.45)] transition-all data-[swipe=cancel]:translate-x-0 data-[swipe=end]:translate-y-[var(--radix-toast-swipe-end-y)] data-[swipe=move]:translate-y-[var(--radix-toast-swipe-move-y)] data-[swipe=move]:transition-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-80 data-[state=closed]:slide-out-to-bottom-full data-[state=open]:slide-in-from-bottom-full",
+  "notification-blue group pointer-events-auto relative flex w-full items-start justify-between gap-3 overflow-hidden rounded-3xl border border-primary/40 bg-card px-5 pb-5 pt-6 pr-10 backdrop-blur-sm shadow-[0_8px_24px_-16px_hsl(var(--foreground)/0.45)] transition-all data-[swipe=cancel]:translate-x-0 data-[swipe=end]:translate-y-[var(--radix-toast-swipe-end-y)] data-[swipe=move]:translate-y-[var(--radix-toast-swipe-move-y)] data-[swipe=move]:transition-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-80 data-[state=closed]:slide-out-to-bottom-full data-[state=open]:slide-in-from-bottom-full",
   {
     variants: {
       variant: {
         default: "text-foreground",
-        destructive: "destructive group border-destructive/40 text-foreground",
+        destructive: "border-primary/40 text-primary",
       },
     },
     defaultVariants: {

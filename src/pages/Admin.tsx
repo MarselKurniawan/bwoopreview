@@ -240,7 +240,7 @@ const Admin = () => {
     }
     if (success) {
       const { data: upgraded } = await supabase.rpc('admin_sync_all_vip_levels');
-      toast({ title: "Tingkatan VIP Disimpan", description: `Syarat tersimpan. ${upgraded ?? 0} member otomatis naik level.` });
+      toast({ title: "Tingkatan VIP Disimpan", description: `Syarat tersimpan. Level ${upgraded ?? 0} member disesuaikan dengan tim aktif.` });
     } else {
       toast({ title: "Gagal Simpan Tingkatan", description: "Beberapa tingkatan tidak dapat disimpan", variant: "destructive" });
     }
@@ -782,7 +782,7 @@ const Admin = () => {
           </DialogHeader>
           <div className="flex-1 min-h-0 overflow-y-auto px-6 py-3 space-y-3">
             <p className="text-[11px] text-muted-foreground">
-              Tersedia <b>VIP 0 sampai VIP 10</b>. Member otomatis naik saat jumlah tim A+B+C dan total deposit pribadinya memenuhi syarat, termasuk saat membuka web. Isi 0 di kedua kolom agar level tidak dipakai otomatis. Level tidak turun otomatis.
+              Tersedia <b>VIP 0 sampai VIP 10</b>. Hanya anggota A+B+C dengan produk aktif yang belum kedaluwarsa dihitung, satu kali per anggota. Total deposit pribadi tetap harus memenuhi syarat. Level disesuaikan kembali jika tim aktif berkurang. Isi 0 di kedua kolom agar level tidak dipakai otomatis.
             </p>
 
             {editingVip.map((cfg, idx) => (

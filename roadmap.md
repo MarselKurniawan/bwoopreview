@@ -48,7 +48,7 @@
 - [x] Catat hadiah fisik sebagai riwayat menunggu klaim, sedangkan hadiah saldo langsung masuk.
 - [x] Sediakan riwayat klaim bagi member dan tindakan penyelesaian bagi admin, lalu uji alurnya.
 - [x] Rombak modal beli produk menjadi ringkasan pesanan dengan kotak lebih kecil dan ikon baru; periksa jumlah, ponsel, dan dua tema tanpa membeli.
-- [ ] Perbaiki kata sandi bebas minimal 6 karakter dan konfirmasi daftar.
-- [ ] Jadikan notifikasi biru dengan font Rubik.
-- [ ] Tambahkan riwayat isi ulang, penarikan dan pendapatan di Aset.
-- [ ] Hitung VIP hanya dari tim dengan produk aktif, sinkronkan dan uji perubahan.
+- [x] Perbaiki kata sandi bebas minimal 6 karakter dan konfirmasi daftar.
+- [x] Jadikan notifikasi biru dengan font Rubik.
+- [x] Tambahkan riwayat isi ulang, penarikan dan pendapatan di Aset.
+- [x] Hitung VIP hanya dari tim dengan produk aktif, sinkronkan dan uji perubahan.

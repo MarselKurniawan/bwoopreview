@@ -19,7 +19,7 @@
 - Normalize coupon entry and generation through couponCode.ts so both admin and member paths use letter-only codes.
 - Admin product categories must use the same stored identifiers as catalog tabs, preserving legacy category values when editing older products.
 - Prize-board animation must end on the reward returned by spin_lucky_wheel; UI artwork must never determine winnings. Admin chooses balance or physical before adding a reward: balance credits immediately, while physical prizes use admin-uploaded photos, carry zero balance value, and stay pending in transaction-backed member/admin claim history until the role-checked admin_claim_physical_prize RPC marks them claimed.
-- Membership supports VIP 0 through VIP 10; automatic upgrades use the stored A+B+C team and deposit thresholds, with sync_my_vip_level as the app-entry reconciliation fallback.
+- Membership supports VIP 0 through VIP 10; VIP team counts use distinct A+B+C members with active, unexpired investments through vip_team_counts and is_vip_product_active. Investment triggers and app-entry sync reconcile levels in both directions against stored team/deposit thresholds, so expired members stop qualifying.
 
 - Reuse ProductCard for available, VIP-locked and coming-soon catalog entries; keep red styling conditional on stored promotional fields. Owned products show remaining rental days derived from the investment start and validity.
 - Run due daily profit through auto-claim-profits on authenticated app entry and the hourly schedule; never reintroduce manual claim buttons or separate client-side balance/rebate writes.

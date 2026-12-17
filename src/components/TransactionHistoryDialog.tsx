@@ -128,11 +128,17 @@ const TransactionHistoryDialog = ({ open, onOpenChange, defaultTab = "all", titl
   const { user } = useAuth();
   const [loading, setLoading] = useState(false);
   const [txs, setTxs] = useState<Transaction[]>([]);
+  const [loadError, setLoadError] = useState(false);
 
   useEffect(() => {
     if (!open || !user) return;
     setLoading(true);
-    getTransactions(user.id).then(setTxs).finally(() => setLoading(false));
+    setLoadError(false);
+    let active = true;
+    getTransactions(user.id).then((rows) => { if (active) setTxs(rows); })
+      .catch(() => { if (active) setLoadError(true); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
   }, [open, user]);
 
   const lists = {
@@ -143,6 +149,7 @@ const TransactionHistoryDialog = ({ open, onOpenChange, defaultTab = "all", titl
   };
 
   const renderList = (items: Transaction[]) => {
+    if (loadError) return <p role="alert" className="p-6 text-center text-xs text-primary">Riwayat belum bisa dimuat. Tutup lalu buka kembali untuk mencoba.</p>;
     if (loading) return <div className="flex items-center justify-center py-12"><Loader2 className="w-4 h-4 animate-spin text-primary" /></div>;
     if (items.length === 0) return (
       <div className="text-center py-16 px-6">
@@ -170,7 +177,7 @@ const TransactionHistoryDialog = ({ open, onOpenChange, defaultTab = "all", titl
             <TabsList className="grid grid-cols-4">
               {(["all","deposit","withdraw","earning"] as const).map(k => (
                 <TabsTrigger key={k} value={k}>
-                  {k==="all"?"Semua":k==="deposit"?"Deposit":k==="withdraw"?"Tarik":"Bonus"}
+                  {k==="all"?"Semua":k==="deposit"?"Isi ulang":k==="withdraw"?"Penarikan":"Pendapatan"}
                 </TabsTrigger>
               ))}
             </TabsList>

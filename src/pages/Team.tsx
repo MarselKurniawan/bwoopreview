@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Copy, Link2, Medal, Users } from "@/lib/icons";
@@ -18,6 +19,15 @@ const Team = () => {
   const [team, setTeam] = useState<MultiLevelTeam>({ levelA: [], levelB: [], levelC: [], total: 0 });
   const [longTermIds, setLongTermIds] = useState<Set<string>>(new Set());
   const [filter, setFilter] = useState<"all" | "A" | "B" | "C">("all");
+  const { data: vipTeam, isError: vipTeamError } = useQuery({
+    queryKey: ["vip-active-team", profile?.user_id],
+    enabled: !!profile?.user_id,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("get_my_vip_team_counts");
+      if (error) throw error;
+      return data as { A: number; B: number; C: number; total: number };
+    },
+  });
 
   const loadData = async () => {
     if (profile?.referral_code) {
@@ -96,9 +106,15 @@ const Team = () => {
       </section>
 
       <section className="relative z-10 mx-3 -mt-1 grid grid-cols-3 overflow-hidden rounded-b-3xl border border-t-0 border-border bg-card shadow-card sm:mx-8">
-        <div className="p-4 sm:p-5"><p className="text-[10px] text-muted-foreground">Total anggota</p><p className="mt-2 font-heading text-2xl text-primary">{team.total}</p><p className="mt-1 text-[9px] text-muted-foreground">di 3 tingkat</p></div>
+        <div className="p-4 sm:p-5"><p className="text-[10px] text-muted-foreground">Tim aktif untuk VIP</p><p className="mt-2 font-heading text-2xl text-primary">{vipTeam?.total ?? "—"}</p><p className="mt-1 text-[9px] text-muted-foreground">{vipTeamError ? "Belum bisa dimuat" : "produk aktif · A+B+C"}</p></div>
         <div className="border-x border-border p-4 sm:p-5"><p className="text-[10px] text-muted-foreground">Pendapatan tim</p><p className="mt-2 break-all font-heading text-sm sm:text-xl">{formatCurrency(profile?.team_income || 0)}</p><p className="mt-1 text-[9px] text-muted-foreground">akumulasi</p></div>
         <div className="p-4 sm:p-5"><p className="text-[10px] text-muted-foreground">Rabat harian</p><p className="mt-2 break-all font-heading text-sm sm:text-xl">{formatCurrency(profile?.rabat_income || 0)}</p><Link to="/commission-history" className="mt-1 inline-flex items-center gap-1 text-[9px] text-primary">Riwayat <ArrowRight className="h-2.5 w-2.5" /></Link></div>
+      </section>
+
+      <section aria-label="Syarat tim VIP" className="mt-4 rounded-2xl border border-primary/20 bg-secondary p-4">
+        <p className="text-xs font-semibold text-primary">Yang dihitung hanya anggota dengan produk aktif</p>
+        <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">Akun yang baru daftar, belum membeli produk, atau masa produknya sudah habis tidak dihitung untuk VIP. Satu anggota dihitung sekali, meskipun punya beberapa produk.</p>
+        <p className="mt-2 text-[11px] font-semibold text-primary">A: {vipTeam?.A ?? "—"} · B: {vipTeam?.B ?? "—"} · C: {vipTeam?.C ?? "—"}</p>
       </section>
 
       <section className="mt-8 grid gap-5">
@@ -118,7 +134,7 @@ const Team = () => {
         </div>
 
         <div className="overflow-hidden rounded-[1.75rem] border border-border bg-card shadow-card">
-          <div className="flex items-center justify-between px-5 pb-3 pt-5"><div><p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">Direktori jaringan</p><h2 className="mt-1 text-xl">Anggota tim</h2></div><Users className="h-6 w-6 text-primary" /></div>
+          <div className="flex items-center justify-between px-5 pb-3 pt-5"><div><p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">Direktori jaringan</p><h2 className="mt-1 text-xl">Anggota tim</h2><p className="mt-1 text-[10px] text-muted-foreground">{team.total} anggota terdaftar · bukan hitungan VIP</p></div><Users className="h-6 w-6 text-primary" /></div>
           <div className="flex gap-2 overflow-x-auto px-5 pb-4 no-scrollbar" role="tablist" aria-label="Level anggota">
             {filters.map((item) => (
               <button key={item.key} role="tab" aria-selected={filter === item.key} onClick={() => setFilter(item.key)} className={cn(

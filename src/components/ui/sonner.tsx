@@ -1,4 +1,5 @@
 import { useTheme } from "next-themes";
+import "@fontsource-variable/rubik";
 import { Toaster as Sonner, toast } from "sonner";
 
 type ToasterProps = React.ComponentProps<typeof Sonner>;
@@ -11,7 +12,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
       theme={theme as ToasterProps["theme"]}
       position="bottom-center"
       offset={96}
-      className="toaster group"
+      className="toaster notification-blue group"
       toastOptions={{
         classNames: {
           toast:
@@ -20,7 +21,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
           description: "group-[.toast]:text-[10px] group-[.toast]:text-muted-foreground",
           actionButton: "group-[.toast]:rounded-xl group-[.toast]:bg-primary group-[.toast]:text-primary-foreground",
           cancelButton: "group-[.toast]:rounded-xl group-[.toast]:bg-muted group-[.toast]:text-muted-foreground",
-          error: "group-[.toaster]:border-l-destructive",
+          error: "group-[.toaster]:border-primary group-[.toaster]:text-primary",
         },
       }}
       {...props}

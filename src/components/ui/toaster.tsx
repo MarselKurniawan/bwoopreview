@@ -51,7 +51,7 @@ export function Toaster() {
             <div className="flex w-full items-start gap-3">
               <span
                 className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${
-                  bad ? "bg-destructive/10 text-destructive" : "bg-primary/10 text-primary"
+                  "bg-primary/10 text-primary"
                 }`}
               >
                 <Icon className="h-6 w-6" />
@@ -59,7 +59,7 @@ export function Toaster() {
               <div className="min-w-0 flex-1 space-y-0.5">
                 <p
                   className={`text-[9px] font-semibold uppercase tracking-[0.18em] ${
-                    bad ? "text-destructive" : "text-primary"
+                    "text-primary"
                   }`}
                 >
                   {bad ? "Gagal" : "Info"}
