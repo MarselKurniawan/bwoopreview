@@ -16,6 +16,8 @@ import Profile from "./pages/Profile";
 import Admin from "./pages/Admin";
 import AdminUsers from "./pages/AdminUsers";
 import AdminProducts from "./pages/AdminProducts";
+import AdminArticles from "./pages/AdminArticles";
+import Article from "./pages/Article";
 import CommissionHistory from "./pages/CommissionHistory";
 import Notifications from "./pages/Notifications";
 import Auth from "./pages/Auth";
@@ -38,6 +40,8 @@ const App = () => (
         <BrowserRouter>
           <AuthProvider>
           <Routes>
+            <Route path="/articles/:id" element={<ProtectedRoute><Article /></ProtectedRoute>} />
+            <Route path="/admin/articles" element={<ProtectedRoute adminOnly><Layout wide><AdminArticles /></Layout></ProtectedRoute>} />
             <Route path="/auth" element={<Auth />} />
             <Route path="/about" element={<About />} />
             <Route path="/contact" element={<Contact />} />

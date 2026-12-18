@@ -15,6 +15,13 @@
       "when": 1797530378872,
       "tag": "0001_minimum_120k_vip_and_spin",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797559318838,
+      "tag": "0002_article_photo_access",
+      "breakpoints": true
     }
   ]
 }

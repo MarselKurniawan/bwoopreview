@@ -62,3 +62,4 @@
 - [x] Sederhanakan penjelasan syarat anggota aktif untuk VIP di halaman Tim.
 - [x] Tambahkan 10 berita pembaruan dummy agar tampil di Beranda.
 - [x] Rombak desain pop-up filter pada halaman Produk.
+- [x] Jadikan pembaca artikel satu halaman penuh dan tambahkan tambah/edit/hapus beserta unggah foto di admin; uji alur lengkap.

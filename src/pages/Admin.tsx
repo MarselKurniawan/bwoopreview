@@ -62,6 +62,7 @@ import {
     ChevronLeft,
     ChevronRight,
     RefreshCw,
+    Newspaper,
   } from "@/lib/icons";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -586,6 +587,7 @@ const Admin = () => {
           <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => setCouponDialogOpen(true)} title="Kode Kupon">
             <Ticket className="w-3.5 h-3.5" />
           </Button>
+          <Link to="/admin/articles" className="inline-flex items-center gap-2 rounded-xl bg-primary px-3 text-xs text-primary-foreground" aria-label="Kelola artikel"><Newspaper className="h-4 w-4" />Artikel</Link>
           <Link to="/admin/products">
             <Button variant="outline" size="icon" className="h-8 w-8" title="Produk">
               <Package className="w-3.5 h-3.5" />

@@ -1,5 +1,6 @@
 import QuickActionGrid from "@/components/QuickActionGrid";
 import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Ticket, Share2, TrendingUp, ArrowUpFromLine } from "@/lib/icons";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
@@ -31,7 +32,10 @@ const Home = () => {
   const [spinOpen, setSpinOpen] = useState(false);
   const [couponOpen, setCouponOpen] = useState(false);
   const [couponPrefill, setCouponPrefill] = useState("");
-  const [news, setNews] = useState<NewsItem[]>([]);
+  const { data: news = [], isError: newsError, refetch: reloadNews } = useQuery({ queryKey: ["articles", "home"], queryFn: async () => {
+    const { data, error } = await supabase.from("news_articles").select("id,title,summary,body,image_url,published_at").eq("is_active", true).order("published_at", { ascending: false }).order("id").limit(100);
+    if (error) throw error; return (data || []) as NewsItem[];
+  } });
 
   useEffect(() => {
     const action = searchParams.get("action");
@@ -52,10 +56,6 @@ const Home = () => {
     searchParams.delete("action");
     setSearchParams(searchParams, { replace: true });
   }, [searchParams, setSearchParams]);
-
-  useEffect(() => {
-    supabase.from("news_articles").select("id,title,summary,body,image_url,published_at").eq("is_active", true).order("published_at", { ascending: false }).order("id").then(({ data }) => setNews((data ?? []) as NewsItem[]));
-  }, []);
 
   const loadData = async () => { await refreshProfile(); };
 
@@ -85,7 +85,7 @@ const Home = () => {
       <div className="mb-2.5 mt-5 flex items-center gap-2"><h2 className="font-heading text-[16px] text-foreground">Akses cepat</h2><span className="h-[3px] w-10 rounded-full bg-primary" /></div>
       <QuickActionGrid />
 
-      <HomeNewsroom items={news} />
+      {newsError ? <div className="mt-7 rounded-2xl border p-5 text-sm">Berita belum dapat dimuat. <button className="text-primary" onClick={() => void reloadNews()}>Coba lagi</button></div> : <HomeNewsroom items={news} />}
 
       <RechargeDialog open={rechargeOpen} onOpenChange={setRechargeOpen} onSuccess={loadData} />
       <WithdrawDialog open={withdrawOpen} onOpenChange={setWithdrawOpen} balance={profile?.balance || 0} onSuccess={loadData} />
