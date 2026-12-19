@@ -63,3 +63,7 @@
 - [x] Tambahkan 10 berita pembaruan dummy agar tampil di Beranda.
 - [x] Rombak desain pop-up filter pada halaman Produk.
 - [x] Jadikan pembaca artikel satu halaman penuh dan tambahkan tambah/edit/hapus beserta unggah foto di admin; uji alur lengkap.
+
+- [x] Perjelas dua syarat VIP: total deposit pribadi dan jumlah tim aktif, cocokkan tabel VIP 1–10, lalu uji batas VIP 1.
+- [x] Jelaskan lokasi pengaturan link grup WhatsApp dan perbedaan link Pengumuman/Layanan.
+- [ ] Pastikan apakah bawahan wajib deposit Rp120.000 selain produk aktif Rp120.000 — menunggu jawaban pengguna.

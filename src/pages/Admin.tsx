@@ -784,7 +784,7 @@ const Admin = () => {
           </DialogHeader>
           <div className="flex-1 min-h-0 overflow-y-auto px-6 py-3 space-y-3">
             <p className="text-[11px] text-muted-foreground">
-              Tersedia <b>VIP 0 sampai VIP 10</b>. Hanya anggota A+B+C dengan produk aktif dari pembelian minimal Rp120.000 yang dihitung, satu kali per anggota. Total deposit pribadi tetap harus memenuhi syarat. Level disesuaikan kembali jika tim aktif berkurang. Isi 0 di kedua kolom agar level tidak dipakai otomatis.
+              Tersedia <b>VIP 0 sampai VIP 10</b>. Naik level wajib memenuhi dua syarat sekaligus: total deposit pribadi pemilik akun dan jumlah tim A+B+C yang memenuhi syarat. Deposit pribadi bukan deposit bawahan. Tim hanya menghitung anggota unik dengan produk aktif minimal Rp120.000. Level dapat turun jika tim aktif berkurang. Isi 0 di kedua kolom agar level tidak dipakai otomatis.
             </p>
 
             {editingVip.map((cfg, idx) => (
@@ -822,8 +822,9 @@ const Admin = () => {
                       <Input type="number" min={0} aria-label={`Jumlah tim VIP ${cfg.level}`} value={cfg.members} onChange={(e) => { const val = Number(e.target.value) || 0; setEditingVip(prev => prev.map((v, i) => i === idx ? { ...v, members: val } : v)); }} className="h-8 text-sm" />
                     </div>
                     <div>
-                      <Label className="text-[10px] text-muted-foreground">Min. deposit (Rp)</Label>
+                      <Label className="text-[10px] text-muted-foreground">Min. total deposit pribadi (Rp)</Label>
                       <Input type="number" min={0} aria-label={`Minimal deposit VIP ${cfg.level}`} value={cfg.deposit} onChange={(e) => { const val = Number(e.target.value) || 0; setEditingVip(prev => prev.map((v, i) => i === idx ? { ...v, deposit: val } : v)); }} className="h-8 text-sm" />
+                      <p className="mt-1 text-[9px] text-muted-foreground">Deposit pemilik akun, bukan bawahannya.</p>
                     </div>
                   </div>
                 )}

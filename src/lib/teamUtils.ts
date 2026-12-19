@@ -1,6 +1,7 @@
 import { supabase } from '@/integrations/supabase/client';
 import type { Database } from '@/integrations/supabase/types';
 import { Profile, getVipSettings } from './database';
+import { VIP_REFERENCE_REQUIREMENTS, vipLevelForRequirements } from './vipLevels';
 
 type ReferralTeamRow = Database['public']['Functions']['get_referral_team']['Returns'][number];
 
@@ -26,13 +27,7 @@ export const COMMISSION_RATES = {
 export { REBATE_RATES as RABAT_RATES } from './rebateRates';
 
 // Default VIP thresholds (fallback if DB fetch fails)
-export let VIP_THRESHOLDS = [
-  { level: 5, members: 300, deposit: 0 },
-  { level: 4, members: 200, deposit: 0 },
-  { level: 3, members: 100, deposit: 0 },
-  { level: 2, members: 50, deposit: 0 },
-  { level: 1, members: 10, deposit: 0 },
-];
+export let VIP_THRESHOLDS = [...VIP_REFERENCE_REQUIREMENTS].sort((a, b) => b.level - a.level);
 
 // Load VIP thresholds from database
 export const loadVipThresholds = async () => {
@@ -48,13 +43,7 @@ export const loadVipThresholds = async () => {
 // Calculate VIP level from total team count AND personal deposit (total_recharge)
 // Naik VIP wajib MEMENUHI dua syarat sekaligus: jumlah member & akumulasi deposit.
 export const calculateVipLevel = (totalMembers: number, totalDeposit: number = 0): number => {
-  for (const tier of VIP_THRESHOLDS) {
-    // Skip tier yang belum dikonfigurasi (members & deposit dua-duanya 0/kosong)
-    // supaya user tidak otomatis naik ke level tertinggi.
-    if ((tier.members ?? 0) <= 0 && (tier.deposit ?? 0) <= 0) continue;
-    if (totalMembers >= tier.members && totalDeposit >= tier.deposit) return tier.level;
-  }
-  return 0;
+  return vipLevelForRequirements(totalMembers, totalDeposit, VIP_THRESHOLDS);
 };
 
 // Get multi-level team members (3 levels deep)

@@ -113,6 +113,8 @@ const Team = () => {
 
       <section aria-label="Syarat tim VIP" className="mt-4 rounded-2xl border border-primary/20 bg-secondary p-4">
         <p className="text-[11px] font-semibold leading-relaxed text-primary">Hanya anggota yang memiliki produk aktif yang dapat dihitung untuk level VIP.</p>
+        <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">Naik VIP membutuhkan total deposit pribadi dan jumlah tim A+B+C sesuai syarat. Deposit bawahan tidak menggantikan depositmu.</p>
+        <p className="mt-2 text-[11px] font-semibold text-primary">Total deposit pribadimu: {formatCurrency(profile?.total_recharge || 0)}</p>
         <p className="mt-2 text-[11px] font-semibold text-primary">A: {vipTeam?.A ?? "—"} · B: {vipTeam?.B ?? "—"} · C: {vipTeam?.C ?? "—"}</p>
       </section>
 
