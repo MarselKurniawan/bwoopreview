@@ -69,3 +69,7 @@
 - [x] Konfirmasi bawahan cukup memiliki produk aktif minimal Rp120.000, tanpa syarat total deposit tambahan.
 - [x] Audit dan aktifkan alur QRIS MitePay tanpa menghapus draf gateway lain.
 - [x] Uji pembuatan QRIS, callback, status, dan konfirmasi saldo atomik MitePay.
+
+- [x] Alihkan akses tabel produk milik member ke rentals tanpa mengganggu versi terpublikasi.
+- [x] Uji kompatibilitas tabel, profit atomik, akses member/admin, dan perhitungan VIP.
+- [ ] Hilangkan sepenuhnya tabel bernama investments — belum dilakukan; masih diperlukan untuk kompatibilitas situs terpublikasi, dan penghapusan/penggantian langsung dibatasi.

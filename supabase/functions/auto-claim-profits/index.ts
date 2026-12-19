@@ -44,7 +44,7 @@ serve(async (req) => {
 
   try {
     let q = admin
-      .from("investments")
+      .from("rentals")
       .select("id,user_id,product_name,daily_income,last_claimed_at,created_at")
       .eq("status", "active")
       .gt("days_remaining", 0);

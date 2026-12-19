@@ -551,6 +551,69 @@ export type Database = {
         }
         Relationships: []
       }
+      rentals: {
+        Row: {
+          amount: number
+          created_at: string | null
+          daily_income: number
+          days_remaining: number
+          id: string
+          last_claimed_at: string | null
+          product_id: string | null
+          product_name: string
+          profit_mode: string
+          status: string | null
+          term_type: string
+          total_earned: number | null
+          total_income: number
+          user_id: string
+          validity: number
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string | null
+          daily_income: number
+          days_remaining: number
+          id?: string
+          last_claimed_at?: string | null
+          product_id?: string | null
+          product_name: string
+          profit_mode?: string
+          status?: string | null
+          term_type?: string
+          total_earned?: number | null
+          total_income: number
+          user_id: string
+          validity: number
+        }
+        Update: {
+          amount?: number
+          created_at?: string | null
+          daily_income?: number
+          days_remaining?: number
+          id?: string
+          last_claimed_at?: string | null
+          product_id?: string | null
+          product_name?: string
+          profit_mode?: string
+          status?: string | null
+          term_type?: string
+          total_earned?: number | null
+          total_income?: number
+          user_id?: string
+          validity?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rentals_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       spin_rewards: {
         Row: {
           amount: number

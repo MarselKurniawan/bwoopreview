@@ -15,7 +15,7 @@ export const usePremiumBadge = () => {
     const load = async () => {
       if (!user) { setTotalInvested(0); setLoading(false); return; }
       const { data } = await supabase
-        .from("investments")
+        .from("rentals")
         .select("amount")
         .eq("user_id", user.id);
       if (!active) return;

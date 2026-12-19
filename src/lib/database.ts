@@ -111,7 +111,7 @@ export const getUserProductInvestmentCount = async (
   termType: 'long' | 'short' = 'long',
 ): Promise<number> => {
   const query = supabase
-    .from('investments')
+    .from('rentals')
     .select('*', { count: 'exact', head: true })
     .eq('user_id', userId)
     .eq('product_id', productId);
@@ -210,7 +210,7 @@ export const getAllProducts = async (): Promise<Product[]> => {
 // Investment functions
 export const getInvestments = async (userId: string): Promise<Investment[]> => {
   return collectAllPages(async (from, to) => {
-    const { data, error } = await supabase.from('investments').select('*')
+    const { data, error } = await supabase.from('rentals').select('*')
       .eq('user_id', userId).order('created_at', { ascending: false })
       .order('id', { ascending: true }).range(from, to);
     if (error) throw error;
@@ -220,7 +220,7 @@ export const getInvestments = async (userId: string): Promise<Investment[]> => {
 
 export const createInvestment = async (investment: Omit<Investment, 'id' | 'created_at' | 'last_claimed_at'>): Promise<Investment | null> => {
   const { data, error } = await supabase
-    .from('investments')
+    .from('rentals')
     .insert(investment)
     .select()
     .single();
@@ -234,7 +234,7 @@ export const createInvestment = async (investment: Omit<Investment, 'id' | 'crea
 
 export const updateInvestment = async (id: string, updates: Partial<Investment>): Promise<boolean> => {
   const { error } = await supabase
-    .from('investments')
+    .from('rentals')
     .update(updates)
     .eq('id', id);
 
@@ -416,7 +416,7 @@ export const deleteCoupon = async (id: string): Promise<boolean> => {
 // Admin functions
 // Semua data dibaca sampai habis dengan jumlah request paralel yang terbatas.
 const fetchPagesParallel = async <T,>(
-  table: 'profiles' | 'transactions' | 'investments' | 'products' | 'coupons',
+  table: 'profiles' | 'transactions' | 'rentals' | 'products' | 'coupons',
 ): Promise<T[]> => {
   return collectAllPages(async (from, to) => {
     const { data, error } = await supabase.from(table).select('*')
@@ -513,7 +513,7 @@ export const getCashflowSummary = async (): Promise<{
 
 
 export const getAllInvestments = async (): Promise<Investment[]> => {
-  return fetchPagesParallel<Investment>('investments');
+  return fetchPagesParallel<Investment>('rentals');
 };
 
 export const setUserAdmin = async (userId: string, isAdmin: boolean): Promise<boolean> => {

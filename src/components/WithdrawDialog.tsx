@@ -65,7 +65,7 @@ const WithdrawDialog = ({ open, onOpenChange, balance, onSuccess }: WithdrawDial
         toast({ title: "Sudah Tarik Hari Ini", description: "Penarikan hanya bisa 1 kali per hari. Coba lagi besok.", variant: "destructive" });
         return;
       }
-      const { count } = await supabase.from("investments").select("id", { count: "exact", head: true })
+      const { count } = await supabase.from("rentals").select("id", { count: "exact", head: true })
         .eq("user_id", user.id).eq("status", "active").gt("days_remaining", 0);
       if (!count || count < 1) {
         toast({ title: "Produk Aktif Diperlukan", description: "Penarikan bisa dilakukan jika Anda memiliki minimal 1 produk yang masih aktif.", variant: "destructive" });

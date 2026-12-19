@@ -27,7 +27,7 @@ test('balance injection and daily claims keep ledger and balance atomic', { skip
       const [entry] = await tx`select type,amount from public.transactions where id=${adjustment.result.transaction_id}`;
       assert.equal(entry.type, 'admin_credit');
       assert.equal(Number(entry.amount), 20000);
-      const [inv] = await tx`insert into public.investments(user_id,product_name,amount,daily_income,total_income,validity,days_remaining,status,created_at,profit_mode) values(${admin.user_id},'Atomic claim test',50000,2000,6000,3,3,'active',now()-interval '25 hours','daily') returning id`;
+      const [inv] = await tx`insert into public.rentals(user_id,product_name,amount,daily_income,total_income,validity,days_remaining,status,created_at,profit_mode) values(${admin.user_id},'Atomic claim test',50000,2000,6000,3,3,'active',now()-interval '25 hours','daily') returning id`;
       const [claim] = await tx`select public.claim_investment_atomic(${inv.id}) as result`;
       assert.equal(claim.result.claimed, true);
       assert.equal(Number(claim.result.amount), 2000);
@@ -40,7 +40,7 @@ test('balance injection and daily claims keep ledger and balance atomic', { skip
       assert.equal(again.result.claimed, false);
       assert.equal(again.result.reason, 'not_due');
       const [other] = await tx`select user_id from public.profiles where user_id<>${admin.user_id} limit 1`;
-      const [foreign] = await tx`insert into public.investments(user_id,product_name,amount,daily_income,total_income,validity,days_remaining,status,created_at) values(${other.user_id},'Ownership test',50000,2000,6000,3,3,'active',now()-interval '25 hours') returning id`;
+      const [foreign] = await tx`insert into public.rentals(user_id,product_name,amount,daily_income,total_income,validity,days_remaining,status,created_at) values(${other.user_id},'Ownership test',50000,2000,6000,3,3,'active',now()-interval '25 hours') returning id`;
       await tx.savepoint(async sp => {
         await assert.rejects(sp`select public.claim_investment_atomic(${foreign.id})`, /forbidden/);
         throw rollback;

@@ -29,6 +29,13 @@
       "when": 1797702889282,
       "tag": "0003_atomic_mitepay_deposit_confirmation",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797704766204,
+      "tag": "0004_use_rentals_with_legacy_compatibility",
+      "breakpoints": true
     }
   ]
 }

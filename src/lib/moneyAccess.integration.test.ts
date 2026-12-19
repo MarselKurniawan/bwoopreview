@@ -23,7 +23,7 @@ test('invalid adjustment cannot add money', { skip: !enabled }, async () => {
 });
 test('member claims cannot take another members profit', { skip: !enabled }, async () => {
   const uid = JSON.parse(session || '{}').user.id;
-  const list = await api(`investments?select=id&user_id=neq.${uid}&limit=1`);
+  const list = await api(`rentals?select=id&user_id=neq.${uid}&limit=1`);
   assert.equal(list.status, 200);
   const rows = await list.json();
   assert.ok(rows.length > 0);

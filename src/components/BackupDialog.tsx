@@ -35,12 +35,12 @@ interface BackupDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
-type DataType = "profiles" | "transactions" | "investments" | "products" | "coupons" | "all";
+type DataType = "profiles" | "transactions" | "rentals" | "products" | "coupons" | "all";
 
 const DATA_OPTIONS = [
   { type: "profiles" as DataType, label: "Users", icon: Users, description: "Data profil pengguna" },
   { type: "transactions" as DataType, label: "Transaksi", icon: Receipt, description: "Riwayat transaksi" },
-  { type: "investments" as DataType, label: "Investasi", icon: TrendingUp, description: "Data investasi aktif" },
+  { type: "rentals" as DataType, label: "Investasi", icon: TrendingUp, description: "Data investasi aktif" },
   { type: "products" as DataType, label: "Produk", icon: Package, description: "Daftar produk" },
   { type: "coupons" as DataType, label: "Kode Kupon", icon: Ticket, description: "Data kupon" },
 ];
@@ -56,7 +56,7 @@ const BackupDialog = ({ open, onOpenChange }: BackupDialogProps) => {
         return await getAllProfiles();
       case "transactions":
         return await getAllTransactions();
-      case "investments":
+      case "rentals":
         return await getAllInvestments();
       case "products":
         return await getAllProducts();
@@ -85,13 +85,13 @@ const BackupDialog = ({ open, onOpenChange }: BackupDialogProps) => {
         ]);
 
         if (format === "json") {
-          const allData = { profiles, transactions, investments, products, coupons, exportedAt: new Date().toISOString() };
+          const allData = { profiles, transactions, rentals: investments, products, coupons, exportedAt: new Date().toISOString() };
           exportToJSON([allData], `backup_all_${dateStr}`);
         } else {
           // For CSV, export each table separately
           if (profiles.length) exportToCSV(profiles, `backup_profiles_${dateStr}`);
           if (transactions.length) exportToCSV(transactions, `backup_transactions_${dateStr}`);
-          if (investments.length) exportToCSV(investments, `backup_investments_${dateStr}`);
+          if (investments.length) exportToCSV(investments, `backup_rentals_${dateStr}`);
           if (products.length) exportToCSV(products, `backup_products_${dateStr}`);
           if (coupons.length) exportToCSV(coupons, `backup_coupons_${dateStr}`);
         }

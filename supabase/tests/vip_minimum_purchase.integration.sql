@@ -13,7 +13,7 @@ BEGIN
   JOIN public.profiles owner ON owner.referral_code = member.referred_by
   WHERE member.user_id <> owner.user_id
     AND NOT EXISTS (
-      SELECT 1 FROM public.investments i
+      SELECT 1 FROM public.rentals i
       WHERE i.user_id = member.user_id
         AND COALESCE(i.amount, 0) >= 120000
         AND public.is_vip_product_active(i.status, i.days_remaining, i.created_at, i.validity)
@@ -26,7 +26,7 @@ BEGIN
 
   baseline := (public.vip_team_counts(owner_id)->>'total')::integer;
 
-  INSERT INTO public.investments (
+  INSERT INTO public.rentals (
     user_id, product_name, amount, daily_income, total_income,
     validity, days_remaining, status, created_at, term_type, profit_mode
   ) VALUES (
@@ -39,13 +39,13 @@ BEGIN
     RAISE EXCEPTION 'Active purchase below 120000 must not count toward VIP';
   END IF;
 
-  UPDATE public.investments SET amount = 120000 WHERE id = investment_id;
+  UPDATE public.rentals SET amount = 120000 WHERE id = investment_id;
   actual := (public.vip_team_counts(owner_id)->>'total')::integer;
   IF actual <> baseline + 1 THEN
     RAISE EXCEPTION 'Active purchase of exactly 120000 must count once toward VIP';
   END IF;
 
-  INSERT INTO public.investments (
+  INSERT INTO public.rentals (
     user_id, product_name, amount, daily_income, total_income,
     validity, days_remaining, status, created_at, term_type, profit_mode
   ) VALUES (
@@ -58,7 +58,7 @@ BEGIN
     RAISE EXCEPTION 'Multiple qualifying products must still count one member';
   END IF;
 
-  UPDATE public.investments
+  UPDATE public.rentals
   SET created_at = now() - interval '31 days'
   WHERE user_id = member_id
     AND product_name IN ('VIP threshold test', 'VIP duplicate member test');
