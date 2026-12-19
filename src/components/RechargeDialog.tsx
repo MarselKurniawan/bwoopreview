@@ -7,19 +7,12 @@ import { formatCurrency } from "@/lib/database";
 import { supabase } from "@/integrations/supabase/client";
 import { cn, userFriendlyError } from "@/lib/utils";
 import QRCode from "qrcode";
-import { ArrowLeft, ArrowRight, Copy, ExternalLink, Loader2, QrCode, RefreshCw, ShieldCheck, Wallet, Wrench } from "@/lib/icons";
+import { ArrowLeft, ArrowRight, Copy, ExternalLink, Loader2, QrCode, RefreshCw, ShieldCheck, Wallet } from "@/lib/icons";
 
 interface RechargeDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSuccess: () => void;
-}
-
-interface QrisSettings {
-  image_url: string | null;
-  merchant_name: string | null;
-  note: string | null;
-  active: boolean;
 }
 
 interface PaymentResult {
@@ -40,31 +33,20 @@ const RechargeDialog = ({ open, onOpenChange, onSuccess }: RechargeDialogProps) 
   const { toast } = useToast();
   const { user } = useAuth();
   const [amount, setAmount] = useState("");
-  const [settings, setSettings] = useState<QrisSettings | null>(null);
-  const [loadingSettings, setLoadingSettings] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [payment, setPayment] = useState<PaymentResult | null>(null);
   const [qrDataUrl, setQrDataUrl] = useState("");
   const [checking, setChecking] = useState(false);
   const [zoomQris, setZoomQris] = useState(false);
   const presetAmounts = [100000, 250000, 500000, 1000000, 2500000, 5000000];
-  const available = !!settings?.active;
-
-  const loadSettings = useCallback(async () => {
-    setLoadingSettings(true);
-    const { data } = await supabase.from("qris_settings").select("image_url, merchant_name, note, active").eq("id", true).maybeSingle();
-    setSettings((data as unknown as QrisSettings) ?? null);
-    setLoadingSettings(false);
-  }, []);
 
   useEffect(() => {
-    if (open) void loadSettings();
-    else {
+    if (!open) {
       setPayment(null);
       setQrDataUrl("");
       setAmount("");
     }
-  }, [open, loadSettings]);
+  }, [open]);
 
   useEffect(() => {
     if (!payment?.qr_string) {
@@ -212,16 +194,6 @@ const RechargeDialog = ({ open, onOpenChange, onSuccess }: RechargeDialogProps) 
             </div>
           ) : (
             <div className="space-y-6">
-              {loadingSettings ? (
-                <div className="flex items-center gap-3 rounded-xl border border-border bg-card p-3 text-[11px] text-muted-foreground" role="status">
-                  <Loader2 className="h-4 w-4 shrink-0 animate-spin text-primary" /> Memeriksa status pembayaran...
-                </div>
-              ) : !available ? (
-                <div className="flex items-start gap-3 rounded-xl border border-warning/30 bg-warning/10 p-4" role="status">
-                  <Wrench className="mt-0.5 h-5 w-5 shrink-0 text-warning" />
-                  <div><p className="text-xs font-semibold">Pembayaran sedang maintenance</p><p className="mt-1 text-[10px] leading-relaxed text-muted-foreground">Kamu tetap bisa mengisi nominal. Tombol lanjut aktif kembali saat pembayaran tersedia.</p></div>
-                </div>
-              ) : null}
               <section className="rounded-[1.5rem] bg-secondary/70 p-5">
                 <label htmlFor="recharge-amount" className="text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">Nominal deposit</label>
                 <div className="mt-3 flex items-center gap-3 border-b border-primary/20 pb-3 focus-within:border-primary">
@@ -252,7 +224,7 @@ const RechargeDialog = ({ open, onOpenChange, onSuccess }: RechargeDialogProps) 
                 <h3 className="mb-3 text-xs">Metode pembayaran</h3>
                 <div className="flex items-center gap-3 rounded-xl border border-primary/30 bg-card p-4">
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary"><QrCode className="h-5 w-5" /></span>
-                  <div className="min-w-0 flex-1"><p className="text-sm font-semibold">QRIS</p><p className="mt-1 text-[10px] text-muted-foreground">Semua e-wallet dan mobile banking</p></div>
+                  <div className="min-w-0 flex-1"><p className="text-sm font-semibold">QRIS</p><p className="mt-1 text-[10px] text-muted-foreground">Semua e-wallet dan mobile banking melalui MitePay</p></div>
                   <span className="rounded-full bg-secondary px-2 py-1 text-[9px] text-primary">Otomatis</span>
                 </div>
               </section>
@@ -270,9 +242,9 @@ const RechargeDialog = ({ open, onOpenChange, onSuccess }: RechargeDialogProps) 
           ) : (
             <>
               {amount && <div className="mb-3 flex items-center justify-between text-[11px]"><span className="text-muted-foreground">Total deposit</span><span className="break-all font-heading text-lg text-primary">{formatCurrency(parseInt(amount) || 0)}</span></div>}
-              <Button onClick={() => void handleSubmit()} disabled={isLoading || !amount || loadingSettings || !available} className="h-12 w-full rounded-xl text-sm">
-                {loadingSettings ? "Memuat pembayaran..." : !available ? "Pembayaran sedang maintenance" : isLoading ? "Memproses..." : "Lanjut ke QRIS"}
-                {!loadingSettings && available && <ArrowRight className="ml-2 h-4 w-4" />}
+              <Button onClick={() => void handleSubmit()} disabled={isLoading || !amount} className="h-12 w-full rounded-xl text-sm">
+                {isLoading ? "Memproses..." : "Lanjut ke QRIS"}
+                {!isLoading && <ArrowRight className="ml-2 h-4 w-4" />}
               </Button>
             </>
           )}
