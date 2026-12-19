@@ -67,3 +67,5 @@
 - [x] Perjelas dua syarat VIP: total deposit pribadi dan jumlah tim aktif, cocokkan tabel VIP 1–10, lalu uji batas VIP 1.
 - [x] Jelaskan lokasi pengaturan link grup WhatsApp dan perbedaan link Pengumuman/Layanan.
 - [x] Konfirmasi bawahan cukup memiliki produk aktif minimal Rp120.000, tanpa syarat total deposit tambahan.
+- [x] Audit dan aktifkan alur QRIS MitePay tanpa menghapus draf gateway lain.
+- [x] Uji pembuatan QRIS, callback, status, dan konfirmasi saldo atomik MitePay.

@@ -44,7 +44,9 @@ Deno.serve(async (req) => {
     const event = String(payload.event ?? req.headers.get("x-mitepay-event") ?? "").toLowerCase();
     const merchantRef = String(d.merchant_reference ?? "").trim();
     const reference = String(d.reference ?? "").trim();
-    const paidAmount = Math.trunc(Number(d.total_amount ?? d.amount ?? 0));
+    let paidAmount = Math.trunc(Number(d.total_amount ?? d.amount ?? 0));
+
+    if (!merchantRef && !reference) return json({ error: "Referensi callback wajib" }, 400);
 
     // 1) Verify HMAC-SHA256 of the raw body with our private key (constant-time-ish compare).
     const signature = (req.headers.get("x-mitepay-signature") || "").replace(/^sha256=/i, "").toLowerCase();
@@ -66,7 +68,19 @@ Deno.serve(async (req) => {
         merchantRef: merchantRef || undefined,
       });
       if (!remote) return json({ error: "Unauthorized" }, 401);
+
+      const remoteMerchantRef = String(remote.merchant_reference ?? "").trim();
+      const remoteReference = String(remote.reference ?? "").trim();
+      if (
+        (merchantRef && remoteMerchantRef !== merchantRef) ||
+        (reference && remoteReference !== reference)
+      ) {
+        console.warn("[mitepay webhook] API reference mismatch", { merchantRef, reference });
+        return json({ error: "Unauthorized" }, 401);
+      }
+
       status = String(remote.status ?? "pending").toLowerCase();
+      paidAmount = Math.trunc(Number(remote.total_amount ?? remote.amount ?? 0));
       authorized = true;
     }
 
@@ -74,22 +88,18 @@ Deno.serve(async (req) => {
       .from("transactions")
       .select("*")
       .eq("status", "pending")
-      .eq("payment_method", "MITEPAY_QRIS")
+      .eq("payment_method", "MITEPAY_QRIS");
+
+    query = merchantRef
+      ? query.eq("payment_reference", merchantRef)
+      : query.eq("payment_metadata->>reference", reference);
+
+    const { data: tx, error: txError } = await query
       .order("created_at", { ascending: false })
-      .limit(50);
+      .limit(1)
+      .maybeSingle();
 
-    if (merchantRef) query = query.eq("payment_reference", merchantRef);
-
-    const { data: rows } = await query;
-    const candidates = rows || [];
-
-    const tx = merchantRef
-      ? candidates[0]
-      : candidates.find((t) => {
-          const meta = (t.payment_metadata as any) || {};
-          if (reference && String(meta.reference || "") === reference) return true;
-          return Number(meta.total_bayar ?? t.amount ?? 0) === paidAmount;
-        });
+    if (txError) throw txError;
 
     if (!tx) {
       console.warn("[mitepay webhook] no matching pending transaction", { merchantRef, reference, paidAmount });

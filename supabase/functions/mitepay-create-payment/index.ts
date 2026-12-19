@@ -50,7 +50,7 @@ Deno.serve(async (req) => {
     const { data: profile } = await admin
       .from("profiles").select("name, phone, email").eq("user_id", user.id).maybeSingle();
 
-    const merchantRef = `TC${Date.now()}${Math.floor(Math.random() * 1000)}`;
+    const merchantRef = `BWOO${Date.now()}${Math.floor(Math.random() * 1000)}`;
     const customerName = profile?.name || profile?.phone || "Member";
     const email = profile?.email || user.email || `${merchantRef.toLowerCase()}@member.local`;
 

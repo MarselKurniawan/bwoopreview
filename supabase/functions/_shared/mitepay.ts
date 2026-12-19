@@ -82,37 +82,19 @@ export async function fetchMitepayTransaction(
   return null;
 }
 
-/** Credit a pending deposit transaction once. Safe to call repeatedly. */
+/** Atomically confirm and credit a pending deposit once. Safe to call repeatedly. */
 export async function creditDeposit(admin: any, tx: any, paidAmount: number, source: string) {
   const meta = (tx.payment_metadata as any) || {};
-  const creditAmount = Number(meta.credit_amount ?? tx.amount ?? 0);
+  const { data, error } = await admin.rpc("confirm_mitepay_deposit", {
+    _transaction_id: tx.id,
+    _paid_amount: paidAmount || Number(meta.total_bayar ?? tx.amount ?? 0),
+    _source: source,
+  });
 
-  const { data: updated } = await admin
-    .from("transactions")
-    .update({
-      status: "success",
-      payment_metadata: {
-        ...meta,
-        paid_amount: paidAmount || Number(meta.total_bayar ?? tx.amount ?? 0),
-        confirmed_by: source,
-        confirmed_at: new Date().toISOString(),
-      },
-    })
-    .eq("id", tx.id)
-    .eq("status", "pending")
-    .select("id");
+  if (error) throw new Error(`Gagal mengonfirmasi deposit: ${error.message}`);
 
-  if (!updated || updated.length === 0) return { credited: false, amount: 0 };
-
-  // total_recharge is maintained by the DB trigger (sync_profile_totals)
-  const { data: profile } = await admin
-    .from("profiles").select("balance").eq("user_id", tx.user_id).maybeSingle();
-
-  if (profile) {
-    await admin.from("profiles").update({
-      balance: Number(profile.balance || 0) + creditAmount,
-    }).eq("user_id", tx.user_id);
-  }
-
-  return { credited: true, amount: creditAmount };
+  return {
+    credited: Boolean(data?.credited),
+    amount: Number(data?.amount ?? 0),
+  };
 }

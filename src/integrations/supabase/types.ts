@@ -767,6 +767,10 @@ export type Database = {
         Args: { _recharge?: number; _user_id: string }
         Returns: number
       }
+      confirm_mitepay_deposit: {
+        Args: { _paid_amount: number; _source: string; _transaction_id: string }
+        Returns: Json
+      }
       create_notification: {
         Args: {
           _message: string

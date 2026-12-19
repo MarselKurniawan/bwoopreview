@@ -7,6 +7,9 @@
 - Share commission active-contract checks with the deployed referral function and tests so expiry and eligibility stay consistent.
 - Award one referral spin ticket per invitee from successful purchase transactions of at least Rp120,000 with per-invitee locking; registration and smaller purchases do not qualify. Redeem through an authenticated atomic RPC so rewards and ticket consumption cannot diverge.
 
+# Payments
+- Confirm MitePay deposits only through the service-role atomic RPC that locks the transaction and credits balance with its ledger status; match callbacks by exact provider references, never by amount alone.
+
 # Page composition
 - Keep Home fund actions independent of balance presentation, and hide the shared header balance on Home, so removing balance copy never removes deposit or withdrawal access.
 - Keep the public landing independent from the signed-in Home; welcome-page changes must not replace account dashboard content.
