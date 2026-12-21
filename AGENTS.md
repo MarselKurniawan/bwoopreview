@@ -5,7 +5,7 @@
 # Referral rewards
 - Apply admin balance adjustments and profit claims through authenticated atomic RPCs that lock profiles and write ledger entries together; never advance a claim or replace a stale balance separately from its credit.
 - Share commission active-contract checks with the deployed referral function and tests so expiry and eligibility stay consistent.
-- Award one referral spin ticket per invitee from successful purchase transactions of at least Rp120,000 with per-invitee locking; registration and smaller purchases do not qualify. Redeem through an authenticated atomic RPC so rewards and ticket consumption cannot diverge.
+- Grant spin tickets manually only through the role-checked, request-idempotent admin_grant_spin_tickets RPC; automatic referral and purchase grants must stay disabled. Redeem through an authenticated atomic RPC so rewards and ticket consumption cannot diverge.
 
 # Payments
 - Confirm MitePay deposits only through the service-role atomic RPC that locks the transaction and credits balance with its ledger status; match callbacks by exact provider references, never by amount alone.

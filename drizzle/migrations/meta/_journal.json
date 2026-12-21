@@ -36,6 +36,13 @@
       "when": 1797704766204,
       "tag": "0004_use_rentals_with_legacy_compatibility",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797820464165,
+      "tag": "0005_manual_only_spin_tickets",
+      "breakpoints": true
     }
   ]
 }

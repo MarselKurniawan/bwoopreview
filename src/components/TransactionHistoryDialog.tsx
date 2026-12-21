@@ -99,16 +99,7 @@ const StatusBadge = ({ status }: { status: string }) => {
   return <span className={`rounded-full px-2.5 py-1 text-[9px] font-bold ${style}`}>{statusWord(status)}</span>;
 };
 
-const cleanDeposit = (tx: Transaction) => {
-  const raw = tx.description || "";
-  const inParens = raw.match(/\(([^)]+)\)/)?.[1];
-  const method = (inParens || tx.payment_method || raw.replace(/deposit\s*via\s*/i, "").replace(/wijayapay|paylabs/gi, "").trim())
-    .replace(/wijayapay|paylabs/gi, "")
-    .replace(/[-–—|]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-  return method ? `Via ${method}` : "Pengisian saldo BWOO";
-};
+const cleanDeposit = (_tx: Transaction) => "Pengisian saldo BWOO";
 
 const cleanWithdraw = (tx: Transaction) => {
   const raw = tx.description || "";

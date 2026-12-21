@@ -185,7 +185,7 @@ const RechargeDialog = ({ open, onOpenChange, onSuccess }: RechargeDialogProps) 
                 ) : (
                   <div className="flex min-h-60 items-center justify-center gap-2 text-xs text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Menyiapkan kode QRIS...</div>
                 )}
-                <p className="mt-2 text-[10px] text-muted-foreground">{payment.merchant_name || "QRIS"} · ketuk kode untuk memperbesar</p>
+                <p className="mt-2 text-[10px] text-muted-foreground">QRIS · ketuk kode untuk memperbesar</p>
                 {payment.checkout_url && <a href={payment.checkout_url} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-1 text-[11px] font-semibold text-primary">Buka halaman pembayaran <ExternalLink className="h-3 w-3" /></a>}
               </div>
 
@@ -224,7 +224,7 @@ const RechargeDialog = ({ open, onOpenChange, onSuccess }: RechargeDialogProps) 
                 <h3 className="mb-3 text-xs">Metode pembayaran</h3>
                 <div className="flex items-center gap-3 rounded-xl border border-primary/30 bg-card p-4">
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary"><QrCode className="h-5 w-5" /></span>
-                  <div className="min-w-0 flex-1"><p className="text-sm font-semibold">QRIS</p><p className="mt-1 text-[10px] text-muted-foreground">Semua e-wallet dan mobile banking melalui MitePay</p></div>
+                  <div className="min-w-0 flex-1"><p className="text-sm font-semibold">QRIS</p><p className="mt-1 text-[10px] text-muted-foreground">Semua e-wallet dan mobile banking</p></div>
                   <span className="rounded-full bg-secondary px-2 py-1 text-[9px] text-primary">Otomatis</span>
                 </div>
               </section>
@@ -253,7 +253,7 @@ const RechargeDialog = ({ open, onOpenChange, onSuccess }: RechargeDialogProps) 
 
       <Dialog open={zoomQris} onOpenChange={setZoomQris}>
         <DialogContent className="w-[96vw] max-w-lg p-4">
-          <DialogHeader><DialogTitle className="text-sm font-bold">Kode QRIS {payment?.merchant_name || ""}</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle className="text-sm font-bold">Kode QRIS</DialogTitle></DialogHeader>
           {payment && qrDataUrl && <div className="space-y-3"><img src={qrDataUrl} alt={`Kode QRIS diperbesar untuk deposit ${payment.transaction_id}`} className="w-full rounded-lg bg-card object-contain p-2" /><p className="text-center text-xs">Bayar persis <span className="font-heading font-bold text-primary">{formatCurrency(payment.total_bayar)}</span></p></div>}
         </DialogContent>
       </Dialog>

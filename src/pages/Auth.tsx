@@ -363,7 +363,6 @@ const Auth = () => {
                     id="register-password"
                     type={showPassword ? "text" : "password"}
                     autoComplete="new-password"
-                    placeholder="Minimal 6 karakter, angka saja boleh"
                     value={registerPassword}
                     onChange={(e) => setRegisterPassword(e.target.value)}
                     required

@@ -73,3 +73,6 @@
 - [x] Alihkan akses tabel produk milik member ke rentals tanpa mengganggu versi terpublikasi.
 - [x] Uji kompatibilitas tabel, profit atomik, akses member/admin, dan perhitungan VIP.
 - [ ] Hilangkan sepenuhnya tabel bernama investments — belum dilakukan; masih diperlukan untuk kompatibilitas situs terpublikasi, dan penghapusan/penggantian langsung dibatasi.
+
+- [x] Hilangkan nama penyedia di isi saldo dan riwayat isi ulang, serta placeholder sandi daftar; diverifikasi di aplikasi.
+- [x] Nonaktifkan tiket otomatis, pertahankan pemberian manual admin dan tiket lama; tes pembelian, akses admin dan pengiriman idempoten lolos.
