@@ -1,7 +1,8 @@
-import { useState, useEffect, createContext, useContext, ReactNode } from 'react';
+import { useState, useEffect, useCallback, useRef, createContext, useContext, ReactNode } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { createSingleFlight } from '@/lib/singleFlight';
 
 interface Profile {
   id: string;
@@ -41,6 +42,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
+  const accountRequests = useRef(createSingleFlight());
+  const currentUserId = useRef<string | null>(null);
 
   const fetchProfile = async (userId: string) => {
     const { data, error } = await supabase
@@ -87,59 +90,76 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return !!data;
   };
 
-  const refreshProfile = async () => {
-    if (user) {
-      const profileData = await fetchProfile(user.id);
-      setProfile(profileData);
-      const adminStatus = await checkAdminRole(user.id);
-      setIsAdmin(adminStatus);
-    }
-  };
+  const loadAccount = useCallback((userId: string) => accountRequests.current(userId, async () => {
+    const [profileData, adminStatus] = await Promise.all([fetchProfile(userId), checkAdminRole(userId)]);
+    return { profileData, adminStatus };
+  }), []);
+
+  const userId = user?.id;
+  const refreshProfile = useCallback(async () => {
+    if (!userId) return;
+    const { profileData, adminStatus } = await loadAccount(userId);
+    if (currentUserId.current !== userId) return;
+    setProfile(profileData);
+    setIsAdmin(adminStatus);
+  }, [userId, loadAccount]);
 
   useEffect(() => {
+    let disposed = false;
+    let receivedAuthEvent = false;
+    const applySession = (nextSession: Session | null, forceRefresh = false) => {
+      if (disposed) return;
+      const nextId = nextSession?.user.id ?? null;
+      const changed = currentUserId.current !== nextId;
+      currentUserId.current = nextId;
+      setSession(nextSession);
+      setUser(nextSession?.user ?? null);
+      if (!nextId) {
+        setProfile(null);
+        setIsAdmin(false);
+        setLoading(false);
+        return;
+      }
+      // Token renewal does not require reading profile and role again.
+      if (!changed && !forceRefresh) return;
+      if (changed) {
+        setProfile(null);
+        setIsAdmin(false);
+        setLoading(true);
+      }
+      setTimeout(() => {
+        if (disposed || currentUserId.current !== nextId) return;
+        void loadAccount(nextId).then(({ profileData, adminStatus }) => {
+          if (disposed || currentUserId.current !== nextId) return;
+          setProfile(profileData);
+          setIsAdmin(adminStatus);
+          setLoading(false);
+        }).catch((error) => {
+          if (disposed || currentUserId.current !== nextId) return;
+          console.error('Error loading account:', error);
+          setIsAdmin(false);
+          setLoading(false);
+        });
+      }, 0);
+    };
     // Set up auth state listener FIRST
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
-        setSession(session);
-        setUser(session?.user ?? null);
-        
-        // Defer profile fetch with setTimeout to prevent deadlock
-        if (session?.user) {
-          setTimeout(async () => {
-            const profileData = await fetchProfile(session.user.id);
-            setProfile(profileData);
-            const adminStatus = await checkAdminRole(session.user.id);
-            setIsAdmin(adminStatus);
-            setLoading(false);
-          }, 0);
-        } else {
-          setProfile(null);
-          setIsAdmin(false);
-          setLoading(false);
-        }
+        receivedAuthEvent = true;
+        applySession(session, event === 'USER_UPDATED');
       }
     );
 
     // THEN check for existing session
     supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      
-      if (session?.user) {
-        fetchProfile(session.user.id).then(profileData => {
-          setProfile(profileData);
-          checkAdminRole(session.user.id).then(adminStatus => {
-            setIsAdmin(adminStatus);
-            setLoading(false);
-          });
-        });
-      } else {
-        setLoading(false);
-      }
+      if (!receivedAuthEvent) applySession(session);
+    }).catch((error) => {
+      console.error('Error loading session:', error);
+      if (!receivedAuthEvent) applySession(null);
     });
 
-    return () => subscription.unsubscribe();
-  }, []);
+    return () => { disposed = true; subscription.unsubscribe(); };
+  }, [loadAccount]);
 
   const signUp = async (phone: string, password: string, name?: string, referralCode?: string, email?: string) => {
     const redirectUrl = `${window.location.origin}/`;
