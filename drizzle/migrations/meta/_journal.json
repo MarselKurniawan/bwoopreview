@@ -43,6 +43,13 @@
       "when": 1797820464165,
       "tag": "0005_manual_only_spin_tickets",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798208742930,
+      "tag": "0006_checkin_rewards_under_500",
+      "breakpoints": true
     }
   ]
 }

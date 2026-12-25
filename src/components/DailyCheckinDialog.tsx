@@ -64,10 +64,10 @@ const DailyCheckinDialog = ({ open, onOpenChange, onSuccess }: DailyCheckinDialo
     if (!user || !profile || !canCheckin || isChecking) return;
     setIsChecking(true);
     try {
-      const reward = Math.floor(Math.random() * 900) + 100;
+      const { data, error } = await supabase.rpc("claim_daily_checkin");
+      if (error) throw error;
+      const reward = (data as { reward_amount: number }).reward_amount;
       setRewardAmount(reward);
-      await supabase.from("daily_checkins").insert({ user_id: user.id, day_number: todayDayNumber, reward_amount: reward });
-      await supabase.from("profiles").update({ balance: profile.balance + reward }).eq("user_id", user.id);
       setCanCheckin(false);
       setShowReward(true);
       await refreshProfile();
@@ -75,7 +75,7 @@ const DailyCheckinDialog = ({ open, onOpenChange, onSuccess }: DailyCheckinDialo
       toast({ title: "Absen berhasil", description: `+${formatCurrency(reward)} masuk ke saldo` });
     } catch (error) {
       console.error("Checkin error:", error);
-      toast({ title: "Gagal Absen", description: "Terjadi kesalahan, coba lagi nanti.", variant: "destructive" });
+      toast({ title: "Check-in belum berhasil", description: (error as { message?: string }).message || "Check-in belum tersimpan. Coba lagi.", variant: "destructive" });
     } finally {
       setIsChecking(false);
     }
@@ -87,8 +87,8 @@ const DailyCheckinDialog = ({ open, onOpenChange, onSuccess }: DailyCheckinDialo
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md gap-0 overflow-hidden p-0">
-        <header className="relative overflow-hidden bg-[image:var(--gradient-night)] px-5 pb-7 pt-4 text-primary-foreground">
+      <DialogContent className="flex max-h-[calc(100dvh-2rem)] max-w-md flex-col gap-0 overflow-y-auto overscroll-contain p-0 sm:max-h-[calc(100dvh-4rem)]">
+        <header className="relative shrink-0 overflow-hidden bg-[image:var(--gradient-night)] px-5 pb-7 pt-4 text-primary-foreground">
           <div className="absolute -right-8 -top-12 h-36 w-36 rounded-full border-[22px] border-primary-foreground/10" />
           <div className="relative flex items-start justify-between gap-4 pr-8">
             <div>
@@ -104,7 +104,7 @@ const DailyCheckinDialog = ({ open, onOpenChange, onSuccess }: DailyCheckinDialo
           </div>
         </header>
 
-        <div className="max-h-[55dvh] overflow-y-auto overscroll-contain p-5">
+        <div className="shrink-0 p-5">
           {showReward && (
             <div className="mb-5 flex items-center gap-4 rounded-2xl border border-primary/20 bg-secondary p-4" role="status">
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"><Sparkles className="h-6 w-6" /></span>
@@ -144,10 +144,10 @@ const DailyCheckinDialog = ({ open, onOpenChange, onSuccess }: DailyCheckinDialo
 
           <div className="mt-5 flex items-center gap-3 rounded-xl bg-muted/60 px-3 py-3 text-[11px] text-muted-foreground">
             <Coins className="h-4 w-4 shrink-0 text-primary" />
-            {canCheckin ? "Bonus acak Rp100–Rp1.000 menunggumu hari ini." : "Check-in hari ini selesai. Kembali lagi besok."}
+            {canCheckin ? "Bonus acak Rp100–Rp499 menunggumu hari ini." : "Check-in hari ini selesai. Kembali lagi besok."}
           </div>
         </div>
-        <footer className="modal-footer">
+        <footer className="modal-footer sticky bottom-0 z-10">
           <Button onClick={() => void handleCheckin()} disabled={!canCheckin || isChecking} className="h-12 w-full rounded-xl text-sm">
             {isChecking ? "Menyimpan check-in..." : canCheckin ? "Check-in hari ini" : "Sampai jumpa besok"}
           </Button>

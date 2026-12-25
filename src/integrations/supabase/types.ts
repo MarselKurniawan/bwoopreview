@@ -818,6 +818,7 @@ export type Database = {
         Args: { p_filter?: string; p_page?: number; p_page_size?: number }
         Returns: Json
       }
+      claim_daily_checkin: { Args: Record<PropertyKey, never>; Returns: Json }
       claim_investment_atomic: {
         Args: { _investment_id: string }
         Returns: Json
@@ -931,6 +932,10 @@ export type Database = {
           _validity: number
         }
         Returns: boolean
+      }
+      random_checkin_reward: {
+        Args: Record<PropertyKey, never>
+        Returns: number
       }
       spin_lucky_wheel: { Args: { _ticket_id: string }; Returns: Json }
       sync_my_vip_level: { Args: Record<PropertyKey, never>; Returns: number }

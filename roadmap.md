@@ -76,3 +76,6 @@
 
 - [x] Hilangkan nama penyedia di isi saldo dan riwayat isi ulang, serta placeholder sandi daftar; diverifikasi di aplikasi.
 - [x] Nonaktifkan tiket otomatis, pertahankan pemberian manual admin dan tiket lama; tes pembelian, akses admin dan pengiriman idempoten lolos.
+
+- [x] Batasi hadiah check-in acak Rp100–Rp499; 10.000 sampel dan klaim akun uji lolos.
+- [x] Perbaiki gulir modal check-in; tombol klaim terjangkau pada desktop dan ponsel 390×568.
