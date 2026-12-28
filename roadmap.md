@@ -79,3 +79,6 @@
 
 - [x] Batasi hadiah check-in acak Rp100–Rp499; 10.000 sampel dan klaim akun uji lolos.
 - [x] Perbaiki gulir modal check-in; tombol klaim terjangkau pada desktop dan ponsel 390×568.
+
+- [ ] Tambahkan pengelolaan nomor layanan di admin dan gunakan bersama pada Layanan/H ubungi Kami.
+- [ ] Perbaiki gulir check-in dan kode kupon, lalu uji layar kecil serta penyimpanan nomor dan akses admin.

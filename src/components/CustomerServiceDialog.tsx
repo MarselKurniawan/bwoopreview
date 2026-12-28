@@ -1,13 +1,19 @@
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { ArrowRight, Clock, ExternalLink, Headphones, ShieldAlert, Users } from "@/lib/icons";
+import { useServiceContacts } from "@/hooks/useServiceContacts";
+import { serviceContactLink } from "@/lib/serviceContacts";
+import { useDialogViewport } from "@/hooks/useDialogViewport";
 
 const WA_GROUP = "https://chat.whatsapp.com/DxqwQlqnkDY3P4npOcq8tg?s=cl&p=a&ilr=0";
 interface Props { open: boolean; onOpenChange: (open: boolean) => void; }
 
-const CustomerServiceDialog = ({ open, onOpenChange }: Props) => (
+const CustomerServiceDialog = ({ open, onOpenChange }: Props) => {
+  const { data: contacts = [], isPending, isError, refetch } = useServiceContacts(open);
+  const viewportStyle = useDialogViewport(open);
+  return (
   <Dialog open={open} onOpenChange={onOpenChange}>
-    <DialogContent className="max-w-md gap-0 overflow-hidden p-0">
-      <header className="relative overflow-hidden px-5 pb-6 pt-3">
+    <DialogContent style={viewportStyle} className="flex max-w-md flex-col gap-0 overflow-y-auto overscroll-contain p-0">
+      <header className="relative shrink-0 overflow-hidden px-5 pb-6 pt-3">
         <div className="absolute right-10 top-0 h-28 w-28 rounded-full bg-secondary" />
         <div className="relative pr-10">
           <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-primary"><span className="h-2 w-2 rounded-full bg-success" /> Pusat bantuan BWOO</div>
@@ -17,7 +23,7 @@ const CustomerServiceDialog = ({ open, onOpenChange }: Props) => (
         <Headphones className="absolute bottom-5 right-5 h-8 w-8 text-primary" />
       </header>
 
-      <div className="border-y border-border bg-secondary/60 px-5 py-4">
+      <div className="shrink-0 border-y border-border bg-secondary/60 px-5 py-4">
         <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Sebelum menghubungi admin</p>
         <div className="mt-3 grid grid-cols-3 gap-2">
           {["Pilih topik", "Siapkan ID", "Kirim detail"].map((step, index) => (
@@ -29,7 +35,11 @@ const CustomerServiceDialog = ({ open, onOpenChange }: Props) => (
         </div>
       </div>
 
-      <div className="p-5">
+      <div className="shrink-0 p-5">
+        <h3 className="mb-3 text-sm font-semibold">WhatsApp layanan</h3>
+        <div className="mb-5 space-y-2">
+          {isPending ? <p className="text-xs text-muted-foreground">Memuat nomor layanan...</p> : isError ? <p className="text-xs">Nomor belum dapat dimuat. <button onClick={() => void refetch()} className="text-primary">Coba lagi</button></p> : contacts.length === 0 ? <p className="text-xs text-muted-foreground">Nomor layanan belum ditambahkan. Gunakan grup resmi di bawah.</p> : contacts.map(contact => <a key={contact.id} href={serviceContactLink(contact.phone)} target="_blank" rel="noopener noreferrer" className="flex items-center justify-between gap-3 rounded-2xl border border-primary/20 bg-secondary p-4 text-primary"><div><p className="text-sm font-semibold">{contact.label}</p><p className="mt-1 break-all text-xs">+{contact.phone}</p></div><ExternalLink className="h-4 w-4 shrink-0" /></a>)}
+        </div>
         <a href={WA_GROUP} target="_blank" rel="noopener noreferrer" className="group block rounded-[1.75rem] bg-[image:var(--gradient-night)] p-5 text-primary-foreground shadow-card transition-transform hover:-translate-y-0.5">
           <div className="flex items-start justify-between gap-3">
             <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-foreground/10"><Users className="h-6 w-6" /></span>
@@ -49,5 +59,6 @@ const CustomerServiceDialog = ({ open, onOpenChange }: Props) => (
     </DialogContent>
   </Dialog>
 );
+};
 
 export default CustomerServiceDialog;

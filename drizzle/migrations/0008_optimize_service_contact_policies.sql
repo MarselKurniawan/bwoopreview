@@ -1,0 +1,3 @@
+ALTER POLICY "Admins add service contacts" ON public.service_contacts WITH CHECK ((select public.has_role((select auth.uid()), 'admin')));
+ALTER POLICY "Admins update service contacts" ON public.service_contacts USING ((select public.has_role((select auth.uid()), 'admin'))) WITH CHECK ((select public.has_role((select auth.uid()), 'admin')));
+ALTER POLICY "Admins delete service contacts" ON public.service_contacts USING ((select public.has_role((select auth.uid()), 'admin')));

@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { formatCurrency } from "@/lib/database";
 import { CalendarCheck, Check, Coins, Flame, Lock, Sparkles } from "@/lib/icons";
 import { cn } from "@/lib/utils";
+import { useDialogViewport } from "@/hooks/useDialogViewport";
 
 interface CheckinRecord {
   day_number: number;
@@ -40,6 +41,7 @@ const DailyCheckinDialog = ({ open, onOpenChange, onSuccess }: DailyCheckinDialo
   const [rewardAmount, setRewardAmount] = useState(0);
   const [isChecking, setIsChecking] = useState(false);
   const todayDayNumber = getTodayDayNumber();
+  const viewportStyle = useDialogViewport(open);
 
   useEffect(() => {
     if (open && user) void loadCheckins();
@@ -87,7 +89,7 @@ const DailyCheckinDialog = ({ open, onOpenChange, onSuccess }: DailyCheckinDialo
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[calc(100dvh-2rem)] max-w-md flex-col gap-0 overflow-y-auto overscroll-contain p-0 sm:max-h-[calc(100dvh-4rem)]">
+      <DialogContent style={viewportStyle} className="flex max-w-md flex-col gap-0 overflow-y-auto overscroll-contain p-0">
         <header className="relative shrink-0 overflow-hidden bg-[image:var(--gradient-night)] px-5 pb-7 pt-4 text-primary-foreground">
           <div className="absolute -right-8 -top-12 h-36 w-36 rounded-full border-[22px] border-primary-foreground/10" />
           <div className="relative flex items-start justify-between gap-4 pr-8">

@@ -71,6 +71,7 @@ import SpinSettingsDialog from "@/components/admin/SpinSettingsDialog";
 import LegalityDialog from "@/components/admin/LegalityDialog";
 import AnnouncementDialog from "@/components/admin/AnnouncementDialog";
 import QrisSettingsDialog from "@/components/admin/QrisSettingsDialog";
+import ServiceContactsDialog from "@/components/admin/ServiceContactsDialog";
 import GatewayBalanceCard, { type GatewaySettlement } from "@/components/admin/GatewayBalanceCard";
 import { isCreditTransaction } from '@/lib/transactionDirection';
 import { isSupportedVipLevel, VIP_LEVELS, VIP_MAX_LEVEL } from "@/lib/vipLevels";
@@ -99,6 +100,7 @@ const Admin = () => {
   const [legalityDialogOpen, setLegalityDialogOpen] = useState(false);
   const [announcementDialogOpen, setAnnouncementDialogOpen] = useState(false);
   const [qrisDialogOpen, setQrisDialogOpen] = useState(false);
+  const [serviceDialogOpen, setServiceDialogOpen] = useState(false);
   const [coupons, setCoupons] = useState<Coupon[]>([]);
   const [vipSettings, setVipSettings] = useState<VipSetting[]>([]);
   const [editingVip, setEditingVip] = useState<Array<{ level: number; title: string; members: number; deposit: number; isNew?: boolean }>>([]);
@@ -562,6 +564,7 @@ const Admin = () => {
           </div>
         </div>
         <div className="flex gap-1.5 flex-wrap justify-end">
+          <Button variant="outline" className="h-8 px-3 text-xs" onClick={() => setServiceDialogOpen(true)}>Nomor layanan</Button>
           <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => void loadData()} title="Muat ulang data" aria-label="Muat ulang data">
             <RefreshCw className="w-3.5 h-3.5" />
           </Button>
@@ -869,6 +872,7 @@ const Admin = () => {
       <LegalityDialog open={legalityDialogOpen} onOpenChange={setLegalityDialogOpen} />
       <AnnouncementDialog open={announcementDialogOpen} onOpenChange={setAnnouncementDialogOpen} />
       <QrisSettingsDialog open={qrisDialogOpen} onOpenChange={setQrisDialogOpen} />
+      <ServiceContactsDialog open={serviceDialogOpen} onOpenChange={setServiceDialogOpen} />
     </div>
   );
 };

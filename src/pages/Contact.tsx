@@ -1,8 +1,12 @@
 import LegalLayout from "@/components/LegalLayout";
 import { Mail, MapPin, Clock } from "@/lib/icons";
 import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
+import { useServiceContacts } from "@/hooks/useServiceContacts";
+import { serviceContactLink } from "@/lib/serviceContacts";
 
-const Contact = () => (
+const Contact = () => {
+  const { data: contacts = [], isPending, isError, refetch } = useServiceContacts();
+  return (
   <LegalLayout title="Hubungi Kami">
     <p>
       Tim Customer Service BWOO siap membantu Anda 24 jam setiap hari. Silakan hubungi kami melalui salah satu
@@ -10,19 +14,20 @@ const Contact = () => (
     </p>
 
     <div className="grid sm:grid-cols-2 gap-3 not-prose mt-4">
-      <a
-        href="https://wa.me/447529467172"
+      {isPending ? <p className="text-sm text-muted-foreground">Memuat nomor layanan...</p> : isError ? <p className="text-sm">Nomor belum dapat dimuat. <button onClick={() => void refetch()} className="text-primary">Coba lagi</button></p> : contacts.length === 0 ? <p className="text-sm text-muted-foreground">Nomor layanan belum ditambahkan.</p> : contacts.map(contact => <a
+        key={contact.id}
+        href={serviceContactLink(contact.phone)}
         target="_blank"
         rel="noopener noreferrer"
         className="border border-border rounded-lg p-4 hover:bg-muted/50 transition"
       >
         <div className="flex items-center gap-2 mb-1">
           <WhatsAppIcon size={16} className="text-success" />
-          <span className="font-semibold text-sm">WhatsApp CS</span>
+          <span className="font-semibold text-sm">{contact.label}</span>
         </div>
-        <p className="text-xs text-muted-foreground">+44 7529 467172</p>
+        <p className="break-all text-xs text-muted-foreground">+{contact.phone}</p>
         <p className="text-[10px] text-muted-foreground mt-1">Respon tercepat — 24 jam</p>
-      </a>
+      </a>)}
 
       <a
         href="mailto:support@terracycle.id"
@@ -63,5 +68,6 @@ const Contact = () => (
     </ul>
   </LegalLayout>
 );
+};
 
 export default Contact;

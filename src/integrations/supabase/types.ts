@@ -614,6 +614,28 @@ export type Database = {
           },
         ]
       }
+      service_contacts: {
+        Row: {
+          created_at: string
+          id: string
+          label: string
+          phone: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          label: string
+          phone: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          label?: string
+          phone?: string
+        }
+        Relationships: []
+      }
       spin_rewards: {
         Row: {
           amount: number
