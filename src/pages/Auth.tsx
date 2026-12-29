@@ -287,13 +287,6 @@ const Auth = () => {
                   <ShieldCheck className="h-4 w-4 text-primary" />
                   Akses aman
                 </span>
-                <button
-                  type="button"
-                  onClick={() => setShowForgotPassword(true)}
-                  className="text-xs font-semibold text-primary"
-                >
-                  Lupa kata sandi?
-                </button>
               </div>
 
               <Button
