@@ -185,7 +185,7 @@ const Auth = () => {
 
   const pageTitle = showForgotPassword ? "Pulihkan akun" : view === "login" ? "Masuk" : "Daftar akun";
   const pageDescription = showForgotPassword
-    ? "Ikuti langkah berikut untuk mengatur ulang password."
+    ? "Untuk keamanan, penggantian password dilakukan setelah verifikasi oleh admin."
     : view === "login"
       ? "Masuk untuk memantau produk dan pendapatan Anda."
       : "Bergabung dengan BWOO dan mulai perjalanan baru.";
