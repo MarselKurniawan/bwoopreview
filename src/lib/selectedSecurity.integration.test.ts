@@ -16,6 +16,15 @@ test("removed public administrator creation and password reset endpoints stay un
     assert.equal((await request("/functions/v1/reset-password", { phone: "081234567890", code, newPassword: "111111" })).status, 404);
   }
 });
+test("public requests cannot grant administrator roles", { skip: !publicEndpointsEnabled }, async () => {
+  const response = await request("/rest/v1/user_roles", { user_id: "00000000-0000-0000-0000-000000000001", role: "admin" });
+  assert.ok([401, 403].includes(response.status));
+});
+test("members cannot grant themselves administrator roles", { skip: !enabled }, async () => {
+  const session = JSON.parse(readFileSync(sessionFile!, "utf8"));
+  const response = await request("/rest/v1/user_roles", { user_id: session.user_id, role: "admin" }, true);
+  assert.ok([401, 403].includes(response.status));
+});
 test("draft payment endpoints never process or credit callbacks", { skip: !enabled }, async () => {
   for (const name of ["inipay-webhook", "paylabs-notify", "paylabs-check-status"]) {
     assert.equal((await request(`/functions/v1/${name}`, { status: "paid", amount: 999999 })).status, 503);

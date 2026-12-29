@@ -31,4 +31,4 @@
 # Product data naming
 - Use public.rentals for all current member-product reads and writes; public.investments is deprecated synchronized deployment compatibility, so do not add new callers to it. This keeps existing published clients functional during rollout.
 # Account security
-- Public self-service password-reset and administrator-creation functions are removed; member recovery stays admin-assisted. Admin password resets accept only a valid admin session, never a service-key header.
+- Public self-service password-reset and administrator-creation functions are removed; member recovery stays admin-assisted. Admin password resets accept only a valid admin session, never a service-key header. Never grant admin from user-supplied email, phone, or metadata; only existing admins may change roles through the protected user_roles policies.
