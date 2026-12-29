@@ -1,11 +1,9 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
-import { creditDeposit, fetchMitepayTransaction, isFailedStatus, isPaidStatus } from "../_shared/mitepay.ts";
+import { creditDeposit, fetchMitepayTransaction, isFailedStatus, isPaidStatus, matchesMitepayTransaction } from "../_shared/mitepay.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "*",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { z } from "npm:zod@3";
+const requestSchema = z.object({ tx_id: z.string().uuid() });
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -16,6 +14,7 @@ const json = (body: unknown, status = 200) =>
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
+  if (req.method !== "POST") return json({ error: "Metode tidak diizinkan" }, 405);
   try {
     const authHeader = req.headers.get("Authorization");
     if (!authHeader) return json({ error: "Unauthorized" }, 401);
@@ -33,14 +32,15 @@ Deno.serve(async (req) => {
     if (!user) return json({ error: "Unauthorized" }, 401);
 
     const body = await req.json().catch(() => ({}));
-    const txId = String(body.tx_id || "").trim();
-    if (!txId) return json({ error: "tx_id wajib" }, 400);
+    const parsed = requestSchema.safeParse(body);
+    if (!parsed.success) return json({ error: "Identitas transaksi tidak valid" }, 400);
+    const txId = parsed.data.tx_id;
 
     const admin = createClient(supabaseUrl, serviceKey);
     const { data: tx } = await admin
       .from("transactions").select("*").eq("id", txId).eq("user_id", user.id).maybeSingle();
 
-    if (!tx) return json({ error: "Transaksi tidak ditemukan" }, 404);
+    if (!tx || tx.payment_method !== "MITEPAY_QRIS" || !["recharge", "deposit"].includes(tx.type)) return json({ error: "Transaksi tidak ditemukan" }, 404);
     if (tx.status !== "pending") return json({ status: tx.status });
 
     const meta = (tx.payment_metadata as any) || {};
@@ -51,6 +51,7 @@ Deno.serve(async (req) => {
       merchantRef: tx.payment_reference || meta.merchant_reference,
     });
     if (!remote) return json({ status: "pending", checked: false });
+    if (!matchesMitepayTransaction(tx, remote)) return json({ error: "Referensi pembayaran tidak sesuai" }, 409);
 
     const remoteStatus = String(remote.status ?? "pending").toLowerCase();
     const paidAmount = Math.trunc(Number(remote.total_amount ?? remote.amount ?? 0));
@@ -71,6 +72,6 @@ Deno.serve(async (req) => {
     return json({ status: "pending", checked: true, remote_status: remoteStatus });
   } catch (e) {
     console.error("mitepay-check-status error", e);
-    return json({ error: (e as Error).message }, 500);
+    return json({ error: "Pembayaran belum dapat diperiksa" }, 500);
   }
 });

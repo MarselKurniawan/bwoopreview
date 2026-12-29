@@ -30,6 +30,12 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
+  // Draft gateway: preserve its implementation, but do not process or credit payments.
+  return new Response(JSON.stringify({ error: "Gateway ini masih draf" }), {
+    status: 503,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+
   const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
   const secret = Deno.env.get("INIPAY_WEBHOOK_SECRET") || "";

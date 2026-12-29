@@ -27,6 +27,12 @@ function classify(status: string): "success" | "failed" | "pending" {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeadersLocal });
 
+  // Draft gateway: preserve its implementation, but do not process or credit payments.
+  return new Response(JSON.stringify({ error: "Gateway ini masih draf" }), {
+    status: 503,
+    headers: { ...corsHeadersLocal, "Content-Type": "application/json" },
+  });
+
   try {
     const authHeader = req.headers.get("Authorization");
     if (!authHeader) return json({ error: "Unauthorized" }, 401);

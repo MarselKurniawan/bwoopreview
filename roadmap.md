@@ -84,3 +84,6 @@
 - [ ] Perbaiki gulir check-in dan kode kupon, lalu uji layar kecil serta penyimpanan nomor dan akses admin.
 
 - [ ] Tutup bypass reset password publik, batasi reset admin ke sesi admin, lalu uji endpoint dan alur bantuan.
+
+- [x] Perbaiki dan deploy 10 temuan terpilih: akses admin/reset, saldo member, konfirmasi MitePay, gateway draf, dan foto artikel; tes akses langsung dan status keamanan diperbarui.
+- [ ] Aturan larangan saldo admin sendiri dan penanganan refund MitePay — menunggu persetujuan pengguna karena mengubah perilaku keuangan.

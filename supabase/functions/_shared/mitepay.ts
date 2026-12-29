@@ -1,3 +1,4 @@
+export { matchesMitepayTransaction } from "./paymentVerification.ts";
 export const MITEPAY_BASE = Deno.env.get("MITEPAY_BASE_URL") || "https://api.mitepay.id";
 
 const PAID = ["paid", "success", "settled", "completed", "successful"];
@@ -84,10 +85,9 @@ export async function fetchMitepayTransaction(
 
 /** Atomically confirm and credit a pending deposit once. Safe to call repeatedly. */
 export async function creditDeposit(admin: any, tx: any, paidAmount: number, source: string) {
-  const meta = (tx.payment_metadata as any) || {};
   const { data, error } = await admin.rpc("confirm_mitepay_deposit", {
     _transaction_id: tx.id,
-    _paid_amount: paidAmount || Number(meta.total_bayar ?? tx.amount ?? 0),
+    _paid_amount: paidAmount,
     _source: source,
   });
 

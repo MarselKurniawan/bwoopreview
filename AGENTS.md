@@ -8,7 +8,7 @@
 - Grant spin tickets manually only through the role-checked, request-idempotent admin_grant_spin_tickets RPC; automatic referral and purchase grants must stay disabled. Redeem through an authenticated atomic RPC so rewards and ticket consumption cannot diverge.
 
 # Payments
-- Confirm MitePay deposits only through the service-role atomic RPC that locks the transaction and credits balance with its ledger status; match callbacks by exact provider references, never by amount alone.
+- Confirm MitePay deposits only through the service-role atomic RPC using the original amount and exact provider plus merchant references; member-created gateway rows and direct balance increases are rejected to prevent fabricated credits. Keep draft gateway handlers inert until the owner requests activation.
 
 # Page composition
 - Keep Home fund actions independent of balance presentation, and hide the shared header balance on Home, so removing balance copy never removes deposit or withdrawal access.

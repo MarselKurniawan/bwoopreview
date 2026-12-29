@@ -1,14 +1,24 @@
+import { z } from "npm:zod@3";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+const requestSchema = z.object({ phone: z.string().regex(/^[0-9+]{9,20}$/), password: z.string().min(6).max(128) });
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method !== "POST") return new Response("Method not allowed", { status: 405, headers: corsHeaders });
   try {
-    const { phone, password } = await req.json();
+    // Verify identity and role before looking up or changing any account.
+    const token = req.headers.get("Authorization")?.replace(/^Bearer\s+/i, "");
+    if (!token) return new Response(JSON.stringify({ error: "Sesi admin diperlukan" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    const callerClient = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: `Bearer ${token}` } } });
+    const { data: { user: caller }, error: authError } = await callerClient.auth.getUser();
+    if (authError || !caller) return new Response(JSON.stringify({ error: "Sesi tidak valid" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    const { data: allowed, error: roleError } = await callerClient.rpc("has_role", { _user_id: caller.id, _role: "admin" });
+    if (roleError || allowed !== true) return new Response(JSON.stringify({ error: "Hanya admin" }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    const parsed = requestSchema.safeParse(await req.json());
+    if (!parsed.success) return new Response(JSON.stringify({ error: "Nomor atau password tidak valid" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    const { phone, password } = parsed.data;
     const cleanPhone = String(phone).replace(/[^0-9]/g, "");
     const email = `${cleanPhone}@wa.investpro.id`;
 

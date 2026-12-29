@@ -31,6 +31,12 @@ function classify(status: string): "success" | "failed" | "pending" {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
+  // Draft gateway: preserve its implementation, but do not process or credit payments.
+  return new Response(JSON.stringify({ error: "Gateway ini masih draf" }), {
+    status: 503,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+
   try {
     const rawBody = await req.text();
     console.log("[Paylabs] notify body:", rawBody);

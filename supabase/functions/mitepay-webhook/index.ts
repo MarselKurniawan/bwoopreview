@@ -1,11 +1,9 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
-import { creditDeposit, fetchMitepayTransaction, hmacHex, isFailedStatus, isPaidStatus } from "../_shared/mitepay.ts";
+import { creditDeposit, fetchMitepayTransaction, isFailedStatus, isPaidStatus, matchesMitepayTransaction } from "../_shared/mitepay.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "*",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { z } from "npm:zod@3";
+const callbackSchema = z.object({ merchant_reference: z.string().max(200).optional(), reference: z.string().max(200).optional() }).passthrough();
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -40,7 +38,9 @@ Deno.serve(async (req) => {
       payload = {};
     }
 
-    const d = (payload.data ?? payload) as Record<string, any>;
+    const parsed = callbackSchema.safeParse(payload.data ?? payload);
+    if (!parsed.success) return json({ error: "Callback tidak valid" }, 400);
+    const d = parsed.data as Record<string, any>;
     const event = String(payload.event ?? req.headers.get("x-mitepay-event") ?? "").toLowerCase();
     const merchantRef = String(d.merchant_reference ?? "").trim();
     const reference = String(d.reference ?? "").trim();
@@ -48,41 +48,17 @@ Deno.serve(async (req) => {
 
     if (!merchantRef && !reference) return json({ error: "Referensi callback wajib" }, 400);
 
-    // 1) Verify HMAC-SHA256 of the raw body with our private key (constant-time-ish compare).
-    const signature = (req.headers.get("x-mitepay-signature") || "").replace(/^sha256=/i, "").toLowerCase();
-    let authorized = false;
-    if (privateKey && signature) {
-      const expected = (await hmacHex(privateKey, raw)).toLowerCase();
-      authorized = expected.length === signature.length && expected === signature;
+    // The provider API is authoritative even for signed notifications.
+    // Never credit from caller-supplied amounts or payment status.
+    if (!apiKey || !privateKey) return json({ error: "Pembayaran belum tersedia" }, 503);
+    const remote = await fetchMitepayTransaction(apiKey, privateKey, {
+      reference: reference || undefined, merchantRef: merchantRef || undefined,
+    });
+    if (!remote || (merchantRef && String(remote.merchant_reference ?? "") !== merchantRef) || (reference && String(remote.reference ?? "") !== reference)) {
+      return json({ error: "Callback tidak terverifikasi" }, 401);
     }
-
-    let status = EVENT_STATUS[event] ?? String(d.status ?? "").toLowerCase();
-
-    // 2) Fallback: if the signature is missing/mismatched, never trust the payload —
-    //    ask Mitepay directly before touching balances.
-    if (!authorized) {
-      console.warn("[mitepay webhook] signature invalid, verifying via API", { event, merchantRef, reference });
-      if (!apiKey || !privateKey || (!merchantRef && !reference)) return json({ error: "Unauthorized" }, 401);
-      const remote = await fetchMitepayTransaction(apiKey, privateKey, {
-        reference: reference || undefined,
-        merchantRef: merchantRef || undefined,
-      });
-      if (!remote) return json({ error: "Unauthorized" }, 401);
-
-      const remoteMerchantRef = String(remote.merchant_reference ?? "").trim();
-      const remoteReference = String(remote.reference ?? "").trim();
-      if (
-        (merchantRef && remoteMerchantRef !== merchantRef) ||
-        (reference && remoteReference !== reference)
-      ) {
-        console.warn("[mitepay webhook] API reference mismatch", { merchantRef, reference });
-        return json({ error: "Unauthorized" }, 401);
-      }
-
-      status = String(remote.status ?? "pending").toLowerCase();
-      paidAmount = Math.trunc(Number(remote.total_amount ?? remote.amount ?? 0));
-      authorized = true;
-    }
+    const status = String(remote.status ?? "pending").toLowerCase();
+    paidAmount = Number(remote.total_amount ?? remote.amount ?? 0);
 
     let query = admin
       .from("transactions")
@@ -106,6 +82,7 @@ Deno.serve(async (req) => {
       return json({ matched: false }, 200);
     }
 
+    if (!matchesMitepayTransaction(tx, remote)) return json({ error: "Referensi pembayaran tidak sesuai" }, 409);
     const meta = (tx.payment_metadata as any) || {};
 
     if (isPaidStatus(status)) {
@@ -125,6 +102,6 @@ Deno.serve(async (req) => {
     return json({ matched: true, status, ignored: true });
   } catch (e) {
     console.error("mitepay-webhook error", e);
-    return json({ error: (e as Error).message }, 500);
+    return json({ error: "Callback belum dapat diproses" }, 500);
   }
 });
