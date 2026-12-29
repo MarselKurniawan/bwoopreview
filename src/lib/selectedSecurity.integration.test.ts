@@ -5,15 +5,15 @@ const sessionFile = process.env.SECURITY_TEST_SESSION_FILE;
 const url = process.env.VITE_SUPABASE_URL;
 const key = process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 const enabled = Boolean(sessionFile && url && key);
+const publicEndpointsEnabled = Boolean(url && key);
 async function request(path: string, body: object, authenticated = false, method = "POST") {
   const session = authenticated ? JSON.parse(readFileSync(sessionFile!, "utf8")) : null;
   return fetch(`${url}${path}`, { method, headers: { apikey: key!, "Content-Type": "application/json", ...(session ? { Authorization: `Bearer ${session.access_token}` } : {}) }, body: JSON.stringify(body) });
 }
-test("selected account endpoints reject public administrator creation and reset bypass", { skip: !enabled }, async () => {
-  assert.equal((await request("/functions/v1/create-admin-user", {})).status, 401);
-  assert.equal((await request("/functions/v1/create-admin-user", {}, true)).status, 403);
+test("removed public administrator creation and password reset endpoints stay unavailable", { skip: !publicEndpointsEnabled }, async () => {
+  assert.equal((await request("/functions/v1/create-admin-user", {})).status, 404);
   for (const code of ["CAPTCHA_BYPASS", "DEV_SKIP_OTP_BYPASS"]) {
-    assert.equal((await request("/functions/v1/reset-password", { phone: "081234567890", code, newPassword: "111111" })).status, 400);
+    assert.equal((await request("/functions/v1/reset-password", { phone: "081234567890", code, newPassword: "111111" })).status, 404);
   }
 });
 test("draft payment endpoints never process or credit callbacks", { skip: !enabled }, async () => {

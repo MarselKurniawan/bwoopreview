@@ -31,4 +31,4 @@
 # Product data naming
 - Use public.rentals for all current member-product reads and writes; public.investments is deprecated synchronized deployment compatibility, so do not add new callers to it. This keeps existing published clients functional during rollout.
 # Account security
-- Public password resets must never accept client-side captcha or bypass codes; require a verified server-issued OTP, and keep the member flow admin-assisted while WhatsApp OTP is not configured. Admin password resets accept only a valid admin session, never a service-key header.
+- Public self-service password-reset and administrator-creation functions are removed; member recovery stays admin-assisted. Admin password resets accept only a valid admin session, never a service-key header.
