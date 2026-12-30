@@ -34,4 +34,4 @@
 - Public self-service password-reset and administrator-creation functions are removed; member recovery stays admin-assisted. Admin password resets accept only a valid admin session, never a service-key header. Never grant admin from user-supplied email, phone, or metadata; only existing admins may change roles through the protected user_roles policies.
 
 # Withdrawal security
-- Submit and decide withdrawals only through request_withdrawal and admin_decide_withdrawal; trusted withdrawal_reservations lock and record the exact debit/refund once, so transaction metadata can never mint refunds. Legacy withdrawals without debit evidence require manual review, and draft payout handlers remain inert.
+- Submit and decide withdrawals only through request_withdrawal and admin_decide_withdrawal; trusted withdrawal_reservations lock and record the exact debit/refund once, so transaction metadata can never mint refunds. Legacy withdrawals without debit evidence may only be approved when their stored net equals gross minus tiered tax; rejecting or refunding them stays manual so unverified debits are never returned, and draft payout handlers remain inert.

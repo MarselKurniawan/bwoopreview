@@ -85,6 +85,13 @@
       "when": 1798621351123,
       "tag": "0011_atomic_verified_withdrawals",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798624848299,
+      "tag": "0012_approve_consistent_legacy_withdrawals",
+      "breakpoints": true
     }
   ]
 }

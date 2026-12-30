@@ -76,7 +76,7 @@ test('admin rejection refunds exact verified debit once, and cannot refund an un
   assert.equal((await api('rpc/admin_decide_withdrawal', { _transaction_id: id, _decision: 'success' })).status, 400);
   const legacy = await api('rpc/admin_decide_withdrawal', { _transaction_id: legacyId, _decision: 'rejected' });
   assert.equal(legacy.status, 400);
-  assert.match((await legacy.json()).message, /belum memiliki bukti/);
+  assert.match((await legacy.json()).message, /hanya bisa disetujui/);
   assert.equal(await balance(), 3_000_000);
 });
 
