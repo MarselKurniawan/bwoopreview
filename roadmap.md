@@ -80,14 +80,17 @@
 - [x] Batasi hadiah check-in acak Rp100–Rp499; 10.000 sampel dan klaim akun uji lolos.
 - [x] Perbaiki gulir modal check-in; tombol klaim terjangkau pada desktop dan ponsel 390×568.
 
-- [ ] Tambahkan pengelolaan nomor layanan di admin dan gunakan bersama pada Layanan/H ubungi Kami.
-- [ ] Perbaiki gulir check-in dan kode kupon, lalu uji layar kecil serta penyimpanan nomor dan akses admin.
+- [x] Tambahkan pengelolaan nomor layanan di admin dan gunakan bersama pada Layanan/H ubungi Kami.
+- [x] Perbaiki gulir check-in dan kode kupon, lalu uji layar kecil serta penyimpanan nomor dan akses admin.
 
-- [ ] Tutup bypass reset password publik, batasi reset admin ke sesi admin, lalu uji endpoint dan alur bantuan.
+- [x] Tutup bypass reset password publik, batasi reset admin ke sesi admin, lalu uji endpoint dan alur bantuan.
 
 - [x] Perbaiki dan deploy 10 temuan terpilih: akses admin/reset, saldo member, konfirmasi MitePay, gateway draf, dan foto artikel; tes akses langsung dan status keamanan diperbarui.
 - [ ] Aturan larangan saldo admin sendiri dan penanganan refund MitePay — menunggu persetujuan pengguna karena mengubah perilaku keuangan.
 
-- [ ] Tutup semua jalur penarikan langsung; hitung pajak, potongan saldo, dan pengembalian secara atomik di Lovable Cloud.
-- [ ] Uji penarikan ganda, nominal palsu, akses member/admin, dan pengembalian berulang di aplikasi serta layanan.
-- [ ] Simpan bukti akun 8992195392, batalkan status penarikan palsu (pemilik mengonfirmasi belum ada transfer nyata), dan rekonsiliasi saldo tanpa refund palsu.
+- [x] Tutup semua jalur penarikan langsung; hitung pajak, potongan saldo, dan pengembalian secara atomik di Lovable Cloud.
+- [x] Uji penarikan ganda, nominal palsu, akses member/admin, dan pengembalian berulang di aplikasi serta layanan.
+- [x] Simpan bukti akun 8992195392, batalkan status penarikan palsu (pemilik mengonfirmasi belum ada transfer nyata), dan rekonsiliasi saldo tanpa refund palsu.
+
+- [x] Tutup celah nominal & refund penarikan: ajukan/putuskan hanya lewat RPC terverifikasi, bukti potongan atomik, uji tiga jalur (member, tolak, setujui) lolos.
+- [ ] Bersihkan akun uji penarikan yang masih tertinggal di daftar member (saldo palsu 3.000.000 dan 2.799.999) — menunggu persetujuan pemilik.

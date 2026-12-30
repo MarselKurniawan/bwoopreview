@@ -9,7 +9,7 @@ const statePath = process.env.WITHDRAWAL_TEST_STATE;
 const url = process.env.VITE_SUPABASE_URL;
 const key = process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 const enabled = Boolean(sessionPath && statePath && url && key);
-const accountId = '94000000-0000-4000-8000-000000000002';
+const accountId = process.env.WITHDRAWAL_TEST_BANK_ID ?? '94000000-0000-4000-8000-000000000002';
 const legacyId = '94000000-0000-4000-8000-000000000003';
 async function api(path: string, body?: object, method = 'POST', signed = true) {
   const session = JSON.parse(readFileSync(sessionPath!, 'utf8'));
