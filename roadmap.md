@@ -94,3 +94,5 @@
 
 - [x] Tutup celah nominal & refund penarikan: ajukan/putuskan hanya lewat RPC terverifikasi, bukti potongan atomik, uji tiga jalur (member, tolak, setujui) lolos.
 - [ ] Bersihkan akun uji penarikan yang masih tertinggal di daftar member (saldo palsu 3.000.000 dan 2.799.999) — menunggu persetujuan pemilik.
+
+- [ ] Publikasikan versi terbaru agar pengajuan WD member dan ACC admin berfungsi — menunggu persetujuan pemilik (permintaan publish sebelumnya ditolak).
