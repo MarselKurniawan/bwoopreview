@@ -18,7 +18,7 @@ import {
   getAdminTransactionPage,
   getGatewaySummary,
   updateTransactionStatus,
-  updateProfile,
+  decideWithdrawal,
   getCoupons,
   createCoupon,
   deleteCoupon,
@@ -324,10 +324,10 @@ const Admin = () => {
           title: result?.already_claimed ? "Hadiah sudah diklaim" : "Klaim fisik diselesaikan",
           description: result?.already_claimed ? "Riwayat ini sudah diselesaikan sebelumnya." : "Status penerimaan hadiah sudah diperbarui untuk member.",
         });
-      } else if (tx.type === 'withdraw') {
+      } else if (tx.type === 'withdraw' || tx.type === 'withdrawal') {
         // Gateway belum punya API disbursement — transfer dilakukan manual oleh admin.
         const meta = (tx as any).payment_metadata || {};
-        await updateTransactionStatus(tx.id, "success");
+        await decideWithdrawal(tx.id, "success");
         toast({
           title: "Penarikan Disetujui",
           description: `Transfer ${formatCurrency(tx.amount)} secara manual ke ${meta.bank_label || meta.bank_code || "rekening"} ${meta.account_number || ""}.`,
@@ -354,52 +354,21 @@ const Admin = () => {
 
   const handleReject = async (tx: PendingTx) => {
     setIsLoading(tx.id);
-    await updateTransactionStatus(tx.id, "rejected");
-    if (tx.type === 'withdraw') {
-      const profile = profiles.find(p => p.user_id === tx.user_id);
-      if (profile) {
-        // Refund FULL gross (saldo dipotong gross, bukan net). Fallback ke tx.amount utk txn lama.
-        const meta = (tx as any).payment_metadata || {};
-        const refund = Number(meta.gross_amount ?? tx.amount);
-        await updateProfile(tx.user_id, {
-          balance: profile.balance + refund
-        });
-      }
-    }
-    toast({ title: "Transaksi Ditolak", description: "Balance dikembalikan", variant: "destructive" });
-    setIsLoading(null);
-    loadData();
-  };
-
-  const handleRefundTax = async (tx: PendingTx) => {
-    setIsLoading(tx.id);
     try {
-      const meta: any = (tx as any).payment_metadata || {};
-      const net = Number(tx.amount);
-      const gross = Number(meta.gross_amount ?? Math.round(net / 0.9));
-      const taxAlreadyRefunded = Number(meta.refunded_tax || 0);
-      const missingTax = gross - net - taxAlreadyRefunded;
-      if (missingTax <= 0) {
-        toast({ title: "Tidak ada pajak tertahan", description: "Pajak sudah dikembalikan sebelumnya." });
-        setIsLoading(null);
-        return;
+      if (tx.type === 'withdraw' || tx.type === 'withdrawal') {
+        const result = await decideWithdrawal(tx.id, 'rejected');
+        toast({ title: "Penarikan Ditolak", description: result.replayed ? "Sudah diproses; saldo tidak dikembalikan lagi." : `Potongan terverifikasi ${formatCurrency(result.refund_amount || 0)} dikembalikan sekali.` });
+      } else {
+        if (!await updateTransactionStatus(tx.id, 'rejected')) throw new Error('Status tidak dapat diperbarui');
+        toast({ title: "Transaksi Ditolak", description: "Status transaksi diperbarui." });
       }
-      const profile = profiles.find(p => p.user_id === tx.user_id);
-      if (!profile) throw new Error("Profil user tidak ditemukan");
-      await updateProfile(tx.user_id, { balance: profile.balance + missingTax });
-      const newMeta = { ...meta, refunded_tax: taxAlreadyRefunded + missingTax, tax_topup_done: true, tax_topup_at: new Date().toISOString() };
-      const { error } = await supabase
-        .from("transactions")
-        .update({ payment_metadata: newMeta })
-        .eq("id", tx.id);
-      if (error) throw error;
-      toast({ title: "Pajak Dikembalikan", description: `+${formatCurrency(missingTax)} ke saldo ${profile.name}` });
-    } catch (e: any) {
-      const friendly = userFriendlyError(e, "Refund Pajak");
+    } catch (error) {
+      const friendly = userFriendlyError(error, "Penolakan");
       toast({ title: friendly.title, description: friendly.description, variant: "destructive" });
+    } finally {
+      setIsLoading(null);
+      void loadData();
     }
-    setIsLoading(null);
-    loadData();
   };
 
   const stats = {
@@ -418,6 +387,7 @@ const Admin = () => {
     switch (status) {
       case "success": return <Badge className="bg-success/15 text-success border-0 text-[10px] font-medium">Sukses</Badge>;
       case "pending": return <Badge className="bg-secondary/15 text-secondary border-0 text-[10px] font-medium">Pending</Badge>;
+      case "cancelled": return <Badge className="bg-secondary text-primary border-0 text-[10px]">Dibatalkan · audit</Badge>;
       case "rejected": return <Badge className="bg-destructive/15 text-destructive border-0 text-[10px] font-medium">Ditolak</Badge>;
       default: return <Badge variant="outline" className="text-[10px]">{status}</Badge>;
     }
@@ -526,19 +496,9 @@ const Admin = () => {
                       </div>
                     )}
 
-                    {isWd && (tx.status === "failed" || tx.status === "rejected") && !meta.tax_topup_done && (() => {
-                      const net = Number(tx.amount);
-                      const gross = Number(meta.gross_amount ?? Math.round(net / 0.9));
-                      const missing = gross - net - Number(meta.refunded_tax || 0);
-                      if (missing <= 0) return null;
-                      return (
-                        <div className="flex justify-center mt-1">
-                          <Button size="sm" variant="outline" className="h-6 px-2 text-[10px]" onClick={() => handleRefundTax(tx)} disabled={isLoading === tx.id} title={`Kembalikan pajak ${formatCurrency(missing)}`}>
-                            Refund Pajak
-                          </Button>
-                        </div>
-                      );
-                    })()}
+                    {isWd && tx.status === "pending" && !meta.verified_withdrawal && (
+                      <p className="mt-1 text-[10px] text-primary">Perlu pemeriksaan potongan lama. Jangan transfer/refund otomatis.</p>
+                    )}
                   </TableCell>
                 )}
               </TableRow>

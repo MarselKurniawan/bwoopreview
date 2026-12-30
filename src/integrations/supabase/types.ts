@@ -800,6 +800,82 @@ export type Database = {
         }
         Relationships: []
       }
+      withdrawal_reservations: {
+        Row: {
+          account_snapshot: NonNullable<Json>
+          bank_account_id: string
+          created_at: string
+          decided_by: string | null
+          gross_amount: number
+          net_amount: number
+          refunded_at: string | null
+          request_id: string
+          status: string
+          tax_fee: number
+          transaction_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_snapshot: NonNullable<Json>
+          bank_account_id: string
+          created_at?: string
+          decided_by?: string | null
+          gross_amount: number
+          net_amount: number
+          refunded_at?: string | null
+          request_id: string
+          status?: string
+          tax_fee: number
+          transaction_id: string
+          user_id: string
+        }
+        Update: {
+          account_snapshot?: NonNullable<Json>
+          bank_account_id?: string
+          created_at?: string
+          decided_by?: string | null
+          gross_amount?: number
+          net_amount?: number
+          refunded_at?: string | null
+          request_id?: string
+          status?: string
+          tax_fee?: number
+          transaction_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "withdrawal_reservations_transaction_id_fkey"
+            columns: ["transaction_id"]
+            isOneToOne: true
+            referencedRelation: "transactions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      withdrawal_security_holds: {
+        Row: {
+          created_at: string
+          evidence: NonNullable<Json>
+          reason: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          evidence: NonNullable<Json>
+          reason: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          evidence?: NonNullable<Json>
+          reason?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -823,6 +899,10 @@ export type Database = {
         Returns: Json
       }
       admin_dashboard_stats: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_decide_withdrawal: {
+        Args: { _decision: string; _transaction_id: string }
+        Returns: Json
+      }
       admin_delete_investment: {
         Args: { _investment_id: string }
         Returns: Json
@@ -958,6 +1038,14 @@ export type Database = {
       random_checkin_reward: {
         Args: Record<PropertyKey, never>
         Returns: number
+      }
+      request_withdrawal: {
+        Args: {
+          _bank_account_id: string
+          _gross_amount: number
+          _request_id: string
+        }
+        Returns: Json
       }
       spin_lucky_wheel: { Args: { _ticket_id: string }; Returns: Json }
       sync_my_vip_level: { Args: Record<PropertyKey, never>; Returns: number }

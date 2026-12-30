@@ -322,6 +322,23 @@ export const updateTransactionStatus = async (id: string, status: string): Promi
   return true;
 };
 
+// All withdrawal amounts and debit evidence are computed atomically by Lovable Cloud.
+export const requestWithdrawal = async (grossAmount: number, bankAccountId: string, requestId: string) => {
+  const { data, error } = await supabase.rpc('request_withdrawal', {
+    _gross_amount: grossAmount, _bank_account_id: bankAccountId, _request_id: requestId,
+  });
+  if (error) throw new Error(error.message);
+  return data as { transaction_id: string; net_amount: number; tax_fee: number; balance: number; replayed: boolean; status: string };
+};
+
+export const decideWithdrawal = async (transactionId: string, decision: 'success' | 'rejected') => {
+  const { data, error } = await supabase.rpc('admin_decide_withdrawal', {
+    _transaction_id: transactionId, _decision: decision,
+  });
+  if (error) throw new Error(error.message);
+  return data as { status: string; refunded: boolean; refund_amount?: number; replayed: boolean };
+};
+
 // Bank account functions
 export const getBankAccounts = async (userId: string): Promise<BankAccount[]> => {
   const { data, error } = await supabase

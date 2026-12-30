@@ -1,11 +1,10 @@
 import BankAccountDialog from "@/components/BankAccountDialog";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
-import { createTransaction, updateProfile, getBankAccounts, formatCurrency, BankAccount } from "@/lib/database";
-import { supabase } from "@/integrations/supabase/client";
+import { requestWithdrawal, getBankAccounts, formatCurrency, BankAccount } from "@/lib/database";
 import { cn, userFriendlyError } from "@/lib/utils";
 import { AlertCircle, ArrowUpFromLine, Check, Clock, Landmark, Plus, Wallet } from "@/lib/icons";
 import { getWithdrawalQuote, WITHDRAWAL_MINIMUM } from "@/lib/withdrawal";
@@ -20,6 +19,8 @@ interface WithdrawDialogProps {
 const WithdrawDialog = ({ open, onOpenChange, balance, onSuccess }: WithdrawDialogProps) => {
   const { toast } = useToast();
   const { user, profile } = useAuth();
+  const requestRef = useRef<{ key: string; id: string } | null>(null);
+  const submitting = useRef(false);
   const [bankOpen, setBankOpen] = useState(false);
   const [amount, setAmount] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -55,49 +56,15 @@ const WithdrawDialog = ({ open, onOpenChange, balance, onSuccess }: WithdrawDial
       return;
     }
     if (!user || !profile) return;
+    if (submitting.current) return;
+    submitting.current = true;
     setIsLoading(true);
     try {
-      const startOfToday = new Date();
-      startOfToday.setHours(0, 0, 0, 0);
-      const { count: todayWd } = await supabase.from("transactions").select("id", { count: "exact", head: true })
-        .eq("user_id", user.id).eq("type", "withdraw").in("status", ["pending", "success"]).gte("created_at", startOfToday.toISOString());
-      if ((todayWd ?? 0) >= 1) {
-        toast({ title: "Sudah Tarik Hari Ini", description: "Penarikan hanya bisa 1 kali per hari. Coba lagi besok.", variant: "destructive" });
-        return;
-      }
-      const { count } = await supabase.from("rentals").select("id", { count: "exact", head: true })
-        .eq("user_id", user.id).eq("status", "active").gt("days_remaining", 0);
-      if (!count || count < 1) {
-        toast({ title: "Produk Aktif Diperlukan", description: "Penarikan bisa dilakukan jika Anda memiliki minimal 1 produk yang masih aktif.", variant: "destructive" });
-        return;
-      }
-
-      const providerRaw = selectedAccount.provider || "";
-      const [providerCode, providerLabel] = providerRaw.includes("|") ? providerRaw.split("|") : [providerRaw, providerRaw];
-      const tx = await createTransaction({
-        user_id: user.id,
-        type: "withdraw",
-        amount: netAmount,
-        status: "pending",
-        description: `Penarikan ${formatCurrency(amountNum)} - pajak ${taxRate * 100}% ${formatCurrency(taxFee)} = diterima ${formatCurrency(netAmount)} ke ${providerLabel} - ${selectedAccount.account_number} (${selectedAccount.account_name})`,
-        payment_metadata: {
-          bank_code: providerCode,
-          bank_label: providerLabel,
-          account_number: selectedAccount.account_number,
-          account_name: selectedAccount.account_name,
-          account_type: selectedAccount.account_type,
-          gross_amount: amountNum,
-          tax_fee: taxFee,
-          tax_rate: taxRate,
-          net_amount: netAmount,
-        },
-      });
-      if (!tx) {
-        toast({ title: "Penarikan Gagal", description: "Gagal mencatat penarikan. Saldo Anda tidak berubah, coba lagi.", variant: "destructive" });
-        return;
-      }
-      await updateProfile(user.id, { balance: profile.balance - amountNum });
-      toast({ title: "Permintaan Dikirim", description: `Anda menerima ${formatCurrency(netAmount)} setelah pajak ${taxRate * 100}%.` });
+      const key = `${user.id}:${selectedAccount.id}:${amountNum}`;
+      if (requestRef.current?.key !== key) requestRef.current = { key, id: crypto.randomUUID() };
+      const result = await requestWithdrawal(amountNum, selectedAccount.id, requestRef.current.id);
+      toast({ title: "Permintaan Dikirim", description: `Dana diterima ${formatCurrency(result.net_amount)} setelah pajak. Saldo telah dipotong oleh sistem.` });
+      requestRef.current = null;
       setAmount("");
       onOpenChange(false);
       onSuccess();
@@ -105,6 +72,7 @@ const WithdrawDialog = ({ open, onOpenChange, balance, onSuccess }: WithdrawDial
       const friendly = userFriendlyError(error, "Penarikan");
       toast({ title: friendly.title, description: friendly.description, variant: "destructive" });
     } finally {
+      submitting.current = false;
       setIsLoading(false);
     }
   };

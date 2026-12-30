@@ -78,6 +78,13 @@
       "when": 1798550092781,
       "tag": "0010_remove_owner_admin_auto_grant",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798621351123,
+      "tag": "0011_atomic_verified_withdrawals",
+      "breakpoints": true
     }
   ]
 }

@@ -30,6 +30,9 @@ function normalizeBank(raw: string): string {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeadersLocal });
 
+  // Preserve the draft payout implementation; it must not bypass verified withdrawal decisions.
+  return json({ error: "Gateway ini masih draf" }, 503);
+
   try {
     const authHeader = req.headers.get("Authorization");
     if (!authHeader) return json({ error: "Unauthorized" }, 401);
