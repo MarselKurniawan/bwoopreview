@@ -7,7 +7,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { requestWithdrawal, getBankAccounts, formatCurrency, BankAccount } from "@/lib/database";
 import { cn, userFriendlyError } from "@/lib/utils";
 import { AlertCircle, ArrowUpFromLine, Check, Clock, Landmark, Plus, Wallet } from "@/lib/icons";
-import { getWithdrawalQuote, WITHDRAWAL_MINIMUM } from "@/lib/withdrawal";
+import { formatWithdrawalAmount, getWithdrawalQuote, parseWithdrawalAmount, WITHDRAWAL_MINIMUM } from "@/lib/withdrawal";
 
 interface WithdrawDialogProps {
   open: boolean;
@@ -38,17 +38,25 @@ const WithdrawDialog = ({ open, onOpenChange, balance, onSuccess }: WithdrawDial
     void loadAccounts();
   }, [open, user]);
 
-  const amountNum = parseInt(amount, 10) || 0;
+  const amountNum = parseWithdrawalAmount(amount);
   const quote = getWithdrawalQuote(amountNum);
   const { taxFee, netAmount, taxRate } = quote;
 
   const handleSubmit = async () => {
-    if (!amountNum || amountNum < WITHDRAWAL_MINIMUM) {
+    if (!selectedAccount && accounts.length === 0) {
+      toast({ title: "Rekening Belum Ada", description: "Tambahkan rekening bank atau e-wallet dulu sebelum menarik dana.", variant: "destructive" });
+      return;
+    }
+    if (!amountNum) {
+      toast({ title: "Nominal Belum Diisi", description: "Ketik nominal penarikan, misalnya 50000.", variant: "destructive" });
+      return;
+    }
+    if (amountNum < WITHDRAWAL_MINIMUM) {
       toast({ title: "Nominal Terlalu Kecil", description: "Minimum penarikan Rp50.000.", variant: "destructive" });
       return;
     }
     if (amountNum > balance) {
-      toast({ title: "Saldo Tidak Cukup", description: "Saldo Anda kurang untuk penarikan ini.", variant: "destructive" });
+      toast({ title: "Saldo Tidak Cukup", description: `Saldo tersedia ${formatCurrency(balance)}. Kurangi nominal penarikan.`, variant: "destructive" });
       return;
     }
     if (!selectedAccount) {
@@ -134,9 +142,14 @@ const WithdrawDialog = ({ open, onOpenChange, balance, onSuccess }: WithdrawDial
                 <label htmlFor="withdraw-amount" className="text-[10px] text-primary-foreground/60">Saya ingin menarik</label>
                 <div className="mt-2 flex items-center gap-3 border-b border-primary-foreground/20 pb-3 focus-within:border-primary-glow">
                   <span className="font-heading text-lg text-primary-glow">Rp</span>
-                  <input id="withdraw-amount" type="number" min={WITHDRAWAL_MINIMUM} step={1000} inputMode="numeric" value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="0" className="h-12 min-w-0 flex-1 !rounded-none !border-0 !bg-transparent font-heading text-3xl !text-primary-foreground outline-none placeholder:text-primary-foreground/30 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />
+                  <input id="withdraw-amount" type="text" inputMode="numeric" autoComplete="off" value={formatWithdrawalAmount(amountNum)} onChange={(event) => setAmount(String(parseWithdrawalAmount(event.target.value) || ""))} placeholder="0" className="h-12 min-w-0 flex-1 !rounded-none !border-0 !bg-transparent font-heading text-3xl !text-primary-foreground outline-none placeholder:text-primary-foreground/30" />
                 </div>
-                <p className="mt-3 text-[10px] text-primary-foreground/60">Minimal Rp50.000 · maksimal sesuai saldo tersedia</p>
+                <div className="mt-3 flex items-center justify-between gap-3">
+                  <p className="text-[10px] text-primary-foreground/60">Minimal Rp50.000 · maksimal sesuai saldo tersedia</p>
+                  {balance >= WITHDRAWAL_MINIMUM && (
+                    <button type="button" onClick={() => setAmount(String(Math.floor(balance)))} className="shrink-0 rounded-full border border-primary-foreground/30 px-3 py-1 text-[10px] font-semibold text-primary-foreground">Tarik semua</button>
+                  )}
+                </div>
               </div>
             </section>
 
@@ -164,7 +177,7 @@ const WithdrawDialog = ({ open, onOpenChange, balance, onSuccess }: WithdrawDial
                 <div className="flex items-end justify-between gap-3 border-t border-border pt-2"><span className="font-semibold">Dana diterima</span><span className="break-all font-heading text-lg text-primary">{formatCurrency(netAmount)}</span></div>
               </div>
             )}
-            <Button onClick={() => void handleSubmit()} disabled={isLoading || !amount || !selectedAccount || amountNum < WITHDRAWAL_MINIMUM} className="h-12 w-full rounded-xl text-sm">
+            <Button onClick={() => void handleSubmit()} disabled={isLoading} className="h-12 w-full rounded-xl text-sm">
               {isLoading ? "Memproses..." : "Ajukan penarikan"}
             </Button>
           </footer>

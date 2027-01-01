@@ -11,3 +11,9 @@ export const getWithdrawalQuote = (amount: number): WithdrawalQuote => {
   const taxFee = Math.floor(grossAmount * taxRate);
   return { grossAmount, taxFee, taxRate, tier, netAmount: grossAmount - taxFee };
 };
+/** Reads an amount typed by a member: "67.765", "Rp 67,765" and "67765" all mean 67765. */
+export const parseWithdrawalAmount = (typed: string): number => {
+  const digits = typed.replace(/\D/g, "").replace(/^0+/, "").slice(0, 15);
+  return digits ? Number(digits) : 0;
+};
+export const formatWithdrawalAmount = (amount: number): string => amount > 0 ? amount.toLocaleString("id-ID") : "";
