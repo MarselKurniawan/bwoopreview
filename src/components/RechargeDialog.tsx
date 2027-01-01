@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { formatRupiahInput, parseRupiahInput, rupiahDigits } from "@/lib/rupiahInput";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
@@ -61,7 +62,7 @@ const RechargeDialog = ({ open, onOpenChange, onSuccess }: RechargeDialogProps) 
   }, [payment?.qr_string]);
 
   const handleSubmit = async () => {
-    const amountNum = parseInt(amount);
+    const amountNum = parseRupiahInput(amount);
     if (!amountNum || amountNum < 50000) {
       toast({ title: "Jumlah kurang", description: "Minimum deposit Rp 50.000", variant: "destructive" });
       return;
@@ -198,7 +199,7 @@ const RechargeDialog = ({ open, onOpenChange, onSuccess }: RechargeDialogProps) 
                 <label htmlFor="recharge-amount" className="text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">Nominal deposit</label>
                 <div className="mt-3 flex items-center gap-3 border-b border-primary/20 pb-3 focus-within:border-primary">
                   <span className="font-heading text-xl text-primary">Rp</span>
-                  <input id="recharge-amount" type="number" aria-label="Jumlah deposit" value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="0" className="h-12 min-w-0 flex-1 !rounded-none !border-0 !bg-transparent font-heading text-3xl text-foreground outline-none placeholder:text-muted-foreground/40 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />
+                  <input id="recharge-amount" type="text" inputMode="numeric" autoComplete="off" aria-label="Jumlah deposit" value={formatRupiahInput(amount)} onChange={(event) => setAmount(rupiahDigits(event.target.value))} placeholder="0" className="h-12 min-w-0 flex-1 !rounded-none !border-0 !bg-transparent font-heading text-3xl text-foreground outline-none placeholder:text-muted-foreground/40 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />
                 </div>
                 <p className="mt-3 text-[10px] text-muted-foreground">Minimum {formatCurrency(50000)}</p>
               </section>
@@ -241,8 +242,8 @@ const RechargeDialog = ({ open, onOpenChange, onSuccess }: RechargeDialogProps) 
             </div>
           ) : (
             <>
-              {amount && <div className="mb-3 flex items-center justify-between text-[11px]"><span className="text-muted-foreground">Total deposit</span><span className="break-all font-heading text-lg text-primary">{formatCurrency(parseInt(amount) || 0)}</span></div>}
-              <Button onClick={() => void handleSubmit()} disabled={isLoading || !amount} className="h-12 w-full rounded-xl text-sm">
+              {amount && <div className="mb-3 flex items-center justify-between text-[11px]"><span className="text-muted-foreground">Total deposit</span><span className="break-all font-heading text-lg text-primary">{formatCurrency(parseRupiahInput(amount))}</span></div>}
+              <Button onClick={() => void handleSubmit()} disabled={isLoading} className="h-12 w-full rounded-xl text-sm">
                 {isLoading ? "Memproses..." : "Lanjut ke QRIS"}
                 {!isLoading && <ArrowRight className="ml-2 h-4 w-4" />}
               </Button>

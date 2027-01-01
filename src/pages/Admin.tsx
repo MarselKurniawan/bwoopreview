@@ -1,4 +1,5 @@
 import { normalizeCouponCode, generateCouponCode } from "@/lib/couponCode";
+import { formatRupiahInput, parseRupiahInput, rupiahDigits } from "@/lib/rupiahInput";
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -221,8 +222,8 @@ const Admin = () => {
   const generateCoupon = async () => {
     const code = normalizeCouponCode(couponForm.code) || generateCouponCode();
     const max_uses = Math.max(1, parseInt(couponForm.max_uses) || 1);
-    const reward_min = Math.max(0, parseInt(couponForm.reward_min) || 0);
-    const reward_max = Math.max(reward_min, parseInt(couponForm.reward_max) || reward_min);
+    const reward_min = Math.max(0, parseRupiahInput(couponForm.reward_min) || 0);
+    const reward_max = Math.max(reward_min, parseRupiahInput(couponForm.reward_max) || reward_min);
 
     const result = await createCoupon(code, { max_uses, reward_min, reward_max });
     if (result) {
@@ -682,20 +683,24 @@ const Admin = () => {
                 <div className="space-y-1.5">
                   <Label className="text-[11px]">Hadiah Min (Rp)</Label>
                   <Input
-                    type="number"
-                    min={0}
-                    value={couponForm.reward_min}
-                    onChange={(e) => setCouponForm({ ...couponForm, reward_min: e.target.value })}
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    placeholder="0"
+                    value={formatRupiahInput(couponForm.reward_min)}
+                    onChange={(e) => setCouponForm({ ...couponForm, reward_min: rupiahDigits(e.target.value) })}
                     className="h-8 text-xs"
                   />
                 </div>
                 <div className="space-y-1.5">
                   <Label className="text-[11px]">Hadiah Max (Rp)</Label>
                   <Input
-                    type="number"
-                    min={0}
-                    value={couponForm.reward_max}
-                    onChange={(e) => setCouponForm({ ...couponForm, reward_max: e.target.value })}
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    placeholder="0"
+                    value={formatRupiahInput(couponForm.reward_max)}
+                    onChange={(e) => setCouponForm({ ...couponForm, reward_max: rupiahDigits(e.target.value) })}
                     className="h-8 text-xs"
                   />
                 </div>
@@ -786,7 +791,7 @@ const Admin = () => {
                     </div>
                     <div>
                       <Label className="text-[10px] text-muted-foreground">Min. total deposit pribadi (Rp)</Label>
-                      <Input type="number" min={0} aria-label={`Minimal deposit VIP ${cfg.level}`} value={cfg.deposit} onChange={(e) => { const val = Number(e.target.value) || 0; setEditingVip(prev => prev.map((v, i) => i === idx ? { ...v, deposit: val } : v)); }} className="h-8 text-sm" />
+                      <Input type="text" inputMode="numeric" autoComplete="off" placeholder="0" aria-label={`Minimal deposit VIP ${cfg.level}`} value={formatRupiahInput(cfg.deposit)} onChange={(e) => { const val = parseRupiahInput(e.target.value); setEditingVip(prev => prev.map((v, i) => i === idx ? { ...v, deposit: val } : v)); }} className="h-8 text-sm" />
                       <p className="mt-1 text-[9px] text-muted-foreground">Deposit pemilik akun, bukan bawahannya.</p>
                     </div>
                   </div>

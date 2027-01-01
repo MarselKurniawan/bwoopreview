@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
+import { formatRupiahInput, parseRupiahInput, rupiahDigits } from "@/lib/rupiahInput";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -217,7 +218,7 @@ const AdminUsers = () => {
 
   const handleUpdateBalance = async () => {
     if (!selectedUser || !balanceAmount || balanceSaving) return;
-    const amount = parseInt(balanceAmount);
+    const amount = parseRupiahInput(balanceAmount);
     if (isNaN(amount) || amount <= 0) {
       toast({ title: "Jumlah Tidak Valid", description: "Masukkan jumlah saldo yang benar", variant: "destructive" });
       return;
@@ -568,7 +569,7 @@ const AdminUsers = () => {
           <div className="space-y-4 py-4">
             <div className="space-y-2">
               <Label>Jumlah</Label>
-              <Input type="number" value={balanceAmount} onChange={(e) => setBalanceAmount(e.target.value)} placeholder="Masukkan jumlah" />
+              <Input type="text" inputMode="numeric" autoComplete="off" value={formatRupiahInput(balanceAmount)} onChange={(e) => setBalanceAmount(rupiahDigits(e.target.value))} placeholder="Masukkan jumlah" />
             </div>
           </div>
           <DialogFooter className="flex-col sm:flex-row gap-2">

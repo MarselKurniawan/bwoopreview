@@ -1,4 +1,5 @@
 import { DeviceMobileCamera, BatteryVerticalFull, Headphones, SpeakerHifi } from "@phosphor-icons/react";
+import { formatRupiahInput, parseRupiahInput, rupiahDigits } from "@/lib/rupiahInput";
 import { useState, useEffect, useRef } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -165,11 +166,11 @@ const AdminProducts = () => {
   };
 
   const handleSave = async () => {
-    const price = parseInt(formData.price);
-    const daily_income = parseInt(formData.daily_income);
+    const price = parseRupiahInput(formData.price);
+    const daily_income = parseRupiahInput(formData.daily_income);
     const validity = parseInt(formData.validity);
 
-    if (!formData.name || isNaN(price) || isNaN(daily_income) || isNaN(validity)) {
+    if (!formData.name || formData.price.trim() === "" || formData.daily_income.trim() === "" || isNaN(validity)) {
       toast({ title: "Data Produk Belum Lengkap", description: "Mohon isi semua field dengan benar", variant: "destructive" });
       return;
     }
@@ -186,8 +187,8 @@ const AdminProducts = () => {
       description: formData.description || "Investasi dengan return menarik",
       is_active: true,
       category: formData.category,
-      promo_price: formData.promo_price ? parseInt(formData.promo_price) : null,
-      promo_daily_income: formData.promo_daily_income ? parseInt(formData.promo_daily_income) : null,
+      promo_price: formData.promo_price ? parseRupiahInput(formData.promo_price) : null,
+      promo_daily_income: formData.promo_daily_income ? parseRupiahInput(formData.promo_daily_income) : null,
       promo_validity: formData.promo_validity ? parseInt(formData.promo_validity) : null,
       max_per_user: isNaN(maxPerUserNum) || maxPerUserNum <= 0 ? null : maxPerUserNum,
       stock: formData.stock.trim() === "" ? null : Math.max(0, parseInt(formData.stock) || 0),
@@ -225,7 +226,7 @@ const AdminProducts = () => {
     loadProducts();
   };
 
-  const calculatedTotalIncome = parseInt(formData.daily_income) * parseInt(formData.validity) || 0;
+  const calculatedTotalIncome = parseRupiahInput(formData.daily_income) * parseInt(formData.validity) || 0;
 
   return (
     <div className="space-y-6 p-4 pt-6">
@@ -314,9 +315,9 @@ const AdminProducts = () => {
             </div>{!categories.some(c => c.id === formData.category) && <p className="mt-2 text-[10px] text-muted-foreground">Kategori lama: {formData.category}. Pilih kategori baru untuk memindahkan produk ke katalog.</p>}</section>
             <h3 className="border-t border-border pt-4 text-xs font-semibold text-primary">Detail & penghasilan</h3>
             <div className="space-y-2"><Label>Nama Produk *</Label><Input value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} placeholder="BWOO Smart Watch Pro" /></div>
-            <div className="space-y-2"><Label>Harga Investasi (IDR) *</Label><Input type="number" value={formData.price} onChange={(e) => setFormData({ ...formData, price: e.target.value })} placeholder="500000" /></div>
+            <div className="space-y-2"><Label>Harga Investasi (IDR) *</Label><Input type="text" inputMode="numeric" autoComplete="off" value={formatRupiahInput(formData.price)} onChange={(e) => setFormData({ ...formData, price: rupiahDigits(e.target.value) })} placeholder="500000" /></div>
             <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-2"><Label>Penghasilan Harian *</Label><Input type="number" value={formData.daily_income} onChange={(e) => setFormData({ ...formData, daily_income: e.target.value })} placeholder="55000" /></div>
+              <div className="space-y-2"><Label>Penghasilan Harian *</Label><Input type="text" inputMode="numeric" autoComplete="off" value={formatRupiahInput(formData.daily_income)} onChange={(e) => setFormData({ ...formData, daily_income: rupiahDigits(e.target.value) })} placeholder="55000" /></div>
               <div className="space-y-2"><Label>Masa Berlaku (Hari) *</Label><Input type="number" value={formData.validity} onChange={(e) => setFormData({ ...formData, validity: e.target.value })} placeholder="20" /></div>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border/50">
@@ -368,11 +369,11 @@ const AdminProducts = () => {
               <div className="grid grid-cols-3 gap-2">
                 <div className="space-y-1">
                   <Label className="text-xs text-muted-foreground">Harga Promo</Label>
-                  <Input type="number" value={formData.promo_price} onChange={(e) => setFormData({ ...formData, promo_price: e.target.value })} placeholder="Kosongkan" />
+                  <Input type="text" inputMode="numeric" autoComplete="off" value={formatRupiahInput(formData.promo_price)} onChange={(e) => setFormData({ ...formData, promo_price: rupiahDigits(e.target.value) })} placeholder="Kosongkan" />
                 </div>
                 <div className="space-y-1">
                   <Label className="text-xs text-muted-foreground">Harian Promo</Label>
-                  <Input type="number" value={formData.promo_daily_income} onChange={(e) => setFormData({ ...formData, promo_daily_income: e.target.value })} placeholder="Kosongkan" />
+                  <Input type="text" inputMode="numeric" autoComplete="off" value={formatRupiahInput(formData.promo_daily_income)} onChange={(e) => setFormData({ ...formData, promo_daily_income: rupiahDigits(e.target.value) })} placeholder="Kosongkan" />
                 </div>
                 <div className="space-y-1">
                   <Label className="text-xs text-muted-foreground">Durasi Promo</Label>

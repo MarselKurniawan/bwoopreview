@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { formatRupiahInput, parseRupiahInput } from "@/lib/rupiahInput";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
@@ -334,7 +335,7 @@ const SpinSettingsDialog = ({ open, onOpenChange }: Props) => {
                     {!reward.is_physical && (
                       <div>
                         <Label htmlFor={`reward-amount-${index}`}>Saldo yang langsung masuk (Rp)</Label>
-                        <Input id={`reward-amount-${index}`} type="number" min="1" value={reward.amount} onChange={(event) => updateRow(index, { amount: Math.max(0, Number(event.target.value) || 0) })} className="mt-1" />
+                        <Input id={`reward-amount-${index}`} type="text" inputMode="numeric" autoComplete="off" placeholder="0" value={formatRupiahInput(reward.amount)} onChange={(event) => updateRow(index, { amount: parseRupiahInput(event.target.value) })} className="mt-1" />
                       </div>
                     )}
                     <div>
